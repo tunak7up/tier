@@ -1,0 +1,6 @@
+#create new be
+dotnet new webapi -o be
+
+#create database
+dotnet ef migrations add init
+dotnet ef database update
