@@ -3,6 +3,7 @@ using be.Interfaces;
 
 // using be.Interfaces;
 using be.Models;
+using be.Repository;
 using be.Services;
 
 // using be.Repository;
@@ -63,6 +64,9 @@ builder.Services.AddAuthentication(options =>
 );
 //add new scope here
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<ICharacterRepo, CharacterRepo>();
+builder.Services.AddScoped<ISkillRepo, SkillRepo>();
+
 builder.Services.AddSwaggerGen(option =>
 {
     option.SwaggerDoc("v1", new OpenApiInfo { Title = "Demo API", Version = "v1" });

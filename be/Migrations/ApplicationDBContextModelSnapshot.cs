@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "c2f9b979-eb8a-4fe7-9b25-bb095ee268d0",
+                            Id = "9145a0d1-8efe-4c36-831e-caed8173fa81",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "95667782-997a-41c2-8914-6898ef13d57f",
+                            Id = "00e39631-2884-4a19-8eeb-acbe1eda4b1f",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -232,6 +232,170 @@ namespace be.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("be.Models.Character", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Class")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Element")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FullImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Rarity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Characters");
+                });
+
+            modelBuilder.Entity("be.Models.Skill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Cooldown")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoulBurnCost")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SoulBurnEffect")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("UpgradePriority")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("Skills");
+                });
+
+            modelBuilder.Entity("be.Models.TierList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TierLists");
+                });
+
+            modelBuilder.Entity("be.Models.TierRating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TierListId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TierListId");
+
+                    b.HasIndex("CharacterId", "TierListId")
+                        .IsUnique();
+
+                    b.ToTable("TierRatings");
+                });
+
+            modelBuilder.Entity("be.Models.TierRatingLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ChangedByUserId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NewTier")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("OldTier")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<int>("TierListId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TierListId");
+
+                    b.HasIndex("CharacterId", "TierListId");
+
+                    b.ToTable("TierRatingLogs");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -281,6 +445,110 @@ namespace be.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("be.Models.Character", b =>
+                {
+                    b.OwnsOne("be.Models.RecommendStats", "recommendStats", b1 =>
+                        {
+                            b1.Property<int>("CharacterId")
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Attack")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("CritChance")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("CritDamage")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Defense")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("EffectResistance")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Effectiveness")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Health")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Speed")
+                                .HasColumnType("text");
+
+                            b1.HasKey("CharacterId");
+
+                            b1.ToTable("Characters");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CharacterId");
+                        });
+
+                    b.Navigation("recommendStats")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("be.Models.Skill", b =>
+                {
+                    b.HasOne("be.Models.Character", "Character")
+                        .WithMany("Skills")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+                });
+
+            modelBuilder.Entity("be.Models.TierRating", b =>
+                {
+                    b.HasOne("be.Models.Character", "Character")
+                        .WithMany("TierRatings")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("be.Models.TierList", "TierList")
+                        .WithMany("TierRatings")
+                        .HasForeignKey("TierListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+
+                    b.Navigation("TierList");
+                });
+
+            modelBuilder.Entity("be.Models.TierRatingLog", b =>
+                {
+                    b.HasOne("be.Models.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("be.Models.TierList", "TierList")
+                        .WithMany()
+                        .HasForeignKey("TierListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+
+                    b.Navigation("TierList");
+                });
+
+            modelBuilder.Entity("be.Models.Character", b =>
+                {
+                    b.Navigation("Skills");
+
+                    b.Navigation("TierRatings");
+                });
+
+            modelBuilder.Entity("be.Models.TierList", b =>
+                {
+                    b.Navigation("TierRatings");
                 });
 #pragma warning restore 612, 618
         }

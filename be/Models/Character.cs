@@ -14,9 +14,9 @@ namespace be.Models
         public Element Element { get; set; }
         public Class Class { get; set; }
         public string? ImageUrl { get; set; }
+        public string? FullImageUrl { get; set; }
 
         public List<Skill> Skills { get; set; } = new();
-        public List<CharacterBond> CharacterBonds { get; set; } = new();
         public List<TierRating> TierRatings { get; set; } = new();
         public RecommendStats recommendStats { get; set; } = new();
     }
