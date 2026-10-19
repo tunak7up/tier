@@ -1,18 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace be.Dtos.Character
+namespace be.Dtos.Skill
 {
-    public class SkillDto
+    public class GetSkillWithCharacterDto
     {
-        [AllowedValues(1, 2, 3)]
-        [Range(1, 3)]
+        public int Id { get; set; }
         public int Slot { get; set; } // 1, 2, 3
-        [AllowedValues(1, 2, 3)]
-        [Range(1, 3)]
         public int? UpgradePriority { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
@@ -20,5 +16,7 @@ namespace be.Dtos.Character
         public int SoulBurnCost { get; set; }
         public string? SoulBurnEffect { get; set; }
         public string? ImageUrl { get; set; }
+        public int CharacterId { get; set; }
+        public string CharacterName { get; set; } = string.Empty;
     }
 }

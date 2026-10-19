@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using be.Data;
-using be.Dtos.Character;
+using be.Dtos.Skill;
 using be.Interfaces;
 using be.Mappers;
 using be.Models;
@@ -26,6 +26,18 @@ namespace be.Repository
             return newCharacter;
         }
 
+        public async Task<Character?> DeleteAsync(int CharacterId)
+        {
+            var character = await _context.Characters.FirstOrDefaultAsync(c => c.Id == CharacterId);
+            if (character == null)
+            {
+                return null;
+            }
+            _context.Characters.Remove(character);
+            await _context.SaveChangesAsync();
+            return character;
+        }
+
         public async Task<List<Character>> GetAllAsync()
         {
             return await _context.Characters.ToListAsync();
@@ -34,6 +46,54 @@ namespace be.Repository
         public async Task<Character?> GetByIdAsync(int id)
         {
             return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        public async Task<Character?> UpdateAsync(int CharacterId, UpdateCharacterDto dto)
+        {
+            var character = await _context.Characters.FirstOrDefaultAsync(c => c.Id == CharacterId);
+            if (character is null)
+            {
+                return null;
+            }
+            if (dto.Name != null)
+            {
+                character.Name = dto.Name;
+            }
+            if (dto.Rarity.HasValue)
+            {
+                character.Rarity = dto.Rarity.Value;
+            }
+            if (dto.Element.HasValue)
+            {
+                character.Element = dto.Element.Value;
+            }
+            if (dto.Class.HasValue)
+            {
+                character.Class = dto.Class.Value;
+            }
+            if (dto.ImageUrl != null)
+            {
+                character.ImageUrl = dto.ImageUrl;
+            }
+            if (dto.RecommendStatsDto != null)
+            {
+                if (dto.RecommendStatsDto != null)
+                {
+                    var stats = character.recommendStats;
+                    var s = dto.RecommendStatsDto;
+
+                    stats.Attack = s.Attack ?? stats.Attack;
+                    stats.Defense = s.Defense ?? stats.Defense;
+                    stats.Health = s.Health ?? stats.Health;
+                    stats.Speed = s.Speed ?? stats.Speed;
+                    stats.CritChance = s.CritChance ?? stats.CritChance;
+                    stats.CritDamage = s.CritDamage ?? stats.CritDamage;
+                    stats.Effectiveness = s.Effectiveness ?? stats.Effectiveness;
+                    stats.EffectResistance = s.EffectResistance ?? stats.EffectResistance;
+                }
+            }
+            await _context.SaveChangesAsync();
+            return character;
         }
     }
 }

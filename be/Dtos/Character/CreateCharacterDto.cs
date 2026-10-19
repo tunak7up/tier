@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using be.Models;
 
-namespace be.Dtos.Character
+namespace be.Dtos.Skill
 {
     public class CreateCharacterDto
     {
@@ -19,8 +19,9 @@ namespace be.Dtos.Character
         [Required]
         public Class Class { get; set; }
         public string? ImageUrl { get; set; }
-
-        public List<SkillDto> SkillDtos { get; set; } = new();
+        [Required]
+        [Length(3, 3, ErrorMessage = "Character Need 3 Skill.")]
+        public List<CreateSkillDto> SkillDtos { get; set; } = new();
         public RecommendStatsDto RecommendStatsDto { get; set; } = new();
     }
 

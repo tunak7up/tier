@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using be.Dtos.Character;
+using be.Dtos.Skill;
+using be.Helpers;
 using be.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,18 +21,18 @@ namespace be.Controllers
             _skillRepo = skillRepo;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] SkillQueryObject query)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var Skills = await _skillRepo.GetAllAsync();
+            var Skills = await _skillRepo.GetAllAsync(query);
             return Ok(Skills);
         }
         [HttpPost]
         [Route("{CharacterId:int}")]
-        public async Task<IActionResult> AddSkillToCharacter([FromRoute] int CharacterId, [FromBody] SkillDto dto)
+        public async Task<IActionResult> AddSkillToCharacter([FromRoute] int CharacterId, [FromBody] CreateSkillDto dto)
         {
             if (!ModelState.IsValid)
             {
