@@ -66,6 +66,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICharacterRepo, CharacterRepo>();
 builder.Services.AddScoped<ISkillRepo, SkillRepo>();
+builder.Services.AddScoped<ITierListRepo, TierListRepo>();
 
 builder.Services.AddSwaggerGen(option =>
 {

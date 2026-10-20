@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using be.Data;
 using be.Dtos.Skill;
+using be.Helpers;
 using be.Interfaces;
 using be.Mappers;
 using be.Models;
@@ -38,9 +39,14 @@ namespace be.Repository
             return character;
         }
 
-        public async Task<List<Character>> GetAllAsync()
+        public async Task<List<Character>> GetAllAsync(CharacterQueryObject query)
         {
-            return await _context.Characters.ToListAsync();
+            var characters = _context.Characters.AsQueryable();
+            if (query.CharacterId is not null)
+            {
+                characters = characters.Where(c => c.Id == query.CharacterId);
+            }
+            return await characters.ToListAsync();
         }
 
         public async Task<Character?> GetByIdAsync(int id)

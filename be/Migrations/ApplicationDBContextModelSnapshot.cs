@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "9145a0d1-8efe-4c36-831e-caed8173fa81",
+                            Id = "677f33fe-b7c1-4970-9d3b-316cb7f9d894",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "00e39631-2884-4a19-8eeb-acbe1eda4b1f",
+                            Id = "40046448-fe86-4c3a-bc90-566b9e8d38df",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -303,7 +303,8 @@ namespace be.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CharacterId");
+                    b.HasIndex("CharacterId", "Slot")
+                        .IsUnique();
 
                     b.ToTable("Skills");
                 });

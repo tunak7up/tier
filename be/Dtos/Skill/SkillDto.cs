@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace be.Dtos.Skill
 {
-    public class GetSkillWithCharacterDto
+    public class SkillDto
     {
         public int Id { get; set; }
         public int Slot { get; set; } // 1, 2, 3

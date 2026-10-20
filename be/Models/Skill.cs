@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -16,8 +17,7 @@ namespace be.Models
         public int SoulBurnCost { get; set; } = 0;
         public string? SoulBurnEffect { get; set; }
         public string? ImageUrl { get; set; }
-
         public int CharacterId { get; set; }
-        public Character? Character { get; set; }
+        public Character Character { get; set; }
     }
 }

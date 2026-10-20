@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using be.Dtos.Character;
 using be.Dtos.Skill;
 using be.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

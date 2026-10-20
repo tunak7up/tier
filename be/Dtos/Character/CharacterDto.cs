@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
+using be.Dtos.Skill;
 using be.Models;
 
-namespace be.Dtos.Skill
+namespace be.Dtos.Character
 {
     public class CharacterDto
     {
@@ -16,7 +17,7 @@ namespace be.Dtos.Skill
         public Element? Element { get; set; }
         public Class? Class { get; set; }
         public string? ImageUrl { get; set; }
-        public List<CreateSkillDto> SkillDtos { get; set; } = new();
+        public List<SkillDto> SkillDtos { get; set; } = new();
         public RecommendStatsDto? RecommendStatsDto { get; set; } = new();
     }
 }

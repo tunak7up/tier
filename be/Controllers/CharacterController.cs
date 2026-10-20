@@ -4,8 +4,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using be.Dtos.Skill;
+using be.Helpers;
 using be.Interfaces;
 using be.Mappers;
+using be.Models;
 using be.Repository;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -18,19 +20,21 @@ namespace be.Controllers
     public class CharacterController : ControllerBase
     {
         private readonly ICharacterRepo _characterRepo;
+        private readonly ISkillRepo _skillRepo;
 
-        public CharacterController(ICharacterRepo characterRepo)
+        public CharacterController(ICharacterRepo characterRepo, ISkillRepo skillRepo)
         {
             _characterRepo = characterRepo;
+            _skillRepo = skillRepo;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] CharacterQueryObject query)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var characters = await _characterRepo.GetAllAsync();
+            var characters = await _characterRepo.GetAllAsync(query);
             return Ok(characters);
         }
         [HttpGet]
@@ -83,12 +87,13 @@ namespace be.Controllers
             {
                 return BadRequest(ModelState);
             }
-            var character = _characterRepo.DeleteAsync(id);
+            await _skillRepo.DeleteByCharacterIdAsync(id);
+            var character = await _characterRepo.DeleteAsync(id);
             if (character is null)
             {
                 return NotFound();
             }
-            return NoContent();
+            return Ok("Character deleted");
         }
     }
 }

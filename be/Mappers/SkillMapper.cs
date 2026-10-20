@@ -20,13 +20,14 @@ namespace be.Mappers
                 Cooldown = dto.Cooldown,
                 SoulBurnCost = dto.SoulBurnCost,
                 SoulBurnEffect = dto.SoulBurnEffect,
-                ImageUrl = dto.ImageUrl
+                ImageUrl = dto.ImageUrl,
             };
         }
-        public static CreateSkillDto ToDtoFromSkill(this Skill skill)
+        public static SkillDto ToDtoFromSkill(this Skill skill)
         {
-            return new CreateSkillDto
+            return new SkillDto
             {
+                Id = skill.Id,
                 Slot = skill.Slot,
                 UpgradePriority = skill.UpgradePriority,
                 Name = skill.Name,
@@ -34,7 +35,9 @@ namespace be.Mappers
                 Cooldown = skill.Cooldown,
                 SoulBurnCost = skill.SoulBurnCost,
                 SoulBurnEffect = skill.SoulBurnEffect,
-                ImageUrl = skill.ImageUrl
+                ImageUrl = skill.ImageUrl,
+                CharacterId = skill.CharacterId,
+                CharacterName = skill.Character.Name
             };
         }
     }
