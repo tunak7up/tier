@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using be.Dtos;
 using be.Dtos.TierRating;
 using be.Models;
 
@@ -13,9 +14,7 @@ namespace be.Mappers
         {
             return new TierRating
             {
-                Tier = dto.Tier,
-                CharacterId = dto.CharacterId,
-                TierListId = dto.TierListId
+                Tier = dto.Tier
             };
         }
         public static TierRatingDto ToDtoFromTierRating(this TierRating tier)
@@ -27,6 +26,19 @@ namespace be.Mappers
                 UpdatedAt = tier.UpdatedAt,
                 CharacterId = tier.CharacterId,
                 TierListId = tier.TierListId
+            };
+        }
+        public static TierRatingLogDto ToDtoFromLog(this TierRatingLog log)
+        {
+            return new TierRatingLogDto
+            {
+                Id = log.Id,
+                OldTier = log.OldTier,
+                NewTier = log.NewTier,
+                Reason = log.Reason,
+                ChangedAt = log.ChangedAt,
+                CharacterId = log.CharacterId,
+                TierListId = log.TierListId
             };
         }
     }

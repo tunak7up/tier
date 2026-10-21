@@ -18,6 +18,6 @@ namespace be.Models
         public string? SoulBurnEffect { get; set; }
         public string? ImageUrl { get; set; }
         public int CharacterId { get; set; }
-        public Character Character { get; set; }
+        public Character? Character { get; set; }
     }
 }

@@ -19,9 +19,18 @@ namespace be.Repository
             _context = context;
         }
 
-        public async Task<TierRating> CreateAsync(TierRating tierRating)
+        public async Task<TierRating> CreateAsync(TierRating tierRating, string reason)
         {
             await _context.TierRatings.AddAsync(tierRating);
+            var tierRatingLog = new TierRatingLog
+            {
+                OldTier = null,
+                NewTier = tierRating.Tier,
+                Reason = reason,
+                CharacterId = tierRating.CharacterId,
+                TierListId = tierRating.TierListId
+            };
+            await _context.TierRatingLogs.AddAsync(tierRatingLog);
             await _context.SaveChangesAsync();
             return tierRating;
         }
@@ -47,11 +56,21 @@ namespace be.Repository
             {
                 return null;
             }
+            var tierRatingLog = new TierRatingLog
+            {
+                OldTier = tierRating.Tier,
+                Reason = dto.Reason,
+                CharacterId = characterId,
+                TierListId = tierListId
+            };
             if (dto.Tier != null)
             {
                 tierRating.Tier = dto.Tier.Value;
+                tierRatingLog.NewTier = tierRating.Tier;
                 tierRating.UpdatedAt = DateTime.UtcNow;
             }
+            else return null;
+            await _context.TierRatingLogs.AddAsync(tierRatingLog);
             await _context.SaveChangesAsync();
             return tierRating;
         }

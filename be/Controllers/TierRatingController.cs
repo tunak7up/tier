@@ -19,12 +19,14 @@ namespace be.Controllers
         private readonly ITierRatingRepo _tierRatingRepo;
         private readonly ICharacterRepo _characterRepo;
         private readonly ITierListRepo _tierListRepo;
+        private readonly ITierRatingLogRepo _tierRatingLogRepo;
 
-        public TierRatingController(ITierRatingRepo tierRatingRepo, ICharacterRepo characterRepo, ITierListRepo tierListRepo)
+        public TierRatingController(ITierRatingRepo tierRatingRepo, ICharacterRepo characterRepo, ITierListRepo tierListRepo, ITierRatingLogRepo tierRatingLogRepo)
         {
             _tierRatingRepo = tierRatingRepo;
             _characterRepo = characterRepo;
             _tierListRepo = tierListRepo;
+            _tierRatingLogRepo = tierRatingLogRepo;
         }
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] TierRatingQueryObject query)
@@ -37,28 +39,43 @@ namespace be.Controllers
             var tierRatingDtos = tierRatings.Select(t => t.ToDtoFromTierRating());
             return Ok(tierRatingDtos);
         }
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create(CreateTierRatingDto dto)
+        [HttpGet]
+        [Route("logs")]
+        public async Task<IActionResult> GetAllLogs()
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            if (await _characterRepo.GetByIdAsync(dto.CharacterId) == null)
+            var tierRatingLogs = await _tierRatingLogRepo.GetAllAsync();
+            var logDtos = tierRatingLogs.Select(l => l.ToDtoFromLog()).ToList();
+            return Ok(logDtos);
+        }
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
+        public async Task<IActionResult> Create([FromRoute] int tierlistid, [FromRoute] int characterId, CreateTierRatingDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            if (await _characterRepo.GetByIdAsync(characterId) == null)
             {
                 return NotFound("Character Not Found");
             }
-            if (await _tierListRepo.GetByIdAsync(dto.TierListId) == null)
+            if (await _tierListRepo.GetByIdAsync(tierlistid) == null)
             {
                 return NotFound("Tier List Not Found");
             }
             var tierRating = dto.ToTierRatingFromCreateDto();
-            await _tierRatingRepo.CreateAsync(tierRating);
+            tierRating.CharacterId = characterId;
+            tierRating.TierListId = tierlistid;
+            await _tierRatingRepo.CreateAsync(tierRating, dto.Reason);
             return Ok(tierRating.ToDtoFromTierRating());
         }
         [HttpPatch]
-        [Route("character/{characterId:int}/tierlist/{tierlistid:int}")]
+        [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update([FromRoute] int characterId, [FromRoute] int tierlistid, UpdateTierRatingDto dto)
         {

@@ -9,7 +9,6 @@ namespace be.Dtos.TierRating
     public class CreateTierRatingDto
     {
         public Tier Tier { get; set; }
-        public int CharacterId { get; set; }
-        public int TierListId { get; set; }
+        public string? Reason { get; set; }
     }
 }

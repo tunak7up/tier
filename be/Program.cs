@@ -68,6 +68,7 @@ builder.Services.AddScoped<ICharacterRepo, CharacterRepo>();
 builder.Services.AddScoped<ISkillRepo, SkillRepo>();
 builder.Services.AddScoped<ITierListRepo, TierListRepo>();
 builder.Services.AddScoped<ITierRatingRepo, TierRatingRepo>();
+builder.Services.AddScoped<ITierRatingLogRepo, TierRatingLogRepo>();
 
 builder.Services.AddSwaggerGen(option =>
 {

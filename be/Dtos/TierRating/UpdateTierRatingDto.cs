@@ -9,5 +9,6 @@ namespace be.Dtos.TierRating
     public class UpdateTierRatingDto
     {
         public Tier? Tier { get; set; }
+        public string? Reason { get; set; }
     }
 }

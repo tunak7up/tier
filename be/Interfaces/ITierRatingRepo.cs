@@ -10,7 +10,7 @@ namespace be.Interfaces
 {
     public interface ITierRatingRepo
     {
-        Task<TierRating> CreateAsync(TierRating tierRating);
+        Task<TierRating> CreateAsync(TierRating tierRating, string Reason);
         Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query);
         Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingDto dto);
     }
