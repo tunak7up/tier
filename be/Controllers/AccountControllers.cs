@@ -57,7 +57,7 @@ namespace be.Controllers
                     {
                         if (appUser.UserName == null || appUser.Email == null)
                         {
-                            return StatusCode(500, "error found at username or email");
+                            return NotFound();
                         }
                         var roles = await _userManager.GetRolesAsync(appUser);
 
@@ -105,7 +105,7 @@ namespace be.Controllers
             }
             if (user.UserName == null || user.Email == null)
             {
-                return StatusCode(500, "error about username and email happened at server");
+                return NotFound();
             }
             var roles = await _userManager.GetRolesAsync(user);
 
