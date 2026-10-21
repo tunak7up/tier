@@ -4,8 +4,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using be.Data;
 using be.Dtos.TierRating;
+using be.Helpers;
 using be.Interfaces;
 using be.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace be.Repository
 {
@@ -20,6 +22,36 @@ namespace be.Repository
         public async Task<TierRating> CreateAsync(TierRating tierRating)
         {
             await _context.TierRatings.AddAsync(tierRating);
+            await _context.SaveChangesAsync();
+            return tierRating;
+        }
+
+        public async Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query)
+        {
+            var tierRatings = _context.TierRatings.AsQueryable();
+            if (query.CharacterId != null)
+            {
+                tierRatings = tierRatings.Where(t => t.CharacterId == query.CharacterId);
+            }
+            if (query.TierListId != null)
+            {
+                tierRatings = tierRatings.Where(t => t.TierListId == query.TierListId);
+            }
+            return await tierRatings.ToListAsync();
+        }
+
+        public async Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingDto dto)
+        {
+            var tierRating = await _context.TierRatings.FirstOrDefaultAsync(t => t.CharacterId == characterId && t.TierListId == tierListId);
+            if (tierRating == null)
+            {
+                return null;
+            }
+            if (dto.Tier != null)
+            {
+                tierRating.Tier = dto.Tier.Value;
+                tierRating.UpdatedAt = DateTime.UtcNow;
+            }
             await _context.SaveChangesAsync();
             return tierRating;
         }

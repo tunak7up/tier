@@ -9,6 +9,7 @@ using be.Interfaces;
 using be.Mappers;
 using be.Models;
 using be.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Logging;
@@ -54,6 +55,7 @@ namespace be.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] CreateCharacterDto dto)
         {
             if (!ModelState.IsValid)
@@ -66,6 +68,7 @@ namespace be.Controllers
         }
         [HttpPatch]
         [Route("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update([FromRoute] int id, UpdateCharacterDto dto)
         {
             if (!ModelState.IsValid)
@@ -81,6 +84,7 @@ namespace be.Controllers
         }
         [HttpDelete]
         [Route("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!ModelState.IsValid)

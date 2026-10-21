@@ -67,6 +67,7 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICharacterRepo, CharacterRepo>();
 builder.Services.AddScoped<ISkillRepo, SkillRepo>();
 builder.Services.AddScoped<ITierListRepo, TierListRepo>();
+builder.Services.AddScoped<ITierRatingRepo, TierRatingRepo>();
 
 builder.Services.AddSwaggerGen(option =>
 {
@@ -97,6 +98,69 @@ builder.Services.AddSwaggerGen(option =>
 });
 
 var app = builder.Build();
+//auto create admin account when start, customize here
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var db = services.GetRequiredService<ApplicationDBContext>();
+
+    // Nếu ứng dụng chịu trách nhiệm áp dụng migration khi khởi động.
+    await db.Database.MigrateAsync();
+
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = services.GetRequiredService<UserManager<AppUser>>();
+
+    const string adminRole = "Admin";
+    if (!await roleManager.RoleExistsAsync(adminRole))
+    {
+        var roleResult = await roleManager.CreateAsync(new IdentityRole(adminRole));
+        if (!roleResult.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Could not create Admin role: {string.Join(", ", roleResult.Errors.Select(e => e.Description))}");
+        }
+    }
+
+    var username = Environment.GetEnvironmentVariable("ADMIN_USERNAME");
+    var email = Environment.GetEnvironmentVariable("ADMIN_EMAIL");
+    var password = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+
+    if (string.IsNullOrWhiteSpace(username) ||
+        string.IsNullOrWhiteSpace(email) ||
+        string.IsNullOrWhiteSpace(password))
+    {
+        throw new InvalidOperationException(
+            "ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD must be configured.");
+    }
+
+    var admin = await userManager.FindByNameAsync(username);
+    if (admin is null)
+    {
+        admin = new AppUser
+        {
+            UserName = username,
+            Email = email,
+            EmailConfirmed = true
+        };
+
+        var createResult = await userManager.CreateAsync(admin, password);
+        if (!createResult.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Could not create Admin user: {string.Join(", ", createResult.Errors.Select(e => e.Description))}");
+        }
+    }
+
+    if (!await userManager.IsInRoleAsync(admin, adminRole))
+    {
+        var roleResult = await userManager.AddToRoleAsync(admin, adminRole);
+        if (!roleResult.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Could not assign Admin role: {string.Join(", ", roleResult.Errors.Select(e => e.Description))}");
+        }
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

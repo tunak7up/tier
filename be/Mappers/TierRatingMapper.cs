@@ -23,7 +23,7 @@ namespace be.Mappers
             return new TierRatingDto
             {
                 Id = tier.Id,
-                Tier = tier.Tier,
+                Tier = tier.Tier.ToString(),
                 UpdatedAt = tier.UpdatedAt,
                 CharacterId = tier.CharacterId,
                 TierListId = tier.TierListId

@@ -6,6 +6,7 @@ using be.Dtos.Skill;
 using be.Helpers;
 using be.Interfaces;
 using be.Mappers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace be.Controllers
@@ -32,7 +33,8 @@ namespace be.Controllers
             return Ok(Skills);
         }
         [HttpPost]
-        [Route("/api/character/{characterId}/skill")]
+        [Route("/api/character/{CharacterId}/skill")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddSkillToCharacter([FromRoute] int CharacterId, [FromBody] CreateSkillDto dto)
         {
             if (!ModelState.IsValid)
@@ -47,27 +49,28 @@ namespace be.Controllers
             var skill = await _skillRepo.AddSkillAsync(CharacterId, dto);
             if (skill == null)
             {
-                return BadRequest("Please add this skill to another slot");
+                return BadRequest($"Slot {dto.Slot} is used. Please update this slot instead or try to add this skill to another slot");
             }
             return Ok(skill);
         }
         [HttpPatch]
         [Route("/api/character/{characterId}/skill/{slot}")]
-        public async Task<IActionResult> Update([FromRoute] int CharacterId, [FromRoute] int Slot, [FromBody] UpdateSkillDto dto)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update([FromRoute] int characterId, [FromRoute] int slot, [FromBody] UpdateSkillDto dto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var character = await _characterRepo.GetByIdAsync(CharacterId);
+            var character = await _characterRepo.GetByIdAsync(characterId);
             if (character == null)
             {
                 return NotFound("Character Not Found");
             }
-            var skill = await _skillRepo.UpdateAsync(CharacterId, Slot, dto);
+            var skill = await _skillRepo.UpdateAsync(characterId, slot, dto);
             if (skill == null)
             {
-                return NotFound($"Skill {Slot} of Character {CharacterId} not found");
+                return NotFound($"Skill {slot} of Character {characterId} not found");
             }
             return Ok(skill.ToDtoFromSkill());
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using be.Dtos.TierRating;
+using be.Helpers;
 using be.Models;
 
 namespace be.Interfaces
@@ -10,5 +11,7 @@ namespace be.Interfaces
     public interface ITierRatingRepo
     {
         Task<TierRating> CreateAsync(TierRating tierRating);
+        Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query);
+        Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingDto dto);
     }
 }

@@ -7,6 +7,7 @@ using be.Dtos.TierList;
 using be.Interfaces;
 using be.Mappers;
 using be.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -33,8 +34,24 @@ namespace be.Controllers
             var tierListDtos = tierLists.Select(t => t.ToDtoFromTierList());
             return Ok(tierListDtos);
         }
+        [HttpGet]
+        [Route("{id:int}")]
+        public async Task<IActionResult> GetById([FromRoute] int id)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var tierList = await _tierListRepo.GetByIdAsync(id);
+            if (tierList == null)
+            {
+                return NotFound();
+            }
+            return Ok(tierList.ToDtoFromTierList());
+        }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] CreateTierListDto dto)
         {
             if (!ModelState.IsValid)
@@ -47,6 +64,7 @@ namespace be.Controllers
         }
         [HttpPatch]
         [Route("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateTierListDto dto)
         {
             if (!ModelState.IsValid)
