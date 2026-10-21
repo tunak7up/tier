@@ -45,12 +45,20 @@ namespace be.Controllers
                     UserName = dto.Username,
                     Email = dto.Email
                 };
+                if (dto.Password == null)
+                {
+                    return BadRequest("Password must not be null");
+                }
                 var createdUser = await _userManager.CreateAsync(appUser, dto.Password);
                 if (createdUser.Succeeded)
                 {
                     var roleResult = await _userManager.AddToRoleAsync(appUser, "User");
                     if (roleResult.Succeeded)
                     {
+                        if (appUser.UserName == null || appUser.Email == null)
+                        {
+                            return StatusCode(500, "error found at username or email");
+                        }
                         return Ok(
                             new NewUserDto
                             {
@@ -92,6 +100,10 @@ namespace be.Controllers
             if (!result.Succeeded)
             {
                 return Unauthorized("username or password wrong");
+            }
+            if (user.UserName == null || user.Email == null)
+            {
+                return StatusCode(500, "error about username and email happened at server");
             }
             return Ok(
                 new NewUserDto
