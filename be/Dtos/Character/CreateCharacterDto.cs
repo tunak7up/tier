@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
+using be.Dtos.Skill;
 using be.Models;
 
-namespace be.Dtos.Skill
+namespace be.Dtos.Character
 {
     public class CreateCharacterDto
     {
