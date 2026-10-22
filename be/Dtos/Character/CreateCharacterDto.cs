@@ -19,6 +19,7 @@ namespace be.Dtos.Skill
         [Required]
         public Class Class { get; set; }
         public string? ImageUrl { get; set; }
+        public string? FullImageUrl { get; set; }
         [Required]
         [Length(3, 3, ErrorMessage = "Character Need 3 Skill.")]
         public List<CreateSkillDto> SkillDtos { get; set; } = new();

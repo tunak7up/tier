@@ -15,6 +15,7 @@ namespace be.Dtos.Skill
         public Element? Element { get; set; }
         public Class? Class { get; set; }
         public string? ImageUrl { get; set; }
+        public string? FullImageUrl { get; set; }
         public RecommendStatsDto? RecommendStatsDto { get; set; } = new();
     }
 }
