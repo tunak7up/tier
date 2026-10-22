@@ -8,5 +8,6 @@ namespace be.Helpers
     public class CharacterQueryObject
     {
         public int? CharacterId { get; set; }
+        public bool TierRating { get; set; } = false;
     }
 }

@@ -73,5 +73,17 @@ namespace be.Mappers
                 }
             };
         }
+        public static CharacterTierDto ToCharacterTierDtoFromCharacter(this Character character)
+        {
+            return new CharacterTierDto
+            {
+                Id = character.Id,
+                Name = character.Name,
+                Rarity = character.Rarity,
+                Element = character.Element,
+                Class = character.Class,
+                ImageUrl = character.ImageUrl
+            };
+        }
     }
 }

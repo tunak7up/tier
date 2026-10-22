@@ -41,7 +41,7 @@ namespace be.Repository
 
         public async Task<List<Character>> GetAllAsync(CharacterQueryObject query)
         {
-            var characters = _context.Characters.AsQueryable();
+            var characters = _context.Characters.Include(c => c.Skills).AsQueryable();
             if (query.CharacterId is not null)
             {
                 characters = characters.Where(c => c.Id == query.CharacterId);

@@ -36,6 +36,10 @@ namespace be.Controllers
                 return BadRequest(ModelState);
             }
             var characters = await _characterRepo.GetAllAsync(query);
+            if (query.TierRating == true)
+            {
+                return Ok(characters.Select(c => c.ToCharacterTierDtoFromCharacter()).ToList());
+            }
             return Ok(characters);
         }
         [HttpGet]
@@ -91,6 +95,7 @@ namespace be.Controllers
             {
                 return BadRequest(ModelState);
             }
+
             await _skillRepo.DeleteByCharacterIdAsync(id);
             var character = await _characterRepo.DeleteAsync(id);
             if (character is null)

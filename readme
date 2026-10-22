@@ -11,6 +11,8 @@ docker compose up -d --build
 dotnet ef migrations add init
 dotnet ef database update
 
+#install .net 8
+
 #first run
 dotnet run build
 dotnet watch run
