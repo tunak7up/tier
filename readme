@@ -1,5 +1,11 @@
-#create new be
+#create new be (dont need to run, only for blank project)
 dotnet new webapi -o be
+
+#create .env in docker folder and .env in be folder
+#in be/.env, change ConnectionStrings\_\_DefaultConnection to values same as .env of docker folder
+
+#run docker first time
+docker compose up -d --build
 
 #create database
 dotnet ef migrations add init
