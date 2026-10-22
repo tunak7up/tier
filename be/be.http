@@ -1,6 +1,137 @@
-@be_HostAddress = http://localhost:5241
+@baseUrl = http://localhost:5241
 
-GET {{be_HostAddress}}/weatherforecast/
+# Replace these values with the admin account configured in be/.env.
+@adminUsername = replace-with-admin-username
+@adminPassword = replace-with-admin-password
+
+### Get all characters
+# @name getCharacters
+GET {{baseUrl}}/api/character
 Accept: application/json
 
-###
+> {%
+client.test("GET characters returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Get characters with tier ratings
+# @name getCharactersWithRatings
+GET {{baseUrl}}/api/character?tierRating=true
+Accept: application/json
+
+> {%
+client.test("GET characters with tier ratings returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Get a character that does not exist
+# @name getMissingCharacter
+GET {{baseUrl}}/api/character/0
+Accept: application/json
+
+> {%
+client.test("GET missing character returns 404", function () {
+    client.assert(response.status === 404, "Expected HTTP 404");
+});
+%}
+
+### Get all skills
+# @name getSkills
+GET {{baseUrl}}/api/skill
+Accept: application/json
+
+> {%
+client.test("GET skills returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Get all tier lists
+# @name getTierLists
+GET {{baseUrl}}/api/tierlist
+Accept: application/json
+
+> {%
+client.test("GET tier lists returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Get all tier ratings
+# @name getTierRatings
+GET {{baseUrl}}/api/tierrating
+Accept: application/json
+
+> {%
+client.test("GET tier ratings returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Get all tier rating logs
+# @name getTierRatingLogs
+GET {{baseUrl}}/api/tierrating/logs
+Accept: application/json
+
+> {%
+client.test("GET tier rating logs returns 200 and a JSON array", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(Array.isArray(response.body), "Expected a JSON array");
+});
+%}
+
+### Login with an invalid account
+# @name loginWithInvalidAccount
+POST {{baseUrl}}/api/account/login
+Content-Type: application/json
+
+{
+  "userName": "account-that-does-not-exist",
+  "password": "invalid-password"
+}
+
+> {%
+client.test("Login with invalid credentials returns 401", function () {
+    client.assert(response.status === 401, "Expected HTTP 401");
+});
+%}
+
+### Login with the configured admin account
+# @name adminLogin
+POST {{baseUrl}}/api/account/login
+Content-Type: application/json
+
+{
+  "userName": "{{adminUsername}}",
+  "password": "{{adminPassword}}"
+}
+
+> {%
+client.test("Admin login returns a token", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+    client.assert(
+        typeof response.body.token === "string" && response.body.token.length > 0,
+        "Expected a non-empty token in the response"
+    );
+});
+%}
+
+### Creating a character without a token is rejected
+# @name createCharacterWithoutToken
+POST {{baseUrl}}/api/character
+Content-Type: application/json
+
+{}
+
+> {%
+client.test("Admin-only endpoint without a token returns 401", function () {
+    client.assert(response.status === 401, "Expected HTTP 401");
+});
+%}

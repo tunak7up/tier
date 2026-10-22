@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "API: Run all tests",
+            "type": "process",
+            "command": "python3",
+            "args": ["run_api_tests.py"],
+            "options": {
+                "cwd": "${workspaceFolder}/be"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
