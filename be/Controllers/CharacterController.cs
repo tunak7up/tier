@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using be.Dtos.Character;
 using be.Dtos.Skill;
 using be.Helpers;
 using be.Interfaces;
