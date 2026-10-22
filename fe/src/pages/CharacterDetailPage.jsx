@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, Edit3, Save, Shield, Sparkles, Swords, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Edit3, ImagePlus, LoaderCircle, Save, Sparkles, Swords, Upload, X } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { apiRequest, apiAssetUrl } from '../api'
+import { apiRequest, apiAssetUrl, uploadImage as uploadImageFile } from '../api'
 import CharacterImage from '../components/CharacterImage'
 import { classLabel, classValue, elementLabel, elementValue, ELEMENTS, CLASSES } from '../constants'
 import { useAuth } from '../auth-context'
+import { getPastedImageFile } from '../utils/clipboard'
 
 const STAT_FIELDS = [
   ['attack', 'Attack'],
@@ -39,7 +40,6 @@ function createDraft(character) {
     element: elementValue(readField(character, 'element')),
     class: classValue(readField(character, 'class')),
     imageUrl: readField(character, 'imageUrl') ?? '',
-    fullImageUrl: readField(character, 'fullImageUrl') ?? '',
     recommendStatsDto: Object.fromEntries(
       STAT_FIELDS.map(([key]) => [key, statValue(stats, key)]),
     ),
@@ -59,9 +59,11 @@ export default function CharacterDetailPage() {
   const [draft, setDraft] = useState(null)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState('')
   const [savingSkillSlot, setSavingSkillSlot] = useState(null)
   const [editingSkillSlot, setEditingSkillSlot] = useState(null)
   const [skillDraft, setSkillDraft] = useState(null)
+  const [skillDetailsOpen, setSkillDetailsOpen] = useState(true)
   const [requestError, setRequestError] = useState({ characterId: '', message: '' })
   const [notice, setNotice] = useState(location.state?.notice ?? '')
 
@@ -100,7 +102,8 @@ export default function CharacterDetailPage() {
         character: { ...current.character, ...updated, ...draft },
       }))
       setEditing(false)
-      setNotice('Character information saved.')
+      setDraft(null)
+      setNotice('')
     } catch (saveError) {
       setRequestError({ characterId, message: saveError.message })
     } finally {
@@ -132,6 +135,24 @@ export default function CharacterDetailPage() {
     setDraft((current) => ({ ...current, [field]: value }))
   }
 
+  async function uploadImage(field, file) {
+    if (!file) return
+    setRequestError({ characterId, message: '' })
+    setUploading(field)
+    try {
+      const result = await uploadImageFile(file, 'portrait')
+      const imageUrl = result.url ?? result.Url
+      setDraft((current) => ({
+        ...current,
+        [field]: imageUrl,
+      }))
+    } catch (uploadError) {
+      setRequestError({ characterId, message: uploadError.message })
+    } finally {
+      setUploading('')
+    }
+  }
+
   function updateStat(key, value) {
     setDraft((current) => ({
       ...current,
@@ -150,6 +171,25 @@ export default function CharacterDetailPage() {
       imageUrl: readField(skill, 'imageUrl') ?? '',
     })
     setEditingSkillSlot(readField(skill, 'slot'))
+  }
+
+  async function uploadSkillImage(file) {
+    if (!file || !skillDraft) return
+    setRequestError({ characterId, message: '' })
+    setUploading('skill')
+    try {
+      const result = await uploadImageFile(file, 'skill')
+      setSkillDraft((current) => ({ ...current, imageUrl: result.url ?? result.Url }))
+    } catch (uploadError) {
+      setRequestError({ characterId, message: uploadError.message })
+    } finally {
+      setUploading('')
+    }
+  }
+
+  function pasteImage(event, upload) {
+    const file = getPastedImageFile(event)
+    if (file) upload(file)
   }
 
   async function saveSkill(event, slot) {
@@ -198,32 +238,41 @@ export default function CharacterDetailPage() {
     <section className="character-detail-page">
       <Link to="/" className="back-link detail-back"><ArrowLeft size={15} /> Back to tier list</Link>
       <div className="character-detail-card">
-        <div className="character-detail-art">
-          <CharacterImage character={character} className="detail-portrait" />
-          <div className="art-gradient" />
-          <div className="art-caption">
-            <span className="rarity-tag">{rarity}★ CHARACTER</span>
-            <h1>{name}</h1>
-          </div>
-        </div>
-
         <div className="character-detail-body">
-          <div className="detail-heading-row">
-            <div>
-              <p className="eyebrow">CHARACTER PROFILE</p>
-              <h2>{name}</h2>
+          <div className="character-profile-row">
+            <div className="character-profile-image">
+              <CharacterImage character={character} className="detail-portrait" />
             </div>
-            {session && (
-              <button className="button button-quiet" onClick={() => {
-                setNotice('')
-                setRequestError({ characterId, message: '' })
-                if (!editing) setDraft(createDraft(character))
-                setEditing((value) => !value)
-              }}>
-                {editing ? <X size={15} /> : <Edit3 size={15} />}
-                {editing ? 'Cancel' : 'Edit details'}
-              </button>
-            )}
+            <div className="character-profile-info">
+              <div className="detail-heading-row">
+                <div>
+                  <p className="eyebrow">CHARACTER PROFILE</p>
+                  <h1>{name}</h1>
+                </div>
+                {session && (
+                  <button className="button button-quiet" onClick={() => {
+                    setNotice('')
+                    setRequestError({ characterId, message: '' })
+                    if (!editing) setDraft(createDraft(character))
+                    setEditing((value) => !value)
+                  }}>
+                    {editing ? <X size={15} /> : <Edit3 size={15} />}
+                    {editing ? 'Cancel' : 'Edit details'}
+                  </button>
+                )}
+              </div>
+              <div className="character-tags">
+                <span className="info-tag"><Sparkles size={14} /> {rarity} star</span>
+                <span className="info-tag">
+                  <img src={ELEMENTS.find((item) => item.name === element)?.icon} alt="" />
+                  {element}
+                </span>
+                <span className="info-tag">
+                  <img src={CLASSES.find((item) => item.name === characterClass)?.icon} alt="" />
+                  {characterClass}
+                </span>
+              </div>
+            </div>
           </div>
           {error && <div className="form-error" role="alert">{error}</div>}
           {notice && <div className="form-success">{notice}</div>}
@@ -247,8 +296,40 @@ export default function CharacterDetailPage() {
                     {CLASSES.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}
                   </select>
                 </label>
-                <label className="form-field"><span>Portrait image URL</span><input value={draft.imageUrl} onChange={(event) => updateDraft('imageUrl', event.target.value)} /></label>
-                <label className="form-field"><span>Full image URL</span><input value={draft.fullImageUrl} onChange={(event) => updateDraft('fullImageUrl', event.target.value)} /></label>
+              </div>
+              <div className="upload-grid">
+                {[
+                  ['imageUrl', 'Character portrait'],
+                ].map(([field, label]) => (
+                  <div
+                    className="upload-card"
+                    key={field}
+                    tabIndex={0}
+                    aria-label={`Paste ${label.toLowerCase()} here or choose a file`}
+                    onPaste={(event) => pasteImage(event, (file) => uploadImage(field, file))}
+                  >
+                    <div className="upload-preview">
+                      {draft[field] ? <img src={apiAssetUrl(draft[field])} alt={label} /> : <ImagePlus size={24} />}
+                    </div>
+                    <div className="upload-info">
+                      <strong>{label}</strong>
+                      <span>PNG, JPG or WebP · Max 5 MB · Click here and press Ctrl+V</span>
+                      <label className="button button-quiet upload-button">
+                        {uploading === field ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />}
+                        {uploading === field ? 'Uploading…' : 'Choose image'}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={Boolean(uploading)}
+                          onChange={(event) => {
+                            uploadImage(field, event.target.files?.[0])
+                            event.target.value = ''
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className="stats-section">
                 <h3>Recommended stats</h3>
@@ -261,31 +342,26 @@ export default function CharacterDetailPage() {
                   ))}
                 </div>
               </div>
-              <button className="button button-primary" type="submit" disabled={saving}>
-                <Save size={15} /> {saving ? 'Saving…' : 'Save changes'}
+              <button className="button button-primary" type="submit" disabled={saving || Boolean(uploading)}>
+                {saving ? <LoaderCircle className="spin" size={15} /> : <Save size={15} />}
+                {saving ? 'Saving…' : 'Save changes'}
               </button>
             </form>
           ) : (
             <>
-              <div className="character-tags">
-                <span className="info-tag"><Sparkles size={14} /> {rarity} star</span>
-                <span className="info-tag">
-                  <img src={ELEMENTS.find((item) => item.name === element)?.icon} alt="" />
-                  {element}
-                </span>
-                <span className="info-tag">
-                  <img src={CLASSES.find((item) => item.name === characterClass)?.icon} alt="" />
-                  {characterClass}
-                </span>
-              </div>
-              {readField(character, 'fullImageUrl') && (
-                <a className="full-art-link" href={apiAssetUrl(readField(character, 'fullImageUrl'))} target="_blank" rel="noreferrer">
-                  View full artwork
-                </a>
-              )}
               <div className="detail-content-grid">
-                <section className="detail-section">
-                  <h3><BookOpen size={16} /> Skills</h3>
+                <section className="detail-section skills-detail-section">
+                  <div className="skills-section-heading">
+                    <h3><BookOpen size={16} /> Skills</h3>
+                    <button
+                      className="skills-toggle"
+                      type="button"
+                      aria-expanded={skillDetailsOpen}
+                      onClick={() => setSkillDetailsOpen((open) => !open)}
+                    >
+                      Toggle All
+                    </button>
+                  </div>
                   <div className="skill-list">
                     {skills.length ? skills.slice().sort((a, b) => (readField(a, 'slot') ?? 0) - (readField(b, 'slot') ?? 0)).map((skill) => {
                       const slot = readField(skill, 'slot')
@@ -305,7 +381,30 @@ export default function CharacterDetailPage() {
                             <label className="form-field"><span>Soul burn cost</span><input type="number" min="0" value={skillDraft.soulBurnCost} onChange={(event) => setSkillDraft((current) => ({ ...current, soulBurnCost: event.target.value }))} /></label>
                           </div>
                           <label className="form-field"><span>Soul burn effect</span><input value={skillDraft.soulBurnEffect} onChange={(event) => setSkillDraft((current) => ({ ...current, soulBurnEffect: event.target.value }))} /></label>
-                          <label className="form-field"><span>Image URL</span><input value={skillDraft.imageUrl} onChange={(event) => setSkillDraft((current) => ({ ...current, imageUrl: event.target.value }))} /></label>
+                          <div
+                            className="skill-image-upload"
+                            tabIndex={0}
+                            aria-label={`Paste skill ${slot} image here or choose a file`}
+                            onPaste={(event) => pasteImage(event, uploadSkillImage)}
+                          >
+                            {skillDraft.imageUrl && <img className="skill-image-preview" src={apiAssetUrl(skillDraft.imageUrl)} alt={`Skill ${slot}`} />}
+                            <div className="skill-image-upload-actions">
+                              <label className="button button-quiet upload-button">
+                                {uploading === 'skill' ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />}
+                                {uploading === 'skill' ? 'Uploading…' : 'Upload skill image'}
+                                <input
+                                  type="file"
+                                  accept="image/png,image/jpeg,image/webp"
+                                  disabled={Boolean(uploading)}
+                                  onChange={(event) => {
+                                    uploadSkillImage(event.target.files?.[0])
+                                    event.target.value = ''
+                                  }}
+                                />
+                              </label>
+                              <span>Or click here and press Ctrl+V</span>
+                            </div>
+                          </div>
                           <div className="skill-edit-actions">
                             <button className="button button-quiet" type="button" onClick={() => setEditingSkillSlot(null)}>Cancel</button>
                             <button className="button button-primary" type="submit" disabled={savingSkillSlot === slot}>
@@ -316,22 +415,39 @@ export default function CharacterDetailPage() {
                       ) : (
                         <article className="skill-card" key={readField(skill, 'id') ?? slot}>
                           <div className="skill-card-title">
-                            <span className="skill-slot">SKILL {slot}</span>
+                            {readField(skill, 'imageUrl') ? (
+                              <img className="skill-icon" src={apiAssetUrl(readField(skill, 'imageUrl'))} alt="" />
+                            ) : (
+                              <span className="skill-icon skill-icon-placeholder">{slot}</span>
+                            )}
+                            <div className="skill-title-copy">
+                              <h4>{readField(skill, 'name') || 'Unnamed skill'}</h4>
+                            </div>
+                            {readField(skill, 'upgradePriority') != null && (
+                              <span className="skill-priority">+{readField(skill, 'upgradePriority')} Priority</span>
+                            )}
                             {session && <button className="skill-edit-button" onClick={() => editSkill(skill)}><Edit3 size={13} /> Edit</button>}
                           </div>
-                          <h4>{readField(skill, 'name') || 'Unnamed skill'}</h4>
-                          <p>{readField(skill, 'description') || 'No description available.'}</p>
-                          <div className="skill-meta">
-                            {readField(skill, 'cooldown') != null && <span>Cooldown {readField(skill, 'cooldown')}</span>}
-                            {readField(skill, 'upgradePriority') != null && <span>Priority {readField(skill, 'upgradePriority')}</span>}
-                          </div>
+                          {skillDetailsOpen && (
+                            <div className="skill-details">
+                              {readField(skill, 'cooldown') != null && (
+                                <p className="skill-cooldown"><strong>Cooldown:</strong> {readField(skill, 'cooldown')} {Number(readField(skill, 'cooldown')) === 1 ? 'Turn' : 'Turns'}</p>
+                              )}
+                              <p className="skill-description">{readField(skill, 'description') || 'No description available.'}</p>
+                              {readField(skill, 'soulBurnEffect') && (
+                                <p className="skill-soul-burn">
+                                  <strong>Soul Burn Effect:</strong> {readField(skill, 'soulBurnEffect')}
+                                </p>
+                              )}
+                            </div>
+                          )}
                         </article>
                       )
                     }) : <p className="empty-hint">No skill information is available.</p>}
                   </div>
                 </section>
                 <section className="detail-section">
-                  <h3><Swords size={16} /> Recommended build</h3>
+                  <h3><Swords size={16} /> Recommended Stats</h3>
                   <div className="stat-grid">
                     {STAT_FIELDS.map(([key, label]) => (
                       <div className="stat-item" key={key}>
@@ -340,7 +456,6 @@ export default function CharacterDetailPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="detail-callout"><Shield size={16} /><span>Build recommendations are maintained by the admin team.</span></div>
                 </section>
               </div>
             </>

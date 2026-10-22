@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ArrowLeft, ImagePlus, LoaderCircle, Plus, Save, Upload } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { apiRequest, apiAssetUrl, uploadCharacterImage } from '../api'
+import { apiRequest, apiAssetUrl, uploadImage as uploadImageFile } from '../api'
 import { CLASSES, ELEMENTS } from '../constants'
 import { useAuth } from '../auth-context'
+import { getPastedImageFile } from '../utils/clipboard'
 
 const STAT_FIELDS = [
   ['attack', 'Attack'],
@@ -40,7 +41,6 @@ export default function CharacterCreatePage() {
     element: '0',
     class: '0',
     imageUrl: '',
-    fullImageUrl: '',
     recommendStatsDto: EMPTY_STATS,
     skillDtos: [1, 2, 3].map(emptySkill),
   })
@@ -73,16 +73,32 @@ export default function CharacterCreatePage() {
     setError('')
     setUploading(field)
     try {
-      const result = await uploadCharacterImage(file)
+      const result = await uploadImageFile(file, 'portrait')
       setField(field, result.url ?? result.Url)
-      if (field === 'imageUrl' && !form.fullImageUrl) {
-        setField('fullImageUrl', result.fullUrl ?? result.FullUrl ?? result.url ?? result.Url)
-      }
     } catch (uploadError) {
       setError(uploadError.message)
     } finally {
       setUploading('')
     }
+  }
+
+  async function uploadSkillImage(index, file) {
+    if (!file) return
+    setError('')
+    setUploading(`skill-${index}`)
+    try {
+      const result = await uploadImageFile(file, 'skill')
+      setSkill(index, 'imageUrl', result.url ?? result.Url)
+    } catch (uploadError) {
+      setError(uploadError.message)
+    } finally {
+      setUploading('')
+    }
+  }
+
+  function pasteImage(event, upload) {
+    const file = getPastedImageFile(event)
+    if (file) upload(file)
   }
 
   async function handleSubmit(event) {
@@ -95,7 +111,6 @@ export default function CharacterCreatePage() {
       element: Number(form.element),
       class: Number(form.class),
       imageUrl: form.imageUrl || null,
-      fullImageUrl: form.fullImageUrl || null,
       skillDtos: form.skillDtos.map((skill) => ({
         ...skill,
         upgradePriority: skill.upgradePriority ? Number(skill.upgradePriority) : null,
@@ -163,15 +178,20 @@ export default function CharacterCreatePage() {
           <div className="upload-grid">
             {[
               ['imageUrl', 'Character portrait'],
-              ['fullImageUrl', 'Full artwork'],
             ].map(([field, label]) => (
-              <div className="upload-card" key={field}>
+              <div
+                className="upload-card"
+                key={field}
+                tabIndex={0}
+                aria-label={`Paste ${label.toLowerCase()} here or choose a file`}
+                onPaste={(event) => pasteImage(event, (file) => uploadImage(field, file))}
+              >
                 <div className="upload-preview">
                   {form[field] ? <img src={apiAssetUrl(form[field])} alt={label} /> : <ImagePlus size={24} />}
                 </div>
                 <div className="upload-info">
                   <strong>{label}</strong>
-                  <span>PNG, JPG or WebP · Max 5 MB</span>
+                  <span>PNG, JPG or WebP · Max 5 MB · Click here and press Ctrl+V</span>
                   <label className="button button-quiet upload-button">
                     {uploading === field ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />}
                     {uploading === field ? 'Uploading…' : 'Choose image'}
@@ -179,7 +199,10 @@ export default function CharacterCreatePage() {
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
                       disabled={Boolean(uploading)}
-                      onChange={(event) => uploadImage(field, event.target.files?.[0])}
+                      onChange={(event) => {
+                        uploadImage(field, event.target.files?.[0])
+                        event.target.value = ''
+                      }}
                     />
                   </label>
                 </div>
@@ -209,7 +232,30 @@ export default function CharacterCreatePage() {
                   <label className="form-field"><span>Soul burn cost</span><input type="number" min="0" value={skill.soulBurnCost} onChange={(event) => setSkill(index, 'soulBurnCost', event.target.value)} /></label>
                 </div>
                 <label className="form-field"><span>Soul burn effect</span><input value={skill.soulBurnEffect} onChange={(event) => setSkill(index, 'soulBurnEffect', event.target.value)} /></label>
-                <label className="form-field"><span>Skill image URL</span><input value={skill.imageUrl} onChange={(event) => setSkill(index, 'imageUrl', event.target.value)} /></label>
+                <div
+                  className="skill-image-upload"
+                  tabIndex={0}
+                  aria-label={`Paste skill ${skill.slot} image here or choose a file`}
+                  onPaste={(event) => pasteImage(event, (file) => uploadSkillImage(index, file))}
+                >
+                  {skill.imageUrl && <img className="skill-image-preview" src={apiAssetUrl(skill.imageUrl)} alt={`Skill ${skill.slot}`} />}
+                  <div className="skill-image-upload-actions">
+                    <label className="button button-quiet upload-button">
+                      {uploading === `skill-${index}` ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />}
+                      {uploading === `skill-${index}` ? 'Uploading…' : 'Upload skill image'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        disabled={Boolean(uploading)}
+                        onChange={(event) => {
+                          uploadSkillImage(index, event.target.files?.[0])
+                          event.target.value = ''
+                        }}
+                      />
+                    </label>
+                    <span>Or click here and press Ctrl+V</span>
+                  </div>
+                </div>
               </article>
             ))}
           </div>

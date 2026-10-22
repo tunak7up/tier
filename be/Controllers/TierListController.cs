@@ -24,7 +24,7 @@ namespace be.Controllers
             _tierListRepo = tierListRepo;
         }
         [HttpGet]
-        public async Task<IActionResult> GetALl()
+        public async Task<IActionResult> GetAll()
         {
             if (!ModelState.IsValid)
             {

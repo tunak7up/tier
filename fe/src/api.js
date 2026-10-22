@@ -47,10 +47,18 @@ export function apiAssetUrl(path) {
   }
 }
 
-export async function uploadCharacterImage(file) {
+const imageFolders = {
+  portrait: 'characterImage',
+  skill: 'Skill',
+}
+
+export async function uploadImage(file, imageType) {
+  const folder = imageFolders[imageType]
+  if (!folder) throw new Error('Unsupported image type')
+
   const body = new FormData()
   body.append('file', file)
-  return apiRequest('/api/upload?folder=character', {
+  return apiRequest(`/api/upload?folder=${folder}`, {
     method: 'POST',
     body,
   })

@@ -28,7 +28,7 @@ namespace be.Repository
 
         public async Task<List<TierList>> GetAllAsync()
         {
-            return await _context.TierLists.ToListAsync();
+            return await _context.TierLists.OrderBy(t => t.Id).ToListAsync();
         }
 
         public async Task<TierList?> GetByIdAsync(int id)
