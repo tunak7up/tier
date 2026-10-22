@@ -10,3 +10,7 @@ docker compose up -d --build
 #create database
 dotnet ef migrations add init
 dotnet ef database update
+
+#first run
+dotnet run build
+dotnet watch run

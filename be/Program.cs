@@ -69,6 +69,7 @@ builder.Services.AddScoped<ISkillRepo, SkillRepo>();
 builder.Services.AddScoped<ITierListRepo, TierListRepo>();
 builder.Services.AddScoped<ITierRatingRepo, TierRatingRepo>();
 builder.Services.AddScoped<ITierRatingLogRepo, TierRatingLogRepo>();
+builder.Services.AddScoped<IFileService, FileService>();
 
 builder.Services.AddSwaggerGen(option =>
 {
@@ -163,10 +164,12 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+var uploadsPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "uploads");
+Directory.CreateDirectory(uploadsPath);
+app.UseStaticFiles();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseStaticFiles();
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
