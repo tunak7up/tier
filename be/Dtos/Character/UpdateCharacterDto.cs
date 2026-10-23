@@ -16,6 +16,7 @@ namespace be.Dtos.Character
         public Class? Class { get; set; }
         public string? ImageUrl { get; set; }
         public string? FullImageUrl { get; set; }
+        public string? Usage { get; set; }
         public RecommendStatsDto? RecommendStatsDto { get; set; } = new();
     }
 }

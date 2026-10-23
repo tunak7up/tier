@@ -1,7 +1,7 @@
 import { GripVertical } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
-import { ELEMENTS, elementLabel, normalizeId } from '../constants'
+import { CLASSES, ELEMENTS, classLabel, elementLabel, normalizeId } from '../constants'
 import { readField } from '../utils/formatters'
 
 export default function CharacterCard({
@@ -15,6 +15,8 @@ export default function CharacterCard({
   const id = normalizeId(character)
   const name = readField(character, 'name') || 'Unknown character'
   const rarity = readField(character, 'rarity')
+  const characterClass = classLabel(readField(character, 'class'))
+  const classIcon = CLASSES.find((item) => item.name === characterClass)?.icon
   const element = elementLabel(readField(character, 'element'))
   const elementIcon = ELEMENTS.find((item) => item.name === element)?.icon
 
@@ -35,6 +37,7 @@ export default function CharacterCard({
       >
         <div className="character-card-image">
           <CharacterImage character={character} className="character-portrait" />
+          {classIcon && <img className="character-class-icon" src={classIcon} alt={characterClass} />}
           {elementIcon && <img className="character-element" src={elementIcon} alt={element} />}
           {rarity && <span className="character-card-rarity">{rarity}★</span>}
           {isDraggable && (

@@ -38,6 +38,7 @@ export default function TierListPage() {
 
   // ── Local UI state ──────────────────────────────────────────────────────────
   const [isEditMode, setIsEditMode] = useState(false)
+  const [showReasonPrompt, setShowReasonPrompt] = useState(true)
   const [notice, setNotice] = useState('')
 
   // ── Filter state ────────────────────────────────────────────────────────────
@@ -68,6 +69,7 @@ export default function TierListPage() {
     handleConfirmMove,
   } = useDragDrop({
     isEditMode,
+    showReasonPrompt,
     characters,
     selectedListId,
     ratingsByList,
@@ -145,6 +147,17 @@ export default function TierListPage() {
         <div className="heading-actions">
           {session ? (
             <>
+              {isEditMode && (
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  aria-pressed={showReasonPrompt}
+                  onClick={() => setShowReasonPrompt((enabled) => !enabled)}
+                  title="Toggle the reason prompt when moving a character"
+                >
+                  Reason prompt: {showReasonPrompt ? 'On' : 'Off'}
+                </button>
+              )}
               <button
                 type="button"
                 className={`button ${isEditMode ? 'button-edit-active' : 'button-secondary'}`}

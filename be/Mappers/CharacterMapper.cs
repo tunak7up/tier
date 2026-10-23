@@ -22,6 +22,7 @@ namespace be.Mappers
                 Class = dto.Class,
                 ImageUrl = dto.ImageUrl,
                 FullImageUrl = dto.FullImageUrl,
+                Usage = dto.Usage,
                 Skills = dto.SkillDtos.Select(s => s.ToSkillFromDto()).ToList(),
                 recommendStats = dto.RecommendStatsDto.ToRecommendStatsFromDto()
             };
@@ -61,6 +62,7 @@ namespace be.Mappers
                 Class = character.Class,
                 ImageUrl = character.ImageUrl,
                 FullImageUrl = character.FullImageUrl,
+                Usage = character.Usage,
                 SkillDtos = character.Skills.Select(s => s.ToDtoFromSkill()).ToList(),
                 RecommendStatsDto = new RecommendStatsDto
                 {

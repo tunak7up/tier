@@ -11,6 +11,7 @@ function readField(record, camel, pascal = camel[0].toUpperCase() + camel.slice(
  */
 export function useDragDrop({
   isEditMode,
+  showReasonPrompt,
   characters,
   selectedListId,
   ratingsByList,
@@ -58,7 +59,7 @@ export function useDragDrop({
   function handleDrop(event, targetTier) {
     event.preventDefault()
     setDragOverTier(null)
-    if (!isEditMode) return
+    if (!isEditMode || savingMove) return
 
     let charId = null
     let fromTier = draggedData?.fromTier
@@ -83,19 +84,22 @@ export function useDragDrop({
     const character = characters.find((c) => String(normalizeId(c)) === String(charId))
     if (!character || fromTier === targetTier) return
 
-    setPendingMove({
+    const move = {
       character,
       fromTier: fromTier || 'Unranked',
       toTier: targetTier,
       reason: '',
-    })
+    }
+    if (showReasonPrompt) {
+      setPendingMove(move)
+    } else {
+      saveMove(move)
+    }
   }
 
-  async function handleConfirmMove(event) {
-    if (event) event.preventDefault()
-    if (!pendingMove || savingMove || !session?.token) return
-
-    const { character, fromTier, toTier, reason } = pendingMove
+  async function saveMove(move) {
+    if (savingMove || !session?.token) return
+    const { character, fromTier, toTier, reason } = move
     const characterId = String(normalizeId(character))
     const targetTierIndex = TIERS.indexOf(toTier)
 
@@ -140,6 +144,12 @@ export function useDragDrop({
     } finally {
       setSavingMove(false)
     }
+  }
+
+  async function handleConfirmMove(event) {
+    if (event) event.preventDefault()
+    if (!pendingMove) return
+    await saveMove(pendingMove)
   }
 
   return {

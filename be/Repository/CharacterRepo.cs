@@ -86,6 +86,10 @@ namespace be.Repository
             {
                 character.FullImageUrl = dto.FullImageUrl;
             }
+            if (dto.Usage != null)
+            {
+                character.Usage = dto.Usage;
+            }
             if (dto.RecommendStatsDto != null)
             {
                 if (dto.RecommendStatsDto != null)

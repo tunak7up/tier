@@ -41,6 +41,7 @@ export default function CharacterCreatePage() {
     element: '0',
     class: '0',
     imageUrl: '',
+    usage: '',
     recommendStatsDto: EMPTY_STATS,
     skillDtos: [1, 2, 3].map(emptySkill),
   })
@@ -111,6 +112,7 @@ export default function CharacterCreatePage() {
       element: Number(form.element),
       class: Number(form.class),
       imageUrl: form.imageUrl || null,
+      usage: form.usage.trim() || null,
       skillDtos: form.skillDtos.map((skill) => ({
         ...skill,
         upgradePriority: skill.upgradePriority ? Number(skill.upgradePriority) : null,
@@ -172,6 +174,15 @@ export default function CharacterCreatePage() {
               </select>
             </label>
           </div>
+          <label className="form-field character-usage-field">
+            <span>Usage <small>Optional</small></span>
+            <textarea
+              rows="4"
+              value={form.usage}
+              onChange={(event) => setField('usage', event.target.value)}
+              placeholder="Describe recommended uses, team compositions, or battle strategy."
+            />
+          </label>
           <div className="upload-grid">
             {[
               ['imageUrl', 'Character portrait'],

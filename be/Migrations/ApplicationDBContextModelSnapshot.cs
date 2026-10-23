@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "677f33fe-b7c1-4970-9d3b-316cb7f9d894",
+                            Id = "cd442f59-f698-418f-b93b-336079573a22",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "40046448-fe86-4c3a-bc90-566b9e8d38df",
+                            Id = "8a91170f-1d8c-4d19-a460-98c5f4ee1b9b",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -259,6 +259,9 @@ namespace be.Migrations
                     b.Property<int>("Rarity")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Usage")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.ToTable("Characters");
@@ -369,9 +372,6 @@ namespace be.Migrations
 
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ChangedByUserId")
-                        .HasColumnType("text");
 
                     b.Property<int>("CharacterId")
                         .HasColumnType("integer");

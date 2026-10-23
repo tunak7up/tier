@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { apiRequest } from '../api'
 import CharacterFilterBar from '../components/CharacterFilterBar'
@@ -40,6 +41,7 @@ export default function CharactersPage() {
   const [rarity, setRarity] = useState('')
   const [elements, setElements] = useState([])
   const [classes, setClasses] = useState([])
+  const [sort, setSort] = useState({ key: '', direction: 'asc' })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -87,6 +89,76 @@ export default function CharactersPage() {
     [characters, search, rarity, elements, classes],
   )
 
+  const sortedCharacters = useMemo(() => {
+    if (!sort.key) return visibleCharacters
+
+    const tierOrder = { S: 0, A: 1, B: 2, C: 3, D: 4, '—': 5 }
+    const valueFor = (character) => {
+      switch (sort.key) {
+        case 'name':
+          return String(readField(character, 'name') ?? '')
+        case 'avatar':
+          return readField(character, 'imageUrl') ? 1 : 0
+        case 'rarity':
+          return Number(readField(character, 'rarity')) || 0
+        case 'attribute':
+          return elementLabel(readField(character, 'element'))
+        case 'class':
+          return classLabel(readField(character, 'class'))
+        default: {
+          const list = categoryLists[sort.key]
+          const tier = list
+            ? findTierRating(character, normalizeId(list))
+            : '—'
+          return tierOrder[tier] ?? tierOrder['—']
+        }
+      }
+    }
+    const direction = sort.direction === 'asc' ? 1 : -1
+
+    return [...visibleCharacters].sort((left, right) => {
+      const leftValue = valueFor(left)
+      const rightValue = valueFor(right)
+      const comparison = typeof leftValue === 'string'
+        ? leftValue.localeCompare(rightValue, undefined, { numeric: true, sensitivity: 'base' })
+        : leftValue - rightValue
+      return comparison * direction
+    })
+  }, [visibleCharacters, sort, categoryLists])
+
+  function handleSort(key) {
+    setSort((current) => ({
+      key,
+      direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
+    }))
+  }
+
+  function renderSortHeader(key, label) {
+    const isActive = sort.key === key
+    const SortIcon = !isActive
+      ? ArrowUpDown
+      : sort.direction === 'asc'
+        ? ArrowUp
+        : ArrowDown
+    return (
+      <th
+        key={key}
+        scope="col"
+        aria-sort={isActive ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
+      >
+        <button
+          type="button"
+          className={`character-table-sort ${isActive ? 'is-active' : ''}`}
+          onClick={() => handleSort(key)}
+          aria-label={`Sort by ${label}${isActive ? `, ${sort.direction}ending` : ''}`}
+        >
+          {label}
+          <SortIcon size={13} aria-hidden="true" />
+        </button>
+      </th>
+    )
+  }
+
   function resetFilters() {
     setSearch('')
     setRarity('')
@@ -132,18 +204,18 @@ export default function CharactersPage() {
           <table className="character-table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Avatar</th>
-                <th scope="col">Star</th>
-                <th scope="col">Attribute</th>
-                <th scope="col">Class</th>
+                {renderSortHeader('name', 'Name')}
+                {renderSortHeader('avatar', 'Avatar')}
+                {renderSortHeader('rarity', 'Star')}
+                {renderSortHeader('attribute', 'Attribute')}
+                {renderSortHeader('class', 'Class')}
                 {TIER_COLUMNS.map(({ key, label }) => (
-                  <th scope="col" key={key}>{label}</th>
+                  renderSortHeader(key, label)
                 ))}
               </tr>
             </thead>
             <tbody>
-              {visibleCharacters.map((character, index) => {
+              {sortedCharacters.map((character, index) => {
                 const id = normalizeId(character)
                 const name = readField(character, 'name') || 'Unknown character'
                 const rarity = readField(character, 'rarity')

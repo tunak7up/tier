@@ -73,6 +73,7 @@ function createDraft(character, tierLists) {
     element: elementValue(readField(character, "element")),
     class: classValue(readField(character, "class")),
     imageUrl: readField(character, "imageUrl") ?? "",
+    usage: readField(character, "usage") ?? "",
     recommendStatsDto: Object.fromEntries(
       STAT_FIELDS.map(([key]) => [key, statValue(stats, key)]),
     ),
@@ -619,6 +620,14 @@ export default function CharacterDetailPage() {
                   </select>
                 </label>
               </div>
+              <label className="form-field character-usage-field">
+                <span>Usage</span>
+                <textarea
+                  rows="4"
+                  value={draft.usage}
+                  onChange={(event) => updateDraft("usage", event.target.value)}
+                />
+              </label>
               <div className="upload-grid">
                 {[["imageUrl", "Character portrait"]].map(([field, label]) => (
                   <div
@@ -739,6 +748,12 @@ export default function CharacterDetailPage() {
             </form>
           ) : (
             <>
+              {readField(character, "usage") && (
+                <section className="character-usage-section" aria-labelledby="character-usage-heading">
+                  <h2 id="character-usage-heading">Usage</h2>
+                  <p>{readField(character, "usage")}</p>
+                </section>
+              )}
               <div className="detail-content-grid">
                 <section className="detail-section skills-detail-section">
                   <div className="skills-section-heading">
