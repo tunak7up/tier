@@ -8,7 +8,7 @@ using be.Models;
 
 namespace be.Dtos.Character
 {
-    public class CreateCharacterDto
+    public class CreateCharacterDto : IValidatableObject
     {
         [Required]
         public string Name { get; set; } = string.Empty;
@@ -22,9 +22,27 @@ namespace be.Dtos.Character
         public string? ImageUrl { get; set; }
         public string? FullImageUrl { get; set; }
         [Required]
-        [Length(3, 3, ErrorMessage = "Character Need 3 Skill.")]
         public List<CreateSkillDto> SkillDtos { get; set; } = new();
         public RecommendStatsDto RecommendStatsDto { get; set; } = new();
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (SkillDtos == null || SkillDtos.Count != 3)
+            {
+                yield return new ValidationResult(
+                    "Character must have exactly 3 skills.",
+                    new[] { nameof(SkillDtos) });
+                yield break;
+            }
+
+            var slots = SkillDtos.Select(skill => skill.Slot).OrderBy(slot => slot);
+            if (!slots.SequenceEqual(new[] { 1, 2, 3 }))
+            {
+                yield return new ValidationResult(
+                    "Skill slots must be 1, 2, and 3 without duplicates.",
+                    new[] { nameof(SkillDtos) });
+            }
+        }
     }
 
     public class RecommendStatsDto

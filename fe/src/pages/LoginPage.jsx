@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeft, KeyRound, ShieldCheck, Sparkles } from 'lucide-react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth-context'
 
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -18,7 +17,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(userName.trim(), password)
-      navigate(location.state?.from || '/admin/ratings', { replace: true })
+      navigate('/', { replace: true })
     } catch (loginError) {
       setError(loginError.message)
     } finally {
@@ -35,10 +34,7 @@ export default function LoginPage() {
       </div>
       <div className="login-card">
         <Link to="/" className="back-link"><ArrowLeft size={15} /> Back to tier list</Link>
-        <div className="login-icon"><ShieldCheck size={24} /></div>
-        <p className="eyebrow">ADMINISTRATION</p>
         <h1>Welcome back</h1>
-        <p className="login-intro">Sign in with your administrator account to manage the rankings.</p>
         <form className="form-stack" onSubmit={handleSubmit}>
           <label className="form-field">
             <span>Username</span>
@@ -52,21 +48,18 @@ export default function LoginPage() {
           </label>
           <label className="form-field">
             <span>Password</span>
-            <div className="input-with-icon">
-              <KeyRound size={16} />
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
-                required
-              />
-            </div>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Enter your password"
+              required
+            />
           </label>
           {error && <div className="form-error" role="alert">{error}</div>}
           <button className="button button-primary button-full" type="submit" disabled={submitting}>
-            {submitting ? <span className="spinner spinner-small" /> : <Sparkles size={16} />}
+            {submitting && <span className="spinner spinner-small" />}
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

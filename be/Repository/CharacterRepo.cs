@@ -42,7 +42,7 @@ namespace be.Repository
 
         public async Task<List<Character>> GetAllAsync(CharacterQueryObject query)
         {
-            var characters = _context.Characters.Include(c => c.Skills).AsQueryable();
+            var characters = _context.Characters.Include(c => c.TierRatings).AsQueryable();
             if (query.CharacterId is not null)
             {
                 characters = characters.Where(c => c.Id == query.CharacterId);
@@ -52,7 +52,7 @@ namespace be.Repository
 
         public async Task<Character?> GetByIdAsync(int id)
         {
-            return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).FirstOrDefaultAsync(c => c.Id == id);
+            return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).Include(c => c.TierRatings).FirstOrDefaultAsync(c => c.Id == id);
         }
 
         public async Task<Character?> UpdateAsync(int CharacterId, UpdateCharacterDto dto)

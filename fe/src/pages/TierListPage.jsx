@@ -138,7 +138,6 @@ export default function TierListPage() {
       {/* Page heading + admin controls */}
       <div className="page-heading">
         <div>
-          <p className="eyebrow">CHARACTER DATABASE</p>
           <h1>ArkRecode <span>Tier List</span></h1>
           <p className="page-subtitle">Last updated: {lastUpdated}</p>
         </div>
@@ -202,16 +201,24 @@ export default function TierListPage() {
       <div className="tier-list-tabs" role="tablist" aria-label="Tier list categories">
         {tierLists.map((list, index) => {
           const id = String(normalizeId(list))
+          const name = normalizeListName(list)
+          const normalizedName = name.toLowerCase().replace(/[^a-z]/g, '')
+          const categoryImage = {
+            pvp: '/TierList/PVP.png',
+            pve: '/TierList/PVE.png',
+            guildwar: '/TierList/GuildWar.png',
+          }[normalizedName]
           const selected = id === selectedListId
           return (
             <button
               key={id}
               role="tab"
               aria-selected={selected}
-              className={`tier-list-tab ${selected ? 'is-selected' : ''} tab-art-${index % 3}`}
+              className={`tier-list-tab ${selected ? 'is-selected' : ''} tab-art-${index % 3}${categoryImage ? ' has-category-image' : ''}`}
+              style={categoryImage ? { '--tier-list-image': `url("${categoryImage}")` } : undefined}
               onClick={() => setSelectedListId(id)}
             >
-              <span>{normalizeListName(list)}</span>
+              <span>{name}</span>
               <small>{readField(list, 'description')}</small>
             </button>
           )

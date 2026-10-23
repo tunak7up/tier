@@ -8,12 +8,13 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { Activity, ArrowRight, LogIn, LogOut, Shield } from 'lucide-react'
+import { Activity, ArrowRight, LogIn, LogOut } from 'lucide-react'
 import { AuthProvider } from './auth'
 import { useAuth } from './auth-context'
 import AdminRatingPage from './pages/AdminRatingPage'
 import CharacterCreatePage from './pages/CharacterCreatePage'
 import CharacterDetailPage from './pages/CharacterDetailPage'
+import CharactersPage from './pages/CharactersPage'
 import LoginPage from './pages/LoginPage'
 import TierListPage from './pages/TierListPage'
 import './App.css'
@@ -49,6 +50,7 @@ function SiteLayout() {
         </Link>
         <nav className="header-nav" aria-label="Main navigation">
           <Link to="/" className="nav-link">Tier list</Link>
+          <Link to="/characters" className="nav-link">Characters</Link>
           {session && (
             <>
               <Link to="/admin/ratings" className="nav-link">Ratings</Link>
@@ -58,14 +60,14 @@ function SiteLayout() {
         </nav>
         {session ? (
           <div className="header-account">
-            <span className="admin-chip"><Shield size={13} /> ADMIN</span>
+            <span className="admin-chip">ADMIN</span>
             <span className="account-name">{session.userName}</span>
             <button className="icon-button" onClick={logout} title="Log out" aria-label="Log out">
               <LogOut size={17} />
             </button>
           </div>
         ) : (
-          <Link className="login-link" to="/login"><LogIn size={16} /> Admin login</Link>
+          <Link className="login-link" to="/login"><LogIn size={16} /> Login</Link>
         )}
       </header>
       <main className="page-content">
@@ -86,6 +88,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<TierListPage />} />
+          <Route path="characters" element={<CharactersPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="characters/:characterId" element={<CharacterDetailPage />} />
           <Route element={<AdminOnly />}>

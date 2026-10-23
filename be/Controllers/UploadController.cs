@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using be.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -33,6 +35,44 @@ namespace be.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+        }
+
+        [HttpDelete]
+        [Authorize(Roles = "Admin")]
+        public IActionResult Delete([FromQuery] string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return BadRequest(new { message = "Image URL is required." });
+
+            var path = Uri.TryCreate(url, UriKind.Absolute, out var absoluteUrl)
+                ? absoluteUrl.AbsolutePath
+                : url;
+            path = Uri.UnescapeDataString(path.Replace('\\', '/')).TrimStart('/');
+            var segments = path.Split('/');
+            if (segments.Length != 3
+                || !segments[0].Equals("uploads", StringComparison.OrdinalIgnoreCase)
+                || (!segments[1].Equals("characterImage", StringComparison.OrdinalIgnoreCase)
+                    && !segments[1].Equals("Skill", StringComparison.OrdinalIgnoreCase))
+                || string.IsNullOrWhiteSpace(segments[2])
+                || segments[2] is "." or ".."
+                || segments[2].Contains('/'))
+            {
+                return BadRequest(new { message = "Only uploaded character and skill images can be deleted." });
+            }
+
+            try
+            {
+                _fileService.Delete($"/{path}");
+            }
+            catch (FileNotFoundException)
+            {
+                return NotFound(new { message = "Uploaded image was not found." });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            return NoContent();
         }
     }
 }

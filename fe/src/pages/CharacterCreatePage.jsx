@@ -127,10 +127,7 @@ export default function CharacterCreatePage() {
         body: JSON.stringify(payload),
       })
       const id = created.id ?? created.Id
-      navigate(id ? `/characters/${id}` : '/', {
-        replace: true,
-        state: { notice: `${payload.name} was created.` },
-      })
+      navigate(id ? `/characters/${id}` : '/', { replace: true })
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -213,14 +210,17 @@ export default function CharacterCreatePage() {
 
         <section className="form-panel">
           <div className="form-panel-heading">
-            <div><p className="eyebrow">02 / ABILITIES</p><h2>Skills <small>3 required</small></h2></div>
+            <div>
+              <p className="eyebrow">02 / ABILITIES</p>
+              <h2>Skills <small>Details can be added later</small></h2>
+            </div>
           </div>
           <div className="skills-form-grid">
             {form.skillDtos.map((skill, index) => (
               <article className="skill-form-card" key={skill.slot}>
                 <div className="skill-form-heading"><span>SKILL {skill.slot}</span><small>Slot {skill.slot} / 3</small></div>
-                <label className="form-field"><span>Skill name</span><input required value={skill.name} onChange={(event) => setSkill(index, 'name', event.target.value)} /></label>
-                <label className="form-field"><span>Description</span><textarea required rows="3" value={skill.description} onChange={(event) => setSkill(index, 'description', event.target.value)} /></label>
+                <label className="form-field"><span>Skill name <small>Optional</small></span><input value={skill.name} onChange={(event) => setSkill(index, 'name', event.target.value)} /></label>
+                <label className="form-field"><span>Description <small>Optional</small></span><textarea rows="3" value={skill.description} onChange={(event) => setSkill(index, 'description', event.target.value)} /></label>
                 <div className="form-grid skill-meta-grid">
                   <label className="form-field"><span>Upgrade priority</span>
                     <select value={skill.upgradePriority} onChange={(event) => setSkill(index, 'upgradePriority', event.target.value)}>

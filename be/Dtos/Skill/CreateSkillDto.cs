@@ -11,7 +11,6 @@ namespace be.Dtos.Skill
         [AllowedValues(1, 2, 3)]
         [Range(1, 3)]
         public int Slot { get; set; } // 1, 2, 3
-        [AllowedValues(1, 2, 3)]
         [Range(1, 3)]
         public int? UpgradePriority { get; set; }
         public string Name { get; set; } = string.Empty;

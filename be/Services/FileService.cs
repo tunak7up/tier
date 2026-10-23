@@ -45,11 +45,27 @@ namespace be.Services
 
         public void Delete(string url)
         {
-            if (string.IsNullOrWhiteSpace(url)) return;
-            var path = Path.Combine(_root, "..", url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-            var full = Path.GetFullPath(path);
-            if (full.StartsWith(Path.GetFullPath(_root)) && File.Exists(full))
-                File.Delete(full);
+            if (string.IsNullOrWhiteSpace(url))
+                throw new ArgumentException("Image URL is required.", nameof(url));
+
+            var normalizedUrl = url.Replace('\\', '/').TrimStart('/');
+            if (!normalizedUrl.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Image URL must point to an uploaded file.", nameof(url));
+
+            var relativePath = normalizedUrl["uploads/".Length..]
+                .Replace('/', Path.DirectorySeparatorChar);
+            var rootPath = Path.GetFullPath(_root);
+            var fullPath = Path.GetFullPath(Path.Combine(rootPath, relativePath));
+            var pathFromRoot = Path.GetRelativePath(rootPath, fullPath);
+            if (Path.IsPathRooted(pathFromRoot)
+                || pathFromRoot == ".."
+                || pathFromRoot.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                throw new ArgumentException("Image URL points outside the upload directory.", nameof(url));
+
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("Uploaded image was not found.", fullPath);
+
+            File.Delete(fullPath);
         }
     }
 }
