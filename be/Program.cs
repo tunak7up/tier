@@ -14,16 +14,35 @@ using Microsoft.CodeAnalysis.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 
 DotNetEnv.Env.Load();
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (!string.IsNullOrWhiteSpace(builder.Configuration["POSTGRES_HOST"]))
+{
+    var connectionStringBuilder = new NpgsqlConnectionStringBuilder(connectionString)
+    {
+        Host = builder.Configuration["POSTGRES_HOST"]!,
+        Database = builder.Configuration["POSTGRES_DB"]!,
+        Username = builder.Configuration["POSTGRES_USER"]!,
+        Password = builder.Configuration["POSTGRES_PASSWORD"]!
+    };
+
+    if (int.TryParse(builder.Configuration["POSTGRES_PORT"], out var postgresPort))
+    {
+        connectionStringBuilder.Port = postgresPort;
+    }
+
+    connectionString = connectionStringBuilder.ConnectionString;
+}
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
 {
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.UseNpgsql(connectionString);
 });
 builder.Services.AddControllers().AddNewtonsoftJson(option =>
 {

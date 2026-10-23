@@ -1,18 +1,53 @@
-#create new be (dont need to run, only for blank project)
-dotnet new webapi -o be
+# ArkRecode Tier List - Docker
 
-#create .env in docker folder and .env in be folder
-#in be/.env, change ConnectionStrings\_\_DefaultConnection to values same as .env of docker folder
+## Cấu hình lần đầu
 
-#run docker first time
-docker compose up -d --build
+1. Tạo `docker/.env` từ `docker/.env.example` và điền thông tin PostgreSQL.
+2. Tạo `be/.env` với các biến backend cần thiết:
+   - `JWT__Issuer`
+   - `JWT__Audience`
+   - `JWT__SigningKey`
+   - `ADMIN_USERNAME`
+   - `ADMIN_EMAIL`
+   - `ADMIN_PASSWORD`
 
-#create database
-dotnet ef migrations add init
-dotnet ef database update
+Không commit các file `.env`. Compose của ứng dụng kết nối PostgreSQL qua hostname `db` trên network dùng chung `tier-database-network`.
 
-#install .net 8
+## Khởi chạy database
 
-#first run
-dotnet run build
-dotnet watch run
+Chạy riêng database từ thư mục `docker`:
+
+```sh
+cd docker
+docker compose up -d
+```
+
+Database có Compose riêng tại `docker/docker-compose.yml`; dữ liệu được lưu trong named volume `pgdata`.
+
+## Chạy frontend và backend
+
+Sau khi database đã chạy, từ thư mục gốc repository:
+
+```sh
+docker compose up --build -d
+```
+
+- Frontend: <http://localhost:8080>
+- API: <http://localhost:5241>
+- PostgreSQL được quản lý độc lập tại port `5432`.
+
+Backend tự áp dụng EF Core migrations khi khởi động. Ảnh upload được lưu trong named volume `uploads`.
+
+Xem log frontend/backend:
+
+```sh
+docker compose logs -f
+```
+
+Dừng frontend/backend nhưng giữ uploads:
+
+```sh
+docker compose down
+```
+
+Để dừng database, chạy `docker compose down` từ thư mục `docker`. Không thêm `-v` nếu muốn giữ dữ liệu PostgreSQL.

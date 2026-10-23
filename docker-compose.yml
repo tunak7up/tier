@@ -1,0 +1,35 @@
+services:
+  be:
+    container_name: be
+    build:
+      context: ./be
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./docker/.env
+      - ./be/.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      POSTGRES_HOST: host.docker.internal
+      POSTGRES_PORT: "5432"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${API_PORT:-5241}:8080"
+    volumes:
+      - uploads:/app/wwwroot/uploads
+
+  fe:
+    container_name: fe
+    build:
+      context: ./fe
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      - be
+
+volumes:
+  uploads:
