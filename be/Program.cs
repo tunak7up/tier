@@ -118,6 +118,18 @@ builder.Services.AddSwaggerGen(option =>
     });
 });
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? new[] { "https://arkrecodetier.id.vn" };
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
 var app = builder.Build();
 //auto create admin account when start, customize here
 using (var scope = app.Services.CreateScope())
@@ -195,7 +207,7 @@ if (app.Environment.IsDevelopment())
         c.InjectJavascript("/swagger-auto-auth.js");
     });
 }
-
+app.UseCors("Frontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

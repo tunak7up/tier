@@ -16,7 +16,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:${API_PORT:-5241}:8080"
+      - "127.0.0.1:${API_PORT:-5242}:8080"
     volumes:
       - uploads:/app/wwwroot/uploads
 
@@ -26,10 +26,21 @@ services:
       context: ./fe
       dockerfile: Dockerfile
     restart: unless-stopped
+    env_file:
+      - ./fe/.env
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:
       - be
-
+  cloudflared:
+    container_name: cloudflared
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel run
+    env_file:
+      - ./be/.env
+    depends_on:
+      - be
+      - fe
 volumes:
   uploads:
