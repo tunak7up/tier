@@ -309,8 +309,8 @@
 .tier-row-c { background: #75bc67; }
 .tier-row-d { background: #4da2ce; }
 .tier-row-unranked { color: #e1e5eb; background: #52555f; }
-.tier-row-content { display: flex; min-width: 0; align-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 15px; padding: 14px; }
-.character-card { display: flex; width: 105px; flex-direction: column; align-items: center; gap: 5px; color: #e6e8ed; text-align: center; }
+.tier-row-content { display: flex; min-width: 0; align-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 14px; }
+.character-card { display: flex; width: 96px; flex-direction: column; align-items: center; gap: 5px; color: #e6e8ed; text-align: center; }
 .character-card-image { position: relative; width: 94px; height: 105px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .07); background: #17181d; transition: transform .16s ease, border-color .16s ease; }
 .character-card:hover .character-card-image { transform: translateY(-2px); border-color: #37b4ef; }
 .character-portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
