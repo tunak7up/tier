@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -113,6 +113,7 @@ export default function CharacterDetailPage() {
     error: "",
   });
   const [draft, setDraft] = useState(null);
+  const usageTextareaRef = useRef(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -130,6 +131,14 @@ export default function CharacterDetailPage() {
     lists: [],
     error: "",
   });
+
+  useLayoutEffect(() => {
+    const textarea = usageTextareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [draft?.usage, editing]);
 
   useEffect(() => {
     let active = true;
@@ -524,13 +533,15 @@ export default function CharacterDetailPage() {
                         return (
                           <span className="character-tier-rating" key={listId}>
                             <span>{normalizeListName(list)}</span>
-                            <strong>{tier}</strong>
+                            <strong className={`tier-pill tier-${tier.toLowerCase()}`}>
+                              {tier}
+                            </strong>
                           </span>
                         );
                       })
                     ) : (
                       <span className="character-tier-rating">
-                        <strong>—</strong>
+                        <strong className="tier-pill tier-unranked">—</strong>
                       </span>
                     )}
                   </div>
@@ -649,7 +660,9 @@ export default function CharacterDetailPage() {
               <label className="form-field character-usage-field">
                 <span>Usage</span>
                 <textarea
-                  rows="4"
+                  ref={usageTextareaRef}
+                  rows="1"
+                  className="character-usage-editor"
                   value={draft.usage}
                   onChange={(event) => updateDraft("usage", event.target.value)}
                 />

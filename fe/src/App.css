@@ -376,6 +376,7 @@
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #278dc2; }
 .form-field select { appearance: auto; }
 .form-field textarea { min-height: auto; resize: vertical; line-height: 1.55; }
+.form-field textarea.character-usage-editor { overflow-y: hidden; resize: none; }
 .input-with-icon { gap: 9px; padding-left: 11px; border: 1px solid #444750; border-radius: 5px; color: #838a95; background: #2a2c33; }
 .input-with-icon:focus-within { border-color: #278dc2; }
 .input-with-icon input { padding-left: 0; border: 0; background: transparent; }
@@ -394,6 +395,7 @@
 .character-tier-ratings { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .character-tier-rating { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid #41444c; border-radius: 4px; color: #c9cdd4; background: #2a2c33; font-size: 11px; white-space: nowrap; }
 .character-tier-rating strong { color: #fff; font-size: 14px; }
+.character-tier-rating strong.tier-pill { color: inherit; }
 .character-tier-error { flex-basis: 100%; color: #f08a8f; font-size: 11px; text-align: right; }
 .character-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .info-tag { gap: 6px; padding: 6px 9px; border: 1px solid #41444c; border-radius: 4px; color: #c9cdd4; background: #2a2c33; font-size: 10px; }
