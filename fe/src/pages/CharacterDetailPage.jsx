@@ -181,9 +181,8 @@ export default function CharacterDetailPage() {
       : loadState.characterId === characterId
         ? loadState.error
         : "";
-  const tierLists = tierDisplay.characterId === characterId
-    ? tierDisplay.lists
-    : [];
+  const tierLists =
+    tierDisplay.characterId === characterId ? tierDisplay.lists : [];
   const tierRatings = readField(character, "tierRatings") ?? [];
 
   async function deleteCharacter() {
@@ -195,9 +194,10 @@ export default function CharacterDetailPage() {
     setDeleting(true);
     setRequestError({ characterId, message: "" });
     try {
-      const skills = readField(character, "skillDtos")
-        ?? readField(character, "skills")
-        ?? [];
+      const skills =
+        readField(character, "skillDtos") ??
+        readField(character, "skills") ??
+        [];
       const imagePaths = new Set(
         [
           readField(character, "imageUrl"),
@@ -247,11 +247,14 @@ export default function CharacterDetailPage() {
     setRequestError({ characterId, message: "" });
     try {
       const { tierRatings: tierDraft, ...characterDraft } = draft;
-      const updatedCharacter = await apiRequest(`/api/character/${characterId}`, {
-        method: "PATCH",
-        token: session.token,
-        body: JSON.stringify(characterDraft),
-      });
+      const updatedCharacter = await apiRequest(
+        `/api/character/${characterId}`,
+        {
+          method: "PATCH",
+          token: session.token,
+          body: JSON.stringify(characterDraft),
+        },
+      );
       setLoadState((current) => {
         const currentCharacter = current.character;
         return {
@@ -261,9 +264,9 @@ export default function CharacterDetailPage() {
             ...updatedCharacter,
             ...characterDraft,
             skillDtos:
-              readField(currentCharacter, "skillDtos")
-              ?? readField(currentCharacter, "skills")
-              ?? [],
+              readField(currentCharacter, "skillDtos") ??
+              readField(currentCharacter, "skills") ??
+              [],
           },
         };
       });
@@ -278,9 +281,9 @@ export default function CharacterDetailPage() {
           (rating) => String(readField(rating, "tierListId")) === listId,
         );
         if (
-          existingRating
-          && TIERS.indexOf(tierLabel(readField(existingRating, "tier")))
-            === Number(selectedTier)
+          existingRating &&
+          TIERS.indexOf(tierLabel(readField(existingRating, "tier"))) ===
+            Number(selectedTier)
         ) {
           continue;
         }
@@ -500,39 +503,51 @@ export default function CharacterDetailPage() {
             <div className="character-profile-info">
               <div className="detail-heading-row">
                 <div>
-                  <p className="eyebrow">CHARACTER PROFILE</p>
+                  <p className="eyebrow">INFORMATION AND GUIDE</p>
                   <h1>{name}</h1>
                 </div>
                 <div className="character-detail-heading-actions">
-                  <div className="character-tier-ratings" aria-label="Character tiers">
-                    {tierLists.length ? tierLists.map((list) => {
-                      const listId = String(normalizeId(list));
-                      const rating = tierRatings.find(
-                        (item) => String(readField(item, "tierListId")) === listId,
-                      );
-                      const tier = rating
-                        ? tierLabel(readField(rating, "tier"))
-                        : "—";
-                      return (
-                        <span className="character-tier-rating" key={listId}>
-                          <span>{normalizeListName(list)}</span>
-                          <strong>{tier}</strong>
-                        </span>
-                      );
-                    }) : <span className="character-tier-rating"><strong>—</strong></span>}
+                  <div
+                    className="character-tier-ratings"
+                    aria-label="Character tiers"
+                  >
+                    {tierLists.length ? (
+                      tierLists.map((list) => {
+                        const listId = String(normalizeId(list));
+                        const rating = tierRatings.find(
+                          (item) =>
+                            String(readField(item, "tierListId")) === listId,
+                        );
+                        const tier = rating
+                          ? tierLabel(readField(rating, "tier"))
+                          : "—";
+                        return (
+                          <span className="character-tier-rating" key={listId}>
+                            <span>{normalizeListName(list)}</span>
+                            <strong>{tier}</strong>
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="character-tier-rating">
+                        <strong>—</strong>
+                      </span>
+                    )}
                   </div>
-                  {tierDisplay.characterId === characterId && tierDisplay.error && (
-                    <span className="character-tier-error" role="status">
-                      Could not load character tiers: {tierDisplay.error}
-                    </span>
-                  )}
+                  {tierDisplay.characterId === characterId &&
+                    tierDisplay.error && (
+                      <span className="character-tier-error" role="status">
+                        Could not load character tiers: {tierDisplay.error}
+                      </span>
+                    )}
                   {session && (
                     <>
                       <button
                         className="button button-quiet"
                         onClick={() => {
                           setRequestError({ characterId, message: "" });
-                          if (!editing) setDraft(createDraft(character, tierLists));
+                          if (!editing)
+                            setDraft(createDraft(character, tierLists));
                           setEditing((value) => !value);
                         }}
                       >
@@ -639,7 +654,10 @@ export default function CharacterDetailPage() {
                   onChange={(event) => updateDraft("usage", event.target.value)}
                 />
               </label>
-              <section className="character-edit-skills" aria-labelledby="character-edit-skills-heading">
+              <section
+                className="character-edit-skills"
+                aria-labelledby="character-edit-skills-heading"
+              >
                 <h3 id="character-edit-skills-heading">Skills</h3>
                 {skills.length ? (
                   <div className="character-edit-skill-list">
@@ -653,17 +671,26 @@ export default function CharacterDetailPage() {
                       .map((skill) => (
                         <article
                           className="character-edit-skill"
-                          key={readField(skill, "id") ?? readField(skill, "slot")}
+                          key={
+                            readField(skill, "id") ?? readField(skill, "slot")
+                          }
                         >
                           <h4>
                             Skill {readField(skill, "slot")}
-                            {readField(skill, "name") && `: ${readField(skill, "name")}`}
+                            {readField(skill, "name") &&
+                              `: ${readField(skill, "name")}`}
                           </h4>
-                          <p>{readField(skill, "description") || "No description available."}</p>
+                          <p>
+                            {readField(skill, "description") ||
+                              "No description available."}
+                          </p>
                           {readField(skill, "cooldown") != null && (
                             <p>
-                              <strong>Cooldown:</strong> {readField(skill, "cooldown")}{" "}
-                              {Number(readField(skill, "cooldown")) === 1 ? "Turn" : "Turns"}
+                              <strong>Cooldown:</strong>{" "}
+                              {readField(skill, "cooldown")}{" "}
+                              {Number(readField(skill, "cooldown")) === 1
+                                ? "Turn"
+                                : "Turns"}
                             </p>
                           )}
                           {readField(skill, "soulBurnEffect") && (
@@ -676,7 +703,9 @@ export default function CharacterDetailPage() {
                       ))}
                   </div>
                 ) : (
-                  <p className="empty-hint">No skill information is available.</p>
+                  <p className="empty-hint">
+                    No skill information is available.
+                  </p>
                 )}
               </section>
               <div className="upload-grid">
@@ -751,8 +780,11 @@ export default function CharacterDetailPage() {
                   <div className="form-grid">
                     {tierLists.map((list) => {
                       const listId = String(normalizeId(list));
-                      const existingRating = (readField(character, "tierRatings") ?? []).find(
-                        (rating) => String(readField(rating, "tierListId")) === listId,
+                      const existingRating = (
+                        readField(character, "tierRatings") ?? []
+                      ).find(
+                        (rating) =>
+                          String(readField(rating, "tierListId")) === listId,
                       );
                       return (
                         <label className="form-field" key={listId}>
@@ -773,7 +805,9 @@ export default function CharacterDetailPage() {
                               —
                             </option>
                             {TIERS.map((tier, index) => (
-                              <option key={tier} value={index}>{tier}</option>
+                              <option key={tier} value={index}>
+                                {tier}
+                              </option>
                             ))}
                           </select>
                         </label>
@@ -781,7 +815,9 @@ export default function CharacterDetailPage() {
                     })}
                   </div>
                 ) : (
-                  !tierDisplay.error && <p className="empty-hint">No tier lists are available.</p>
+                  !tierDisplay.error && (
+                    <p className="empty-hint">No tier lists are available.</p>
+                  )
                 )}
               </div>
               <button
@@ -800,7 +836,10 @@ export default function CharacterDetailPage() {
           ) : (
             <>
               {readField(character, "usage") && (
-                <section className="character-usage-section" aria-labelledby="character-usage-heading">
+                <section
+                  className="character-usage-section"
+                  aria-labelledby="character-usage-heading"
+                >
                   <h2 id="character-usage-heading">Usage</h2>
                   <p>{readField(character, "usage")}</p>
                 </section>
@@ -1046,7 +1085,11 @@ export default function CharacterDetailPage() {
                                   {readField(skill, "soulBurnEffect") && (
                                     <p className="skill-soul-burn">
                                       <strong>
-                                        <img className="skill-soul-burn-icon" src="/soul.png" alt="" />
+                                        <img
+                                          className="skill-soul-burn-icon"
+                                          src="/soul.png"
+                                          alt=""
+                                        />
                                         Astrogen Burst Effect:
                                       </strong>{" "}
                                       {readField(skill, "soulBurnEffect")}
@@ -1096,9 +1139,11 @@ export default function CharacterDetailPage() {
                     onClick={deleteCharacter}
                     disabled={deleting || saving}
                   >
-                    {deleting
-                      ? <LoaderCircle className="spin" size={15} />
-                      : <Trash2 size={15} />}
+                    {deleting ? (
+                      <LoaderCircle className="spin" size={15} />
+                    ) : (
+                      <Trash2 size={15} />
+                    )}
                     {deleting ? "Deleting…" : "Delete character"}
                   </button>
                 </div>
