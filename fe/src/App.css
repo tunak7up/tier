@@ -903,7 +903,38 @@ a.changelog-character-name:hover { color: #ffe27e; text-decoration: underline; }
 }
 
 @media (max-width: 700px) {
-  .filter-panel { min-width: 900px; padding: 10px; }
+  .filter-panel {
+    display: block;
+    min-width: 0;
+    overflow: visible;
+    padding: 10px;
+  }
+  .filter-main-row, .filter-secondary-row, .filter-block, .filter-icon-group {
+    display: flex;
+  }
+  .filter-main-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .filter-secondary-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid #383b42;
+  }
+  .filter-label { display: inline-flex; }
+  .filter-icon-group { width: 100%; min-width: 0; flex-direction: column; gap: 7px; }
+  .icon-options { display: flex; width: 100%; min-width: 0; flex-wrap: wrap; }
+  .icon-options button { flex: 1 1 38px; min-width: 0; width: auto; }
+  .filter-secondary-row .reset-button { margin-left: 0; }
+
+  .tier-row-content {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 5px;
+    padding: 9px 6px;
+  }
+  .character-card-wrapper { width: 100%; min-width: 0; }
+  .character-card { width: 100%; min-width: 0; }
 }
 
 /* ==========================================================================
