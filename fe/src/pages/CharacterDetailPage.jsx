@@ -6,7 +6,6 @@ import {
   ImagePlus,
   LoaderCircle,
   Save,
-  Swords,
   Trash2,
   Upload,
   X,
@@ -253,10 +252,21 @@ export default function CharacterDetailPage() {
         token: session.token,
         body: JSON.stringify(characterDraft),
       });
-      setLoadState((current) => ({
-        ...current,
-        character: { ...current.character, ...updatedCharacter, ...characterDraft },
-      }));
+      setLoadState((current) => {
+        const currentCharacter = current.character;
+        return {
+          ...current,
+          character: {
+            ...currentCharacter,
+            ...updatedCharacter,
+            ...characterDraft,
+            skillDtos:
+              readField(currentCharacter, "skillDtos")
+              ?? readField(currentCharacter, "skills")
+              ?? [],
+          },
+        };
+      });
 
       let savedRatings = readField(character, "tierRatings") ?? [];
       for (const list of tierLists) {
@@ -387,16 +397,17 @@ export default function CharacterDetailPage() {
   }
 
   function editSkill(skill) {
+    const slot = readField(skill, "slot");
     setSkillDraft({
       name: readField(skill, "name") ?? "",
       description: readField(skill, "description") ?? "",
       upgradePriority: readField(skill, "upgradePriority") ?? "",
-      cooldown: readField(skill, "cooldown") ?? "",
+      cooldown: readField(skill, "cooldown") ?? (Number(slot) === 1 ? 1 : 4),
       soulBurnCost: readField(skill, "soulBurnCost") ?? 0,
       soulBurnEffect: readField(skill, "soulBurnEffect") ?? "",
       imageUrl: readField(skill, "imageUrl") ?? "",
     });
-    setEditingSkillSlot(readField(skill, "slot"));
+    setEditingSkillSlot(slot);
   }
 
   async function uploadSkillImage(file) {
@@ -628,6 +639,46 @@ export default function CharacterDetailPage() {
                   onChange={(event) => updateDraft("usage", event.target.value)}
                 />
               </label>
+              <section className="character-edit-skills" aria-labelledby="character-edit-skills-heading">
+                <h3 id="character-edit-skills-heading">Skills</h3>
+                {skills.length ? (
+                  <div className="character-edit-skill-list">
+                    {skills
+                      .slice()
+                      .sort(
+                        (a, b) =>
+                          (readField(a, "slot") ?? 0) -
+                          (readField(b, "slot") ?? 0),
+                      )
+                      .map((skill) => (
+                        <article
+                          className="character-edit-skill"
+                          key={readField(skill, "id") ?? readField(skill, "slot")}
+                        >
+                          <h4>
+                            Skill {readField(skill, "slot")}
+                            {readField(skill, "name") && `: ${readField(skill, "name")}`}
+                          </h4>
+                          <p>{readField(skill, "description") || "No description available."}</p>
+                          {readField(skill, "cooldown") != null && (
+                            <p>
+                              <strong>Cooldown:</strong> {readField(skill, "cooldown")}{" "}
+                              {Number(readField(skill, "cooldown")) === 1 ? "Turn" : "Turns"}
+                            </p>
+                          )}
+                          {readField(skill, "soulBurnEffect") && (
+                            <p>
+                              <strong>Astrogen Burst Effect:</strong>{" "}
+                              {readField(skill, "soulBurnEffect")}
+                            </p>
+                          )}
+                        </article>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="empty-hint">No skill information is available.</p>
+                )}
+              </section>
               <div className="upload-grid">
                 {[["imageUrl", "Character portrait"]].map(([field, label]) => (
                   <div
@@ -994,7 +1045,10 @@ export default function CharacterDetailPage() {
                                   </p>
                                   {readField(skill, "soulBurnEffect") && (
                                     <p className="skill-soul-burn">
-                                      <strong>Soul Burn Effect:</strong>{" "}
+                                      <strong>
+                                        <img className="skill-soul-burn-icon" src="/soul.png" alt="" />
+                                        Astrogen Burst Effect:
+                                      </strong>{" "}
                                       {readField(skill, "soulBurnEffect")}
                                     </p>
                                   )}
@@ -1021,9 +1075,9 @@ export default function CharacterDetailPage() {
                   </div>
                 )}
                 <section className="detail-section">
-                  <h3>
-                    <Swords size={16} /> Recommended Stats
-                  </h3>
+                  <div className="skills-section-heading">
+                    <h3>Recommended Stats</h3>
+                  </div>
                   <div className="stat-grid">
                     {STAT_FIELDS.map(([key, label]) => (
                       <div className="stat-item" key={key}>
