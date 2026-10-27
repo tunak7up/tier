@@ -394,8 +394,9 @@
 .character-detail-heading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
 .character-tier-ratings { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .character-tier-rating { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid #41444c; border-radius: 4px; color: #c9cdd4; background: #2a2c33; font-size: 11px; white-space: nowrap; }
-.character-tier-rating strong { color: #fff; font-size: 14px; }
-.character-tier-rating strong.tier-pill { color: inherit; }
+.character-tier-rating strong { font-size: 14px; }
+.character-tier-rating strong.tier-pill { font-size: 10px; }
+.character-tier-rating .tier-pill:not(.tier-unranked) { filter: saturate(1.2); }
 .character-tier-error { flex-basis: 100%; color: #f08a8f; font-size: 11px; text-align: right; }
 .character-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .info-tag { gap: 6px; padding: 6px 9px; border: 1px solid #41444c; border-radius: 4px; color: #c9cdd4; background: #2a2c33; font-size: 10px; }
