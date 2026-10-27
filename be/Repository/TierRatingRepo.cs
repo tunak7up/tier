@@ -26,6 +26,8 @@ namespace be.Repository
             {
                 OldTier = null,
                 NewTier = tierRating.Tier,
+                CategoryPve = tierRating.CategoryPve,
+                CategoryPvp = tierRating.CategoryPvp,
                 Reason = reason,
                 CharacterId = tierRating.CharacterId,
                 TierListId = tierRating.TierListId
@@ -33,6 +35,13 @@ namespace be.Repository
             await _context.TierRatingLogs.AddAsync(tierRatingLog);
             await _context.SaveChangesAsync();
             return tierRating;
+        }
+
+        public async Task<int> DeleteAllAsync()
+        {
+            int deleted = await _context.TierRatings.ExecuteDeleteAsync();
+            await _context.SaveChangesAsync();
+            return deleted;
         }
 
         public async Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query)
@@ -63,7 +72,7 @@ namespace be.Repository
                 CharacterId = characterId,
                 TierListId = tierListId
             };
-            if (dto.Tier != null)
+            if (dto.Tier != null && (dto.CategoryPve != null || dto.CategoryPvp != null))
             {
                 tierRating.Tier = dto.Tier.Value;
                 tierRatingLog.NewTier = tierRating.Tier;

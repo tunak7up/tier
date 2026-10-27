@@ -23,6 +23,13 @@ namespace be.Repository
             return log;
         }
 
+        public async Task<int> DeleteAllAsync()
+        {
+            int deleted = await _context.TierRatingLogs.ExecuteDeleteAsync();
+            await _context.SaveChangesAsync();
+            return deleted;
+        }
+
         public async Task<List<TierRatingLog>> GetAllAsync()
         {
             return await _context.TierRatingLogs.ToListAsync();

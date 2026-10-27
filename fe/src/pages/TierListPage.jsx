@@ -217,6 +217,7 @@ export default function TierListPage() {
           const name = normalizeListName(list)
           const normalizedName = name.toLowerCase().replace(/[^a-z]/g, '')
           const categoryImage = {
+            arena: '/TierList/PVP.webp',
             pvp: '/TierList/PVP.webp',
             pve: '/TierList/PVE.webp',
             guildwar: '/TierList/GuildWar.webp',

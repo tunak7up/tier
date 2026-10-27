@@ -10,6 +10,8 @@ namespace be.Dtos.TierRating
     {
         public int Id { get; set; }
         public string Tier { get; set; } = string.Empty;
+        public string CategoryPve { get; set; } = string.Empty;
+        public string CategoryPvp { get; set; } = string.Empty;
         public DateTime UpdatedAt { get; set; }
         public int CharacterId { get; set; }
         public int TierListId { get; set; }

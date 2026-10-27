@@ -1,0 +1,107 @@
+{
+  "title": "Top countries",
+  "dateFrom": "2026-10-26T09:13:34.395Z",
+  "dateTo": "2026-10-27T09:13:34.395Z",
+  "data": [
+    {
+      "Name": "Vietnam",
+      "Value": 15492,
+      "Share": 0.413528
+    },
+    {
+      "Name": "United States",
+      "Value": 8458,
+      "Share": 0.225769
+    },
+    {
+      "Name": "Canada",
+      "Value": 1601,
+      "Share": 0.042735
+    },
+    {
+      "Name": "Indonesia",
+      "Value": 1477,
+      "Share": 0.039426
+    },
+    {
+      "Name": "Netherlands",
+      "Value": 932,
+      "Share": 0.024878
+    },
+    {
+      "Name": "France",
+      "Value": 804,
+      "Share": 0.021461
+    },
+    {
+      "Name": "United Kingdom",
+      "Value": 661,
+      "Share": 0.017644
+    },
+    {
+      "Name": "Germany",
+      "Value": 631,
+      "Share": 0.016843
+    },
+    {
+      "Name": "Taiwan",
+      "Value": 630,
+      "Share": 0.016817
+    },
+    {
+      "Name": "Thailand",
+      "Value": 612,
+      "Share": 0.016336
+    },
+    {
+      "Name": "Philippines",
+      "Value": 558,
+      "Share": 0.014895
+    },
+    {
+      "Name": "Singapore",
+      "Value": 458,
+      "Share": 0.012225
+    },
+    {
+      "Name": "Malaysia",
+      "Value": 453,
+      "Share": 0.012092
+    },
+    {
+      "Name": "Mexico",
+      "Value": 406,
+      "Share": 0.010837
+    },
+    {
+      "Name": "Romania",
+      "Value": 344,
+      "Share": 0.009182
+    },
+    {
+      "Name": "Australia",
+      "Value": 331,
+      "Share": 0.008835
+    },
+    {
+      "Name": "Korea, South",
+      "Value": 312,
+      "Share": 0.008328
+    },
+    {
+      "Name": "Bulgaria",
+      "Value": 289,
+      "Share": 0.007714
+    },
+    {
+      "Name": "India",
+      "Value": 285,
+      "Share": 0.007608
+    },
+    {
+      "Name": "Japan",
+      "Value": 242,
+      "Share": 0.00646
+    }
+  ]
+}

@@ -52,7 +52,7 @@ namespace be.Controllers
             return Ok(logDtos);
         }
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        // [Authorize(Roles = "Admin")]
         [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
         public async Task<IActionResult> Create([FromRoute] int tierlistid, [FromRoute] int characterId, CreateTierRatingDto dto)
         {
@@ -71,7 +71,7 @@ namespace be.Controllers
             var tierRating = dto.ToTierRatingFromCreateDto();
             tierRating.CharacterId = characterId;
             tierRating.TierListId = tierlistid;
-            await _tierRatingRepo.CreateAsync(tierRating, dto.Reason);
+            await _tierRatingRepo.CreateAsync(tierRating, dto.Reason ?? "");
             return Ok(tierRating.ToDtoFromTierRating());
         }
         [HttpPatch]
@@ -97,6 +97,19 @@ namespace be.Controllers
                 return NotFound();
             }
             return Ok(tierRating.ToDtoFromTierRating());
+        }
+        [HttpDelete]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteAll()
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            int deletedLogs = await _tierRatingLogRepo.DeleteAllAsync();
+            int deletedRatings = await _tierRatingRepo.DeleteAllAsync();
+            return Ok($"Deleted {deletedRatings} ratings and {deletedLogs} Logs");
+
         }
     }
 }

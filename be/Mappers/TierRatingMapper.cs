@@ -14,7 +14,9 @@ namespace be.Mappers
         {
             return new TierRating
             {
-                Tier = dto.Tier
+                Tier = dto.Tier,
+                CategoryPvp = dto.CategoryPVP,
+                CategoryPve = dto.CategoryPve
             };
         }
         public static TierRatingDto ToDtoFromTierRating(this TierRating tier)
@@ -23,6 +25,8 @@ namespace be.Mappers
             {
                 Id = tier.Id,
                 Tier = tier.Tier.ToString(),
+                CategoryPvp = tier.CategoryPvp.ToString() ?? "",
+                CategoryPve = tier.CategoryPve.ToString() ?? "",
                 UpdatedAt = tier.UpdatedAt,
                 CharacterId = tier.CharacterId,
                 TierListId = tier.TierListId
@@ -35,6 +39,8 @@ namespace be.Mappers
                 Id = log.Id,
                 OldTier = log.OldTier,
                 NewTier = log.NewTier,
+                CategoryPve = log.CategoryPve.ToString() ?? "",
+                CategoryPvp = log.CategoryPvp.ToString() ?? "",
                 Reason = log.Reason,
                 ChangedAt = log.ChangedAt,
                 CharacterId = log.CharacterId,

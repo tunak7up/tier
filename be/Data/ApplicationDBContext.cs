@@ -25,9 +25,9 @@ namespace be.Data
         {
             base.OnModelCreating(builder);
             //tranh lap
-            builder.Entity<TierRating>()
-            .HasIndex(t => new { t.CharacterId, t.TierListId })
-            .IsUnique();
+            // builder.Entity<TierRating>()
+            // .HasIndex(t => new { t.CharacterId, t.TierListId })
+            // .IsUnique();
             builder.Entity<Skill>()
             .HasIndex(t => new { t.CharacterId, t.Slot })
             .IsUnique();

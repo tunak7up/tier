@@ -12,6 +12,8 @@ namespace be.Dtos
 
         public Tier? OldTier { get; set; } // null khi nhân vật mới được xếp hạng lần đầu
         public Tier NewTier { get; set; }
+        public string CategoryPve { get; set; } = string.Empty;
+        public string CategoryPvp { get; set; } = string.Empty;
         public string? Reason { get; set; }
         // public string? ChangedByUserId { get; set; }
         public DateTime ChangedAt { get; set; } = DateTime.UtcNow;

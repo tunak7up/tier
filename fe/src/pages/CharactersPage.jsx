@@ -16,7 +16,7 @@ import {
 import { readField } from '../utils/formatters'
 
 const TIER_COLUMNS = [
-  { key: 'pvp', label: 'PvP' },
+  { key: 'arena', label: 'Arena' },
   { key: 'pve', label: 'PvE' },
   { key: 'guildwar', label: 'GW' },
 ]
@@ -68,8 +68,12 @@ export default function CharactersPage() {
   const categoryLists = Object.fromEntries(
     TIER_COLUMNS.map(({ key }) => [
       key,
-      tierLists.find((list) => normalizedListName(list) === key
-        || (key === 'guildwar' && normalizedListName(list) === 'guildwars')),
+      tierLists.find((list) => {
+        const normalized = normalizedListName(list)
+        return normalized === key
+          || (key === 'arena' && normalized === 'pvp')
+          || (key === 'guildwar' && normalized === 'guildwars')
+      }),
     ]),
   )
 

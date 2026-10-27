@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "cd442f59-f698-418f-b93b-336079573a22",
+                            Id = "7c776abf-1f50-46f8-8f5d-bb9a4ea6016b",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "8a91170f-1d8c-4d19-a460-98c5f4ee1b9b",
+                            Id = "34877dec-ff13-445d-be15-912d7ce0263a",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -340,6 +340,12 @@ namespace be.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CategoryPve")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CategoryPvp")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CharacterId")
                         .HasColumnType("integer");
 
@@ -354,10 +360,9 @@ namespace be.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TierListId");
+                    b.HasIndex("CharacterId");
 
-                    b.HasIndex("CharacterId", "TierListId")
-                        .IsUnique();
+                    b.HasIndex("TierListId");
 
                     b.ToTable("TierRatings");
                 });
@@ -369,6 +374,12 @@ namespace be.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CategoryPve")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CategoryPvp")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("timestamp with time zone");
