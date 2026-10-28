@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "22c8af7d-85b0-4ea0-a326-d211bb2bbaba",
+                            Id = "7952dc08-13b7-475f-ab9f-d4e393556947",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "eaf14329-c0f3-4adf-aa0d-181e8bf838a4",
+                            Id = "91617288-4bbc-4972-96f8-e0d4fc25a41b",
                             Name = "User",
                             NormalizedName = "USER"
                         });

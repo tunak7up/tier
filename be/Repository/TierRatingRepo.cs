@@ -44,6 +44,24 @@ namespace be.Repository
             return deleted;
         }
 
+        public async Task<TierRating?> DeleteAsync(int characterId, int tierListId, DeleteTierRatingQueryObject query)
+        {
+            var tierRating = await _context.TierRatings.FirstOrDefaultAsync(t =>
+                t.CharacterId == characterId
+                && t.TierListId == tierListId
+                && (
+                    (query.CategoryPve.HasValue && t.CategoryPve == query.CategoryPve && t.CategoryPvp == null)
+                    || (query.CategoryPvp.HasValue && t.CategoryPvp == query.CategoryPvp && t.CategoryPve == null)
+                ));
+            if (tierRating == null)
+            {
+                return null;
+            }
+            _context.TierRatings.Remove(tierRating);
+            await _context.SaveChangesAsync();
+            return tierRating;
+        }
+
         public async Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query)
         {
             var tierRatings = _context.TierRatings.AsQueryable();

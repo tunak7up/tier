@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
-import { normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
+import { categoryDisplayLabel, normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
 import { readField } from '../utils/formatters'
 
 export default function RatingLog({ log, characters }) {
@@ -40,7 +40,7 @@ export default function RatingLog({ log, characters }) {
             <strong className="changelog-character-name">{characterName}</strong>
           )}
           <span className="changelog-colon">:</span>
-          {category && <span className="changelog-category">{category}</span>}
+          {category && <span className="changelog-category">{categoryDisplayLabel(category)}</span>}
           {oldTierLabel ? (
             <span className="changelog-tier-movement">
               <span className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}>{tierDisplayLabel(oldTierLabel)}</span>

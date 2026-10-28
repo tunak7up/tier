@@ -1,6 +1,6 @@
 export const TIERS = ['T0', 'T0_5', 'T1', 'T1_5', 'T2', 'T3', 'T4']
 
-export const CATEGORY_PVP = ['Bruiser', 'Cleaver', 'Opener', 'Cleanser', 'Support']
+export const CATEGORY_PVP = ['Bruiser', 'Cleaver', 'Opener', 'Anti-Opener', 'Support']
 export const CATEGORY_PVE = ['DPS', 'Debuffer', 'Support']
 
 export const ELEMENTS = [
@@ -72,7 +72,13 @@ export function ratingMatchesCategory(rating, category) {
   if (typeof value === 'string' && /^\d+$/.test(value)) {
     return Number(value) === category.value
   }
-  return value?.toLowerCase() === category.name.toLowerCase()
+  const normalizeCategory = (categoryName) => categoryName.toLowerCase().replace(/[_\-\s]/g, '')
+  return typeof value === 'string' && normalizeCategory(value) === normalizeCategory(category.name)
+}
+
+export function categoryDisplayLabel(value) {
+  if (typeof value !== 'string') return value
+  return /^anti[_-]opener$/i.test(value) ? 'Anti-Opener' : value
 }
 
 export function normalizeId(value) {

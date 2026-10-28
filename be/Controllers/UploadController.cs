@@ -13,6 +13,7 @@ namespace be.Controllers
 {
     [ApiController]
     [Route("api/upload")]
+    [Authorize(Roles = "Admin")]
     public class UploadController : ControllerBase
     {
         private readonly IFileService _fileService;

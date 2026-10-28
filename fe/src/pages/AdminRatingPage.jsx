@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, ClipboardList, LoaderCircle, Search } from 'lucide-react'
+import { Check, ClipboardList, LoaderCircle, Search, Trash2 } from 'lucide-react'
 import CharacterImage from '../components/CharacterImage'
 import { apiRequest } from '../api'
 import { categoriesForTierList, normalizeId, normalizeListName, ratingMatchesCategory, tierDisplayLabel, tierLabel, TIERS } from '../constants'
@@ -22,6 +22,7 @@ export default function AdminRatingPage() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -123,6 +124,41 @@ export default function AdminRatingPage() {
       setError(requestError.message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function deleteRating() {
+    if (!selectedRating || !selectedListId || !selectedCharacterId || !selectedCategory) return
+    const characterName = readField(selectedCharacter, 'name') ?? 'this character'
+    const confirmed = window.confirm(
+      `Delete ${characterName}'s ${selectedCategory.name} rating from ${normalizeListName(selectedList)}?`,
+    )
+    if (!confirmed) return
+
+    setError('')
+    setNotice('')
+    setDeleting(true)
+    const path = `/api/tierlist/${selectedListId}/character/${selectedCharacterId}`
+
+    try {
+      await apiRequest(`${path}?${selectedCategory.field}=${selectedCategory.value}`, {
+        method: 'DELETE',
+        token: session.token,
+      })
+      setRatingsByList((current) => ({
+        ...current,
+        [selectedListId]: (current[selectedListId] ?? []).filter(
+          (rating) => String(readField(rating, 'characterId')) !== selectedCharacterId
+            || !ratingMatchesCategory(rating, selectedCategory),
+        ),
+      }))
+      setTierOverride(null)
+      setReasonDraft(null)
+      setNotice(`${characterName}'s ${selectedCategory.name} rating was deleted.`)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -238,10 +274,21 @@ export default function AdminRatingPage() {
                       placeholder="Add context for the changelog…"
                     />
                   </label>
-                  <button className="button button-primary button-full" type="submit" disabled={saving}>
+                  <button className="button button-primary button-full" type="submit" disabled={saving || deleting}>
                     {saving ? <LoaderCircle className="spin" size={16} /> : <Check size={16} />}
                     {saving ? 'Saving rating…' : selectedRating ? 'Save rating update' : 'Publish rating'}
                   </button>
+                  {selectedRating && (
+                    <button
+                      className="button button-danger button-full"
+                      type="button"
+                      onClick={deleteRating}
+                      disabled={saving || deleting}
+                    >
+                      {deleting ? <LoaderCircle className="spin" size={16} /> : <Trash2 size={16} />}
+                      {deleting ? 'Deleting rating…' : 'Delete rating'}
+                    </button>
+                  )}
                   <p className="helper-text">
                     {selectedRating
                       ? `Current rating: ${tierLabel(readField(selectedRating, 'tier'))}. Saving creates a changelog entry.`

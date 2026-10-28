@@ -121,16 +121,44 @@ namespace be.Controllers
 
         [HttpDelete]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteAll()
+        [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
+        public async Task<IActionResult> Delete([FromRoute] int characterId, [FromRoute] int tierlistid, [FromQuery] DeleteTierRatingQueryObject query)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            int deletedLogs = await _tierRatingLogRepo.DeleteAllAsync();
-            int deletedRatings = await _tierRatingRepo.DeleteAllAsync();
-            return Ok($"Deleted {deletedRatings} ratings and {deletedLogs} Logs");
-
+            if (!HasValidCategory(query.CategoryPve, query.CategoryPvp))
+            {
+                return BadRequest("Provide exactly one valid category.");
+            }
+            if (await _characterRepo.GetByIdAsync(characterId) == null)
+            {
+                return NotFound("Character Not Found");
+            }
+            if (await _tierListRepo.GetByIdAsync(tierlistid) == null)
+            {
+                return NotFound("Tier List Not Found");
+            }
+            var tierRating = await _tierRatingRepo.DeleteAsync(characterId, tierlistid, query);
+            if (tierRating == null)
+            {
+                return NotFound();
+            }
+            return Ok("Tier Rating Deleted");
         }
+        // [HttpDelete]
+        // [Authorize(Roles = "Admin")]
+        // public async Task<IActionResult> DeleteAll()
+        // {
+        //     if (!ModelState.IsValid)
+        //     {
+        //         return BadRequest(ModelState);
+        //     }
+        //     int deletedLogs = await _tierRatingLogRepo.DeleteAllAsync();
+        //     int deletedRatings = await _tierRatingRepo.DeleteAllAsync();
+        //     return Ok($"Deleted {deletedRatings} ratings and {deletedLogs} Logs");
+
+        // }
     }
 }
