@@ -11,26 +11,19 @@ import {
   elementLabel,
   normalizeId,
   normalizeListName,
+  TIERS,
+  tierDisplayLabel,
   tierLabel,
 } from '../constants'
 import { readField } from '../utils/formatters'
 
-const TIER_COLUMNS = [
-  { key: 'arena', label: 'Arena' },
-  { key: 'pve', label: 'PvE' },
-  { key: 'guildwar', label: 'GW' },
-]
-
-function normalizedListName(list) {
-  return normalizeListName(list).toLowerCase().replace(/[^a-z]/g, '')
-}
-
-function findTierRating(character, tierListId) {
+function findHighestTier(character, tierListId) {
   const ratings = readField(character, 'tierRatings') ?? []
-  const rating = ratings.find(
-    (item) => String(readField(item, 'tierListId')) === String(tierListId),
-  )
-  return rating ? tierLabel(readField(rating, 'tier')) : '—'
+  const tiers = ratings
+    .filter((rating) => String(readField(rating, 'tierListId')) === String(tierListId))
+    .map((rating) => tierLabel(readField(rating, 'tier')))
+    .filter((tier) => TIERS.includes(tier))
+  return tiers.sort((left, right) => TIERS.indexOf(left) - TIERS.indexOf(right))[0] ?? '—'
 }
 
 export default function CharactersPage() {
@@ -65,18 +58,6 @@ export default function CharactersPage() {
     return () => { active = false }
   }, [])
 
-  const categoryLists = Object.fromEntries(
-    TIER_COLUMNS.map(({ key }) => [
-      key,
-      tierLists.find((list) => {
-        const normalized = normalizedListName(list)
-        return normalized === key
-          || (key === 'arena' && normalized === 'pvp')
-          || (key === 'guildwar' && normalized === 'guildwars')
-      }),
-    ]),
-  )
-
   const visibleCharacters = useMemo(
     () => characters.filter((character) => {
       const name = String(readField(character, 'name') ?? '').toLowerCase()
@@ -96,7 +77,6 @@ export default function CharactersPage() {
   const sortedCharacters = useMemo(() => {
     if (!sort.key) return visibleCharacters
 
-    const tierOrder = { S: 0, A: 1, B: 2, C: 3, D: 4, '—': 5 }
     const valueFor = (character) => {
       switch (sort.key) {
         case 'name':
@@ -110,11 +90,9 @@ export default function CharactersPage() {
         case 'class':
           return classLabel(readField(character, 'class'))
         default: {
-          const list = categoryLists[sort.key]
-          const tier = list
-            ? findTierRating(character, normalizeId(list))
-            : '—'
-          return tierOrder[tier] ?? tierOrder['—']
+          const tierListId = sort.key.replace('tier-', '')
+          const tier = findHighestTier(character, tierListId)
+          return tier === '—' ? Number.POSITIVE_INFINITY : TIERS.indexOf(tier)
         }
       }
     }
@@ -128,7 +106,7 @@ export default function CharactersPage() {
         : leftValue - rightValue
       return comparison * direction
     })
-  }, [visibleCharacters, sort, categoryLists])
+  }, [visibleCharacters, sort])
 
   function handleSort(key) {
     setSort((current) => ({
@@ -213,8 +191,8 @@ export default function CharactersPage() {
                 {renderSortHeader('rarity', 'Star')}
                 {renderSortHeader('attribute', 'Attribute')}
                 {renderSortHeader('class', 'Class')}
-                {TIER_COLUMNS.map(({ key, label }) => (
-                  renderSortHeader(key, label)
+                {tierLists.map((list) => (
+                  renderSortHeader(`tier-${normalizeId(list)}`, normalizeListName(list))
                 ))}
               </tr>
             </thead>
@@ -249,15 +227,12 @@ export default function CharactersPage() {
                         {characterClass}
                       </span>
                     </td>
-                    {TIER_COLUMNS.map(({ key }) => {
-                      const list = categoryLists[key]
-                      const tier = list
-                        ? findTierRating(character, normalizeId(list))
-                        : '—'
+                    {tierLists.map((list) => {
+                      const tier = findHighestTier(character, normalizeId(list))
                       return (
-                        <td key={key}>
+                        <td key={normalizeId(list)}>
                           <span className={`character-tier-badge ${tier === '—' ? 'tier-unranked' : `tier-${tier.toLowerCase()}`}`}>
-                            {tier}
+                            {tier === '—' ? tier : tierDisplayLabel(tier)}
                           </span>
                         </td>
                       )

@@ -1,4 +1,7 @@
-export const TIERS = ['S', 'A', 'B', 'C', 'D']
+export const TIERS = ['T0', 'T0_5', 'T1', 'T1_5', 'T2', 'T3', 'T4']
+
+export const CATEGORY_PVP = ['Bruiser', 'Cleaver', 'Opener', 'Cleanser', 'Support']
+export const CATEGORY_PVE = ['DPS', 'Debuffer', 'Support']
 
 export const ELEMENTS = [
   { name: 'Flame', label: 'Fire', icon: '/Element/Icon_Flame.png' },
@@ -46,8 +49,30 @@ export function tierLabel(value) {
   return TIERS.includes(value) ? value : 'Unranked'
 }
 
+export function tierDisplayLabel(value) {
+  return value.replace('_', '.')
+}
+
 export function normalizeListName(list) {
   return list?.name ?? list?.Name ?? `Tier list ${list?.id ?? list?.Id ?? ''}`
+}
+
+export function categoriesForTierList(list) {
+  if (!list) return []
+  const isPve = normalizeListName(list).trim().toLowerCase() === 'pve'
+  const values = isPve ? CATEGORY_PVE : CATEGORY_PVP
+  const field = isPve ? 'categoryPve' : 'categoryPvp'
+  return values.map((name, value) => ({ id: `${field}-${value}`, field, name, value }))
+}
+
+export function ratingMatchesCategory(rating, category) {
+  const value = rating?.[category.field]
+    ?? rating?.[category.field[0].toUpperCase() + category.field.slice(1)]
+  if (typeof value === 'number') return value === category.value
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    return Number(value) === category.value
+  }
+  return value?.toLowerCase() === category.name.toLowerCase()
 }
 
 export function normalizeId(value) {

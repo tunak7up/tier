@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, ClipboardList, LoaderCircle, Search } from 'lucide-react'
 import CharacterImage from '../components/CharacterImage'
 import { apiRequest } from '../api'
-import { normalizeId, normalizeListName, tierLabel, TIERS } from '../constants'
+import { categoriesForTierList, normalizeId, normalizeListName, ratingMatchesCategory, tierDisplayLabel, tierLabel, TIERS } from '../constants'
 import { useAuth } from '../auth-context'
 
 function readField(record, camel, pascal = camel[0].toUpperCase() + camel.slice(1)) {
@@ -15,6 +15,7 @@ export default function AdminRatingPage() {
   const [characters, setCharacters] = useState([])
   const [ratingsByList, setRatingsByList] = useState({})
   const [selectedListId, setSelectedListId] = useState('')
+  const [selectedCategoryId, setSelectedCategoryId] = useState('')
   const [selectedCharacterId, setSelectedCharacterId] = useState('')
   const [tierOverride, setTierOverride] = useState(null)
   const [reasonDraft, setReasonDraft] = useState(null)
@@ -62,17 +63,22 @@ export default function AdminRatingPage() {
   }, [selectedListId, ratingsByList])
 
   const ratings = ratingsByList[selectedListId] ?? []
+  const selectedList = tierLists.find((list) => String(normalizeId(list)) === selectedListId)
+  const categories = categoriesForTierList(selectedList)
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? categories[0]
   const selectedCharacter = characters.find(
     (character) => String(normalizeId(character)) === selectedCharacterId,
   )
   const selectedRating = ratings.find(
-    (rating) => String(readField(rating, 'characterId')) === selectedCharacterId,
+    (rating) => String(readField(rating, 'characterId')) === selectedCharacterId
+      && selectedCategory
+      && ratingMatchesCategory(rating, selectedCategory),
   )
 
-  const formKey = `${selectedListId}:${selectedCharacterId}`
+  const formKey = `${selectedListId}:${selectedCategory?.id}:${selectedCharacterId}`
   const currentTier = tierOverride?.key === formKey
     ? tierOverride.value
-    : selectedRating ? tierLabel(readField(selectedRating, 'tier')) : 'S'
+    : selectedRating ? tierLabel(readField(selectedRating, 'tier')) : 'T0'
   const currentReason = reasonDraft?.key === formKey ? reasonDraft.value : ''
 
   const filteredCharacters = useMemo(() => characters.filter((character) => {
@@ -88,13 +94,17 @@ export default function AdminRatingPage() {
     setSaving(true)
 
     const path = `/api/tierlist/${selectedListId}/character/${selectedCharacterId}`
+    const requestPath = selectedRating
+      ? `${path}?${selectedCategory.field}=${selectedCategory.value}`
+      : path
     const body = JSON.stringify({
       tier: TIERS.indexOf(currentTier),
       reason: currentReason.trim() || null,
+      ...(selectedRating ? {} : { [selectedCategory.field]: selectedCategory.value }),
     })
 
     try {
-      const result = await apiRequest(path, {
+      const result = await apiRequest(requestPath, {
         method: selectedRating ? 'PATCH' : 'POST',
         token: session.token,
         body,
@@ -102,7 +112,8 @@ export default function AdminRatingPage() {
       setRatingsByList((current) => {
         const currentRatings = current[selectedListId] ?? []
         const next = currentRatings.filter(
-          (rating) => String(readField(rating, 'characterId')) !== selectedCharacterId,
+          (rating) => String(readField(rating, 'characterId')) !== selectedCharacterId
+            || !ratingMatchesCategory(rating, selectedCategory),
         )
         return { ...current, [selectedListId]: [...next, result] }
       })
@@ -140,9 +151,26 @@ export default function AdminRatingPage() {
           <section className="admin-selector-panel">
             <label className="form-field">
               <span>Tier list</span>
-              <select value={selectedListId} onChange={(event) => setSelectedListId(event.target.value)}>
+              <select
+                value={selectedListId}
+                onChange={(event) => {
+                  setSelectedListId(event.target.value)
+                  setSelectedCategoryId('')
+                }}
+              >
                 {tierLists.map((list) => (
                   <option key={normalizeId(list)} value={normalizeId(list)}>{normalizeListName(list)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Category</span>
+              <select
+                value={selectedCategory?.id ?? ''}
+                onChange={(event) => setSelectedCategoryId(event.target.value)}
+              >
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>{category.name}</option>
                 ))}
               </select>
             </label>
@@ -153,7 +181,10 @@ export default function AdminRatingPage() {
             <div className="character-select-list">
               {filteredCharacters.map((character) => {
                 const id = String(normalizeId(character))
-                const characterRating = ratings.find((rating) => String(readField(rating, 'characterId')) === id)
+                const characterRating = ratings.find((rating) =>
+                  String(readField(rating, 'characterId')) === id
+                  && selectedCategory
+                  && ratingMatchesCategory(rating, selectedCategory))
                 return (
                   <button
                     className={`character-select-item ${selectedCharacterId === id ? 'is-selected' : ''}`}
@@ -193,7 +224,7 @@ export default function AdminRatingPage() {
                           className={`tier-choice tier-choice-${value.toLowerCase()} ${currentTier === value ? 'is-selected' : ''}`}
                           onClick={() => setTierOverride({ key: formKey, value })}
                         >
-                          <span>{value}</span><small>{currentTier === value ? 'Selected' : 'Set tier'}</small>
+                          <span>{tierDisplayLabel(value)}</span><small>{currentTier === value ? 'Selected' : 'Set tier'}</small>
                         </button>
                       ))}
                     </div>

@@ -58,27 +58,39 @@ namespace be.Repository
             return await tierRatings.ToListAsync();
         }
 
-        public async Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingDto dto)
+        public async Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingQueryObject query, UpdateTierRatingDto dto)
         {
-            var tierRating = await _context.TierRatings.FirstOrDefaultAsync(t => t.CharacterId == characterId && t.TierListId == tierListId);
+            var tierRating = await _context.TierRatings.FirstOrDefaultAsync(t =>
+                t.CharacterId == characterId
+                && t.TierListId == tierListId
+                && (
+                    (query.CategoryPve.HasValue && t.CategoryPve == query.CategoryPve && t.CategoryPvp == null)
+                    || (query.CategoryPvp.HasValue && t.CategoryPvp == query.CategoryPvp && t.CategoryPve == null)
+                ));
             if (tierRating == null)
+            {
+                return null;
+            }
+            if (dto.Tier is null)
             {
                 return null;
             }
             var tierRatingLog = new TierRatingLog
             {
                 OldTier = tierRating.Tier,
+                CategoryPve = tierRating.CategoryPve,
+                CategoryPvp = tierRating.CategoryPvp,
                 Reason = dto.Reason,
                 CharacterId = characterId,
                 TierListId = tierListId
             };
-            if (dto.Tier != null && (dto.CategoryPve != null || dto.CategoryPvp != null))
+            if (dto.Tier == tierRating.Tier)
             {
-                tierRating.Tier = dto.Tier.Value;
-                tierRatingLog.NewTier = tierRating.Tier;
-                tierRating.UpdatedAt = DateTime.UtcNow;
+                return tierRating;
             }
-            else return null;
+            tierRating.Tier = dto.Tier.Value;
+            tierRatingLog.NewTier = tierRating.Tier;
+            tierRating.UpdatedAt = DateTime.UtcNow;
             await _context.TierRatingLogs.AddAsync(tierRatingLog);
             await _context.SaveChangesAsync();
             return tierRating;

@@ -1,13 +1,14 @@
 import { Search } from 'lucide-react'
 import CharacterCard from './CharacterCard'
-import { normalizeId, TIERS } from '../constants'
+import { normalizeId, tierDisplayLabel, TIERS } from '../constants'
 
 /**
- * Renders the full S/A/B/C/D + Unranked tier board.
+ * Renders a desktop category matrix and a vertically stacked mobile board.
  *
  * Props:
  *   visibleCharacters   – filtered character array
- *   ratingsByCharacter  – Map<characterId, tierLabel>
+ *   categories          – category definitions for the selected tier list
+ *   ratingsByCategory   – Map<categoryId, Map<characterId, tierLabel>>
  *   isEditMode          – boolean
  *   draggedCharId       – string | null
  *   dragOverTier        – string | null
@@ -16,7 +17,9 @@ import { normalizeId, TIERS } from '../constants'
  */
 export default function TierBoard({
   visibleCharacters,
-  ratingsByCharacter,
+  searchActive,
+  categories,
+  ratingsByCategory,
   isEditMode,
   draggedCharId,
   dragOverTier,
@@ -27,98 +30,133 @@ export default function TierBoard({
   onDrop,
   onResetFilters,
 }) {
-  const unrankedCharacters = visibleCharacters.filter(
-    (character) => !ratingsByCharacter.has(String(normalizeId(character))),
-  )
+  const categoryCount = categories.length
+  const unrankedCharacters = visibleCharacters.filter((character) => {
+    const characterId = String(normalizeId(character))
+    const hasAnyRating = categories.some((category) =>
+      ratingsByCategory.get(category.id)?.has(characterId),
+    )
+    const hasMissingCategory = categories.some((category) =>
+      !ratingsByCategory.get(category.id)?.has(characterId),
+    )
+    return !hasAnyRating || (isEditMode && searchActive && hasMissingCategory)
+  })
+
+  function renderCharacters(characters, tier, category, className = '', key) {
+    const isTargetHover = isEditMode && dragOverTier === `${category?.id}:${tier}`
+    return (
+      <div
+        key={key}
+        className={`tier-category-cell ${className} ${isTargetHover ? 'tier-drop-hover' : ''}`}
+        onDragOver={category ? (event) => onDragOver(event, tier, category) : undefined}
+        onDragLeave={category ? (event) => onDragLeave(event, tier, category) : undefined}
+        onDrop={category ? (event) => onDrop(event, tier, category) : undefined}
+      >
+        {characters.map((character) => {
+          const charId = String(normalizeId(character))
+          return (
+            <CharacterCard
+              key={charId}
+              character={character}
+              tier={tier}
+              isDraggable={isEditMode}
+              onDragStart={(event, draggedCharacter, fromTier) => onDragStart(event, draggedCharacter, fromTier, category)}
+              onDragEnd={onDragEnd}
+              isDragging={draggedCharId === charId}
+            />
+          )
+        })}
+        {!characters.length && isEditMode && category && (
+          <span className="empty-tier">Drop here to rank {tierDisplayLabel(tier)}</span>
+        )}
+      </div>
+    )
+  }
 
   return (
-    <section
-      className={`tier-board ${isEditMode ? 'tier-board-editing' : ''}`}
-      aria-label="Ranked characters"
-    >
-      {/* S → D tier rows */}
-      {TIERS.map((tier) => {
-        const tierCharacters = visibleCharacters.filter(
-          (character) => ratingsByCharacter.get(String(normalizeId(character))) === tier,
-        )
-        const isTargetHover = isEditMode && dragOverTier === tier
+    <div className="tier-board-scroll">
+      <section
+        className={`tier-board ${isEditMode ? 'tier-board-editing' : ''}`}
+        style={{
+          '--tier-category-count': categoryCount,
+          '--tier-board-min-width': `${Math.max(1000, 60 + categoryCount * 240)}px`,
+        }}
+        aria-label="Ranked characters"
+      >
+        <div className="tier-board-desktop">
+          <div className="tier-board-header">
+            <div className="tier-board-corner" aria-hidden="true" />
+            {categories.map((category) => (
+              <h2 className="tier-category-heading" key={category.id}>
+                {category.name}
+              </h2>
+            ))}
+          </div>
 
-        return (
-          <div
-            key={tier}
-            className={`tier-row ${isTargetHover ? 'tier-drop-hover' : ''}`}
-            onDragOver={(e) => onDragOver(e, tier)}
-            onDragLeave={(e) => onDragLeave(e, tier)}
-            onDrop={(e) => onDrop(e, tier)}
-          >
-            <div className={`tier-row-label tier-row-${tier.toLowerCase()}`}>
-              <strong>{tier}</strong>
-              <span>TIER</span>
+          {TIERS.map((tier) => (
+            <div className="tier-row" key={tier}>
+              <div className={`tier-row-label tier-row-${tier.toLowerCase()}`}>
+                <strong>{tierDisplayLabel(tier)}</strong>
+              </div>
+              {categories.map((category) => {
+                const tierCharacters = visibleCharacters.filter(
+                  (character) => ratingsByCategory
+                    .get(category.id)
+                    ?.get(String(normalizeId(character))) === tier,
+                )
+                return renderCharacters(tierCharacters, tier, category, '', category.id)
+              })}
             </div>
-            <div className="tier-row-content">
-              {tierCharacters.length ? (
-                tierCharacters.map((character) => {
-                  const charId = String(normalizeId(character))
-                  return (
-                    <CharacterCard
-                      key={charId}
-                      character={character}
-                      tier={tier}
-                      isDraggable={isEditMode}
-                      onDragStart={onDragStart}
-                      onDragEnd={onDragEnd}
-                      isDragging={draggedCharId === charId}
-                    />
-                  )
-                })
-              ) : (
-                <span className="empty-tier">
-                  {isEditMode
-                    ? `Drop characters here to rank in ${tier} Tier`
-                    : 'No characters ranked here'}
-                </span>
-              )}
+          ))}
+          {unrankedCharacters.length > 0 && (
+            <div className="tier-row tier-row-unranked-container">
+              <div className="tier-row-label tier-row-unranked">
+                <strong>—</strong>
+              </div>
+              {renderCharacters(unrankedCharacters, 'Unranked', null, 'tier-unranked-cell')}
             </div>
-          </div>
-        )
-      })}
-
-      {/* Unranked row */}
-      {unrankedCharacters.length > 0 && (
-        <div className="tier-row tier-row-unranked-container">
-          <div className="tier-row-label tier-row-unranked">
-            <strong>—</strong>
-            <span>NEW</span>
-          </div>
-          <div className="tier-row-content">
-            {unrankedCharacters.map((character) => {
-              const charId = String(normalizeId(character))
-              return (
-                <CharacterCard
-                  key={charId}
-                  character={character}
-                  tier="Unranked"
-                  isDraggable={isEditMode}
-                  onDragStart={onDragStart}
-                  onDragEnd={onDragEnd}
-                  isDragging={draggedCharId === charId}
-                />
-              )
-            })}
-          </div>
+          )}
         </div>
-      )}
 
-      {/* Empty search state */}
-      {!visibleCharacters.length && (
-        <div className="empty-board">
-          <Search size={24} />
-          <strong>No characters match these filters</strong>
-          <button className="button button-quiet" onClick={onResetFilters}>
-            Clear filters
-          </button>
+        <div className="tier-board-mobile">
+          {TIERS.map((tier) => (
+            <section className="mobile-tier-section" key={tier}>
+              <h2 className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}>
+                {tierDisplayLabel(tier)}
+              </h2>
+              {categories.map((category) => {
+                const tierCharacters = visibleCharacters.filter(
+                  (character) => ratingsByCategory
+                    .get(category.id)
+                    ?.get(String(normalizeId(character))) === tier,
+                )
+                return (
+                  <div className="mobile-tier-category" key={category.id}>
+                    <h3 className="mobile-category-heading">{category.name}</h3>
+                    {renderCharacters(tierCharacters, tier, category, 'mobile-category-cell', category.id)}
+                  </div>
+                )
+              })}
+            </section>
+          ))}
+          {unrankedCharacters.length > 0 && (
+            <section className="mobile-tier-section">
+              <h2 className="mobile-tier-label tier-row-unranked">Unranked</h2>
+              {renderCharacters(unrankedCharacters, 'Unranked', null, 'mobile-category-cell')}
+            </section>
+          )}
         </div>
-      )}
-    </section>
+
+        {!visibleCharacters.length && (
+          <div className="empty-board">
+            <Search size={24} />
+            <strong>No characters match these filters</strong>
+            <button className="button button-quiet" onClick={onResetFilters}>
+              Clear filters
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }

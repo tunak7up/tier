@@ -25,15 +25,28 @@ namespace be.Data
         {
             base.OnModelCreating(builder);
             //tranh lap
-            // builder.Entity<TierRating>()
-            // .HasIndex(t => new { t.CharacterId, t.TierListId })
-            // .IsUnique();
+            builder.Entity<TierRating>()
+            .HasIndex(t => new { t.CharacterId, t.TierListId, t.CategoryPve, t.CategoryPvp })
+            .IsUnique();
+
+            //moi tierrating hoac la pvp hoac la pve
+            builder.Entity<TierRating>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_TierRating_OneCategory",
+                """
+                ("CategoryPve" IS NOT NULL AND "CategoryPvp" IS NULL)
+                OR
+                ("CategoryPve" IS NULL AND "CategoryPvp" IS NOT NULL)
+                """
+            ));
+
+            //khong lap slot skill
             builder.Entity<Skill>()
             .HasIndex(t => new { t.CharacterId, t.Slot })
             .IsUnique();
 
             //faster log
-            builder.Entity<TierRatingLog>().HasIndex(l => new { l.CharacterId, l.TierListId });
+            builder.Entity<TierRatingLog>().HasIndex(l => new { l.CharacterId, l.TierListId, l.CategoryPve, l.CategoryPvp });
 
             List<IdentityRole> roles = new List<IdentityRole>
             {

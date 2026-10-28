@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "7c776abf-1f50-46f8-8f5d-bb9a4ea6016b",
+                            Id = "22c8af7d-85b0-4ea0-a326-d211bb2bbaba",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "34877dec-ff13-445d-be15-912d7ce0263a",
+                            Id = "eaf14329-c0f3-4adf-aa0d-181e8bf838a4",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -360,11 +360,15 @@ namespace be.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CharacterId");
-
                     b.HasIndex("TierListId");
 
-                    b.ToTable("TierRatings");
+                    b.HasIndex("CharacterId", "TierListId", "CategoryPve", "CategoryPvp")
+                        .IsUnique();
+
+                    b.ToTable("TierRatings", t =>
+                        {
+                            t.HasCheckConstraint("CK_TierRating_OneCategory", "(\"CategoryPve\" IS NOT NULL AND \"CategoryPvp\" IS NULL)\nOR\n(\"CategoryPve\" IS NULL AND \"CategoryPvp\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("be.Models.TierRatingLog", b =>
@@ -403,7 +407,7 @@ namespace be.Migrations
 
                     b.HasIndex("TierListId");
 
-                    b.HasIndex("CharacterId", "TierListId");
+                    b.HasIndex("CharacterId", "TierListId", "CategoryPve", "CategoryPvp");
 
                     b.ToTable("TierRatingLogs");
                 });

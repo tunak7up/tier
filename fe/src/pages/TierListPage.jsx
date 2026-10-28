@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { apiRequest } from '../api'
 import { useAuth } from '../auth-context'
-import { normalizeId, normalizeListName, tierLabel, classLabel, elementLabel } from '../constants'
+import { categoriesForTierList, normalizeId, normalizeListName, tierLabel, classLabel, elementLabel, ratingMatchesCategory } from '../constants'
 import { readField, formatChangelogDate, formatLastUpdated } from '../utils/formatters'
 
 import { useTierData } from '../hooks/useTierData'
@@ -98,16 +98,6 @@ export default function TierListPage() {
     [characters, search, rarity, elements, classes],
   )
 
-  const ratingsByCharacter = useMemo(
-    () => new Map(
-      (ratingsByList[selectedListId] ?? []).map((rating) => [
-        String(readField(rating, 'characterId')),
-        tierLabel(readField(rating, 'tier')),
-      ]),
-    ),
-    [ratingsByList, selectedListId],
-  )
-
   const lastUpdated = useMemo(() => {
     const latest = (ratingsByList[selectedListId] ?? []).reduce((acc, rating) => {
       const updatedAt = readField(rating, 'updatedAt')
@@ -119,6 +109,7 @@ export default function TierListPage() {
   const selectedTierList = tierLists.find(
     (list) => String(normalizeId(list)) === selectedListId,
   )
+  const categories = categoriesForTierList(selectedTierList)
 
   const logGroups = useMemo(() => {
     const filtered = logs
@@ -193,7 +184,7 @@ export default function TierListPage() {
               <Sparkles size={13} /> ADMIN EDIT MODE
             </span>
             <span>
-              Click and drag any character into a tier row (<strong>S, A, B, C, D</strong>) to update their ranking.
+              Drag a ranked character within its category to change tiers. Search for a character to add it to another category.
             </span>
           </div>
         </div>
@@ -216,12 +207,13 @@ export default function TierListPage() {
           const id = String(normalizeId(list))
           const name = normalizeListName(list)
           const normalizedName = name.toLowerCase().replace(/[^a-z]/g, '')
-          const categoryImage = {
-            arena: '/TierList/PVP.webp',
-            pvp: '/TierList/PVP.webp',
-            pve: '/TierList/PVE.webp',
-            guildwar: '/TierList/GuildWar.webp',
-          }[normalizedName]
+          const categoryImage = normalizedName.includes('arena')
+            ? '/TierList/PVP.webp'
+            : normalizedName === 'pve'
+              ? '/TierList/PVE.webp'
+              : normalizedName.includes('guildwar')
+                ? '/TierList/GuildWar.webp'
+                : undefined
           const selected = id === selectedListId
           return (
             <button
@@ -261,19 +253,35 @@ export default function TierListPage() {
       {loading ? (
         <div className="loading-state"><span className="spinner" /> Loading tier data…</div>
       ) : (
-        <TierBoard
-          visibleCharacters={visibleCharacters}
-          ratingsByCharacter={ratingsByCharacter}
-          isEditMode={isEditMode}
-          draggedCharId={draggedCharId}
-          dragOverTier={dragOverTier}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          onResetFilters={resetFilters}
-        />
+        <div className="tier-category-boards">
+          <TierBoard
+            visibleCharacters={visibleCharacters}
+            searchActive={Boolean(search.trim())}
+            categories={categories}
+            ratingsByCategory={new Map(
+              categories.map((category) => [
+                category.id,
+                new Map(
+                  (ratingsByList[selectedListId] ?? [])
+                    .filter((rating) => ratingMatchesCategory(rating, category))
+                    .map((rating) => [
+                      String(readField(rating, 'characterId')),
+                      tierLabel(readField(rating, 'tier')),
+                    ]),
+                ),
+              ]),
+            )}
+            isEditMode={isEditMode}
+            draggedCharId={draggedCharId}
+            dragOverTier={dragOverTier}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onResetFilters={resetFilters}
+          />
+        </div>
       )}
 
       {/* Tier move confirmation modal */}

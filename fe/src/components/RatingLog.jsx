@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
-import { normalizeId, tierLabel, TIERS } from '../constants'
+import { normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
 import { readField } from '../utils/formatters'
 
 export default function RatingLog({ log, characters }) {
@@ -11,6 +11,7 @@ export default function RatingLog({ log, characters }) {
   const newTier = readField(log, 'newTier')
   const oldTierLabel = oldTier == null ? null : tierLabel(oldTier)
   const newTierLabel = tierLabel(newTier)
+  const category = readField(log, 'categoryPve') || readField(log, 'categoryPvp')
   const moved = oldTierLabel !== newTierLabel
   const movedUp = moved && TIERS.indexOf(newTierLabel) < TIERS.indexOf(oldTierLabel)
 
@@ -39,11 +40,12 @@ export default function RatingLog({ log, characters }) {
             <strong className="changelog-character-name">{characterName}</strong>
           )}
           <span className="changelog-colon">:</span>
+          {category && <span className="changelog-category">{category}</span>}
           {oldTierLabel ? (
             <span className="changelog-tier-movement">
-              <span className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}>{oldTierLabel}</span>
+              <span className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}>{tierDisplayLabel(oldTierLabel)}</span>
               <span className="change-arrow">→</span>
-              <span className={`tier-pill tier-${newTierLabel.toLowerCase()}`}>{newTierLabel}</span>
+              <span className={`tier-pill tier-${newTierLabel.toLowerCase()}`}>{tierDisplayLabel(newTierLabel)}</span>
               {moved && (
                 <span className={`changelog-movement-indicator ${movedUp ? 'moved-up' : 'moved-down'}`}>
                   {movedUp ? '↑' : '↓'}
@@ -52,7 +54,7 @@ export default function RatingLog({ log, characters }) {
             </span>
           ) : (
             <>
-              <span className="changelog-new-tier">Added as {newTierLabel}</span>
+              <span className="changelog-new-tier">Added as {tierDisplayLabel(newTierLabel)}</span>
               <span className="changelog-new-badge">NEW</span>
             </>
           )}

@@ -6,6 +6,7 @@ using be.Dtos.TierRating;
 using be.Helpers;
 using be.Interfaces;
 using be.Mappers;
+using be.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -52,13 +53,17 @@ namespace be.Controllers
             return Ok(logDtos);
         }
         [HttpPost]
-        // [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
         public async Task<IActionResult> Create([FromRoute] int tierlistid, [FromRoute] int characterId, CreateTierRatingDto dto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+            if (!Enum.IsDefined(dto.Tier) || !HasValidCategory(dto.CategoryPve, dto.CategoryPVP))
+            {
+                return BadRequest("Provide a valid tier and exactly one valid category.");
             }
             if (await _characterRepo.GetByIdAsync(characterId) == null)
             {
@@ -77,11 +82,19 @@ namespace be.Controllers
         [HttpPatch]
         [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Update([FromRoute] int characterId, [FromRoute] int tierlistid, UpdateTierRatingDto dto)
+        public async Task<IActionResult> Update([FromRoute] int characterId, [FromRoute] int tierlistid, [FromQuery] UpdateTierRatingQueryObject query, UpdateTierRatingDto dto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+            if (!HasValidCategory(query.CategoryPve, query.CategoryPvp))
+            {
+                return BadRequest("Provide exactly one valid category.");
+            }
+            if (dto.Tier is null || !Enum.IsDefined(dto.Tier.Value))
+            {
+                return BadRequest("Provide a valid tier.");
             }
             if (await _characterRepo.GetByIdAsync(characterId) == null)
             {
@@ -91,13 +104,21 @@ namespace be.Controllers
             {
                 return NotFound("Tier List Not Found");
             }
-            var tierRating = await _tierRatingRepo.UpdateAsync(characterId, tierlistid, dto);
+            var tierRating = await _tierRatingRepo.UpdateAsync(characterId, tierlistid, query, dto);
             if (tierRating == null)
             {
                 return NotFound();
             }
             return Ok(tierRating.ToDtoFromTierRating());
         }
+
+        private static bool HasValidCategory(CategoryPVE? categoryPve, CategoryPVP? categoryPvp)
+        {
+            return categoryPve.HasValue != categoryPvp.HasValue
+                && (!categoryPve.HasValue || Enum.IsDefined(categoryPve.Value))
+                && (!categoryPvp.HasValue || Enum.IsDefined(categoryPvp.Value));
+        }
+
         [HttpDelete]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteAll()

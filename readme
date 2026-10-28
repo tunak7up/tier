@@ -8,5 +8,5 @@ dotnet new webapi -o be
 docker compose up -d --build
 
 #create database
-dotnet ef migrations add init
+dotnet ef migrations add updateCategorypvpORpve11
 dotnet ef database update

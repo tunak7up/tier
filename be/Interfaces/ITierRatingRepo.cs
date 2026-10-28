@@ -12,7 +12,7 @@ namespace be.Interfaces
     {
         Task<TierRating> CreateAsync(TierRating tierRating, string Reason);
         Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query);
-        Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingDto dto);
+        Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingQueryObject query, UpdateTierRatingDto dto);
         Task<int> DeleteAllAsync();
     }
 }

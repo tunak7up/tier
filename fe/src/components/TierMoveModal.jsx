@@ -1,5 +1,6 @@
 import { LoaderCircle, Move, X } from 'lucide-react'
 import CharacterImage from './CharacterImage'
+import { tierDisplayLabel } from '../constants'
 import { readField } from '../utils/formatters'
 
 /**
@@ -53,13 +54,14 @@ export default function TierMoveModal({
             <CharacterImage character={pendingMove.character} className="modal-char-image" />
             <div className="modal-char-info">
               <h4>{readField(pendingMove.character, 'name')}</h4>
+              <span className="muted-copy">{pendingMove.category.name}</span>
               <div className="modal-tier-change">
                 <span className={`tier-pill tier-${pendingMove.fromTier.toLowerCase()}`}>
-                  {pendingMove.fromTier}
+                  {tierDisplayLabel(pendingMove.fromTier)}
                 </span>
                 <span className="change-arrow">→</span>
                 <span className={`tier-pill tier-${pendingMove.toTier.toLowerCase()}`}>
-                  {pendingMove.toTier}
+                  {tierDisplayLabel(pendingMove.toTier)}
                 </span>
               </div>
             </div>

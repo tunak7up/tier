@@ -22,12 +22,8 @@ import {
   classValue,
   elementLabel,
   elementValue,
-  TIERS,
   ELEMENTS,
   CLASSES,
-  normalizeId,
-  normalizeListName,
-  tierLabel,
 } from "../constants";
 import { useAuth } from "../auth-context";
 import { getPastedImageFile } from "../utils/clipboard";
@@ -63,9 +59,8 @@ function statValue(stats, key) {
   return stats[key] ?? stats[key[0].toUpperCase() + key.slice(1)] ?? "";
 }
 
-function createDraft(character, tierLists) {
+function createDraft(character) {
   const stats = readStats(character);
-  const tierRatings = readField(character, "tierRatings") ?? [];
   return {
     name: readField(character, "name") ?? "",
     rarity: Number(readField(character, "rarity") ?? 3),
@@ -75,16 +70,6 @@ function createDraft(character, tierLists) {
     usage: readField(character, "usage") ?? "",
     recommendStatsDto: Object.fromEntries(
       STAT_FIELDS.map(([key]) => [key, statValue(stats, key)]),
-    ),
-    tierRatings: Object.fromEntries(
-      tierLists.map((list) => {
-        const listId = String(normalizeId(list));
-        const rating = tierRatings.find(
-          (item) => String(readField(item, "tierListId")) === listId,
-        );
-        const tier = rating ? tierLabel(readField(rating, "tier")) : "";
-        return [listId, tier ? String(TIERS.indexOf(tier)) : ""];
-      }),
     ),
   };
 }
@@ -126,12 +111,6 @@ export default function CharacterDetailPage() {
     characterId: "",
     message: "",
   });
-  const [tierDisplay, setTierDisplay] = useState({
-    characterId: "",
-    lists: [],
-    error: "",
-  });
-
   useLayoutEffect(() => {
     const textarea = usageTextareaRef.current;
     if (!textarea) return;
@@ -161,21 +140,6 @@ export default function CharacterDetailPage() {
             error: loadError.message,
           });
       });
-    apiRequest("/api/tierlist")
-      .then((lists) => {
-        if (active) {
-          setTierDisplay({ characterId, lists, error: "" });
-        }
-      })
-      .catch((loadError) => {
-        if (active) {
-          setTierDisplay({
-            characterId,
-            lists: [],
-            error: loadError.message,
-          });
-        }
-      });
     return () => {
       active = false;
     };
@@ -190,10 +154,6 @@ export default function CharacterDetailPage() {
       : loadState.characterId === characterId
         ? loadState.error
         : "";
-  const tierLists =
-    tierDisplay.characterId === characterId ? tierDisplay.lists : [];
-  const tierRatings = readField(character, "tierRatings") ?? [];
-
   async function deleteCharacter() {
     const confirmed = window.confirm(
       `Permanently delete ${name}, its skills, tier ratings, rating history, and uploaded images?`,
@@ -255,7 +215,7 @@ export default function CharacterDetailPage() {
     setSaving(true);
     setRequestError({ characterId, message: "" });
     try {
-      const { tierRatings: tierDraft, ...characterDraft } = draft;
+      const characterDraft = draft;
       const updatedCharacter = await apiRequest(
         `/api/character/${characterId}`,
         {
@@ -279,49 +239,6 @@ export default function CharacterDetailPage() {
           },
         };
       });
-
-      let savedRatings = readField(character, "tierRatings") ?? [];
-      for (const list of tierLists) {
-        const listId = String(normalizeId(list));
-        const selectedTier = tierDraft[listId];
-        if (selectedTier === "") continue;
-
-        const existingRating = savedRatings.find(
-          (rating) => String(readField(rating, "tierListId")) === listId,
-        );
-        if (
-          existingRating &&
-          TIERS.indexOf(tierLabel(readField(existingRating, "tier"))) ===
-            Number(selectedTier)
-        ) {
-          continue;
-        }
-
-        const rating = await apiRequest(
-          `/api/tierlist/${encodeURIComponent(listId)}/character/${encodeURIComponent(characterId)}`,
-          {
-            method: existingRating ? "PATCH" : "POST",
-            token: session.token,
-            body: JSON.stringify({
-              tier: Number(selectedTier),
-              reason: null,
-            }),
-          },
-        );
-        savedRatings = [
-          ...savedRatings.filter(
-            (item) => String(readField(item, "tierListId")) !== listId,
-          ),
-          rating,
-        ];
-        setLoadState((current) => ({
-          ...current,
-          character: {
-            ...current.character,
-            tierRatings: savedRatings,
-          },
-        }));
-      }
 
       setEditing(false);
       setDraft(null);
@@ -516,41 +433,6 @@ export default function CharacterDetailPage() {
                   <h1>{name}</h1>
                 </div>
                 <div className="character-detail-heading-actions">
-                  <div
-                    className="character-tier-ratings"
-                    aria-label="Character tiers"
-                  >
-                    {tierLists.length ? (
-                      tierLists.map((list) => {
-                        const listId = String(normalizeId(list));
-                        const rating = tierRatings.find(
-                          (item) =>
-                            String(readField(item, "tierListId")) === listId,
-                        );
-                        const tier = rating
-                          ? tierLabel(readField(rating, "tier"))
-                          : "—";
-                        return (
-                          <span className="character-tier-rating" key={listId}>
-                            <span>{normalizeListName(list)}</span>
-                            <strong className={`tier-pill tier-${tier.toLowerCase()}`}>
-                              {tier}
-                            </strong>
-                          </span>
-                        );
-                      })
-                    ) : (
-                      <span className="character-tier-rating">
-                        <strong className="tier-pill tier-unranked">—</strong>
-                      </span>
-                    )}
-                  </div>
-                  {tierDisplay.characterId === characterId &&
-                    tierDisplay.error && (
-                      <span className="character-tier-error" role="status">
-                        Could not load character tiers: {tierDisplay.error}
-                      </span>
-                    )}
                   {session && (
                     <>
                       <button
@@ -558,7 +440,7 @@ export default function CharacterDetailPage() {
                         onClick={() => {
                           setRequestError({ characterId, message: "" });
                           if (!editing)
-                            setDraft(createDraft(character, tierLists));
+                            setDraft(createDraft(character));
                           setEditing((value) => !value);
                         }}
                       >
@@ -781,57 +663,6 @@ export default function CharacterDetailPage() {
                     </label>
                   ))}
                 </div>
-              </div>
-              <div className="stats-section">
-                <h3>Tier ratings</h3>
-                {tierDisplay.error && (
-                  <p className="form-error" role="alert">
-                    Could not load tier lists: {tierDisplay.error}
-                  </p>
-                )}
-                {tierLists.length > 0 ? (
-                  <div className="form-grid">
-                    {tierLists.map((list) => {
-                      const listId = String(normalizeId(list));
-                      const existingRating = (
-                        readField(character, "tierRatings") ?? []
-                      ).find(
-                        (rating) =>
-                          String(readField(rating, "tierListId")) === listId,
-                      );
-                      return (
-                        <label className="form-field" key={listId}>
-                          <span>{normalizeListName(list)}</span>
-                          <select
-                            value={draft.tierRatings[listId] ?? ""}
-                            onChange={(event) =>
-                              setDraft((current) => ({
-                                ...current,
-                                tierRatings: {
-                                  ...current.tierRatings,
-                                  [listId]: event.target.value,
-                                },
-                              }))
-                            }
-                          >
-                            <option value="" disabled={Boolean(existingRating)}>
-                              —
-                            </option>
-                            {TIERS.map((tier, index) => (
-                              <option key={tier} value={index}>
-                                {tier}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  !tierDisplay.error && (
-                    <p className="empty-hint">No tier lists are available.</p>
-                  )
-                )}
               </div>
               <button
                 className="button button-primary"
