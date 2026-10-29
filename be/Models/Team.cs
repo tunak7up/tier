@@ -9,5 +9,24 @@ namespace be.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public Mode Mode { get; set; }
+        public TeamType TeamType { get; set; }
+        public string? Tips { get; set; }
+        public List<TeamMember> TeamMembers { get; set; } = new();
+        public List<TeamCounter> TeamCounters { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense
+    }
+    public class TeamMember
+    {
+        public int CharacterId { get; set; }
+        public int TeamId { get; set; }
+        public Character? Character { get; set; }
+        public Team? Team { get; set; }
+    }
+    public class TeamCounter
+    {
+        public int CharacterId { get; set; }
+        public int TeamId { get; set; }
+        public Character? Character { get; set; }
+        public Team? Team { get; set; }
     }
 }

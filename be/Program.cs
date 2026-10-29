@@ -16,7 +16,11 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
 
-DotNetEnv.Env.Load();
+var envFile = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+              == "Development"
+    ? ".env.development"
+    : ".env";
+DotNetEnv.Env.Load(envFile);
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (!string.IsNullOrWhiteSpace(builder.Configuration["POSTGRES_HOST"]))
