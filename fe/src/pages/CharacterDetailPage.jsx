@@ -60,6 +60,12 @@ function statValue(stats, key) {
   return stats[key] ?? stats[key[0].toUpperCase() + key.slice(1)] ?? "";
 }
 
+function formatCooldown(cooldown) {
+  const turns = Number(cooldown);
+  if (turns === 0) return "Passive";
+  return `${cooldown} ${turns === 1 ? "Turn" : "Turns"}`;
+}
+
 function createDraft(character) {
   const stats = readStats(character);
   return {
@@ -587,11 +593,14 @@ export default function CharacterDetailPage() {
                           </p>
                           {readField(skill, "cooldown") != null && (
                             <p>
-                              <strong>Cooldown:</strong>{" "}
-                              {readField(skill, "cooldown")}{" "}
-                              {Number(readField(skill, "cooldown")) === 1
-                                ? "Turn"
-                                : "Turns"}
+                              {Number(readField(skill, "cooldown")) === 0 ? (
+                                <strong>Passive</strong>
+                              ) : (
+                                <>
+                                  <strong>Cooldown:</strong>{" "}
+                                  {formatCooldown(readField(skill, "cooldown"))}
+                                </>
+                              )}
                             </p>
                           )}
                           {readField(skill, "soulBurnEffect") && (
@@ -924,12 +933,17 @@ export default function CharacterDetailPage() {
                                 <div className="skill-details">
                                   {readField(skill, "cooldown") != null && (
                                     <p className="skill-cooldown">
-                                      <strong>Cooldown:</strong>{" "}
-                                      {readField(skill, "cooldown")}{" "}
                                       {Number(readField(skill, "cooldown")) ===
-                                      1
-                                        ? "Turn"
-                                        : "Turns"}
+                                      0 ? (
+                                        <strong>Passive</strong>
+                                      ) : (
+                                        <>
+                                          <strong>Cooldown:</strong>{" "}
+                                          {formatCooldown(
+                                            readField(skill, "cooldown"),
+                                          )}
+                                        </>
+                                      )}
                                     </p>
                                   )}
                                   <p className="skill-description">
