@@ -440,9 +440,9 @@
 .character-edit-skill h4 { margin: 0 0 7px; color: #e4e6eb; font-size: 12px; }
 .character-edit-skill p { margin: 0 0 6px; color: #c2c6ce; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
 .character-edit-skill p:last-child { margin-bottom: 0; }
-.character-usage-section { margin: 24px 0 0; padding: 14px 16px; border: 1px solid #d9dee7; border-radius: 4px; background: #f8fafc; }
-.character-usage-section h2 { margin: 0 0 8px; color: #111; font-family: Arial, sans-serif; font-size: 16px; }
-.character-usage-section p { margin: 0; color: #111; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.character-usage-section { margin: 24px 0 0; }
+.character-usage-content { padding: 14px 16px; border: 1px solid #d9dee7; border-radius: 4px; background: #f8fafc; }
+.character-usage-content p { margin: 0; color: #111; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
 .skills-section-heading h3 { margin: 0; color: #111; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; }
 .skills-section-heading h3 svg { display: none; }
 .skills-toggle { padding: 2px 4px; border: 0; color: #2868c7; background: transparent; font-family: Arial, sans-serif; font-size: 14px; cursor: pointer; }
@@ -475,8 +475,8 @@
 .skill-meta span { padding: 4px 6px; border-radius: 3px; color: #aeb4be; background: #353841; font-size: 9px; }
 .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .stat-item { display: grid; gap: 7px; min-height: 59px; padding: 10px; border: 1px solid #393c44; border-radius: 5px; background: #292b32; }
-.stat-item span { color: #888f9b; font-family: Arial, sans-serif; font-size: 14px; }
-.stat-item strong { color: #dce0e6; font-family: Arial, sans-serif; font-size: 16px; }
+.stat-item .stat-label { color: #888f9b; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; }
+.stat-item .stat-value { color: #dce0e6; font-family: Arial, sans-serif; font-size: 14px; font-weight: 400; }
 .detail-callout { display: flex; gap: 9px; margin-top: 13px; padding: 11px; border: 1px solid rgba(39, 169, 236, .18); border-radius: 5px; color: #8fa3af; background: rgba(39, 169, 236, .05); font-size: 10px; line-height: 1.5; }
 .detail-callout svg { flex: 0 0 auto; color: #54bdec; }
 .detail-edit-form { display: grid; gap: 22px; padding-top: 22px; }
@@ -833,8 +833,8 @@
 .skill-card .skill-cooldown, .skill-card .skill-description, .skill-card .skill-soul-burn { color: #111; }
 .skill-meta span { color: #586474; background: #edf1f5; }
 .stat-item { border-color: #e1e6ec; background: #f8fafc; }
-.stat-item span { color: #717c8b; }
-.stat-item strong { color: #344054; }
+.stat-item .stat-label { color: #717c8b; }
+.stat-item .stat-value { color: #344054; }
 .detail-callout { color: #526b7a; background: #f0f9fe; }
 .skill-form-heading { border-bottom-color: #e1e6ec; }
 .skill-form-heading small { color: #778190; }

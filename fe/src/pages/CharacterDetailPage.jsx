@@ -690,8 +690,12 @@ export default function CharacterDetailPage() {
                   className="character-usage-section"
                   aria-labelledby="character-usage-heading"
                 >
-                  <h2 id="character-usage-heading">Usage</h2>
-                  <p>{readField(character, "usage")}</p>
+                  <div className="skills-section-heading">
+                    <h3 id="character-usage-heading">Usage</h3>
+                  </div>
+                  <div className="character-usage-content">
+                    <p>{readField(character, "usage")}</p>
+                  </div>
                 </section>
               )}
               <div className="detail-content-grid">
@@ -974,8 +978,10 @@ export default function CharacterDetailPage() {
                   <div className="stat-grid">
                     {STAT_FIELDS.map(([key, label]) => (
                       <div className="stat-item" key={key}>
-                        <span>{label}</span>
-                        <strong>{statValue(stats, key) || "—"}</strong>
+                        <strong className="stat-label">{label}</strong>
+                        <span className="stat-value">
+                          {statValue(stats, key) || "—"}
+                        </span>
                       </div>
                     ))}
                   </div>
