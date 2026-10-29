@@ -131,7 +131,7 @@ export default function TierListPage() {
       {/* Page heading + admin controls */}
       <div className="page-heading">
         <div>
-          <h1>ArkRecode <span>Tier List</span></h1>
+          <h1>Ark Re:Code <span>Tier List</span></h1>
           <p className="page-subtitle">Last updated: {lastUpdated}</p>
         </div>
 

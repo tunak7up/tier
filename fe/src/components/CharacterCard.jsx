@@ -1,4 +1,3 @@
-import { GripVertical } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
 import { CLASSES, ELEMENTS, classLabel, elementLabel, normalizeId } from '../constants'
@@ -40,11 +39,6 @@ export default function CharacterCard({
           {classIcon && <img className="character-class-icon" src={classIcon} alt={characterClass} />}
           {elementIcon && <img className="character-element" src={elementIcon} alt={element} />}
           {rarity && <span className="character-card-rarity">{rarity}★</span>}
-          {isDraggable && (
-            <span className="drag-indicator-badge" title="Drag to reorder tier">
-              <GripVertical size={13} />
-            </span>
-          )}
         </div>
         <span className="character-card-name">{name}</span>
       </Link>
