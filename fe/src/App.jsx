@@ -11,6 +11,7 @@ import {
 import { Activity, ArrowRight, LogIn, LogOut } from "lucide-react";
 import { AuthProvider } from "./auth";
 import { useAuth } from "./auth-context";
+import { WEB_TITLE } from "./constants";
 import AdminRatingPage from "./pages/AdminRatingPage";
 import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterDetailPage from "./pages/CharacterDetailPage";
@@ -105,6 +106,22 @@ function SiteLayout() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, "") || "/";
+    if (/^\/characters\/[^/]+$/.test(path)) return;
+
+    const pageNames = {
+      "/characters": "Characters",
+      "/login": "Login",
+      "/admin/ratings": "Ratings",
+      "/admin/characters/new": "Add character",
+    };
+    const pageName = pageNames[path];
+    document.title = pageName ? `${pageName} | ${WEB_TITLE}` : WEB_TITLE;
+  }, [pathname]);
+
   return (
     <>
       <ScrollToTop />

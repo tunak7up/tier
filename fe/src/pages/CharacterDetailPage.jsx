@@ -24,6 +24,7 @@ import {
   elementValue,
   ELEMENTS,
   CLASSES,
+  WEB_TITLE,
 } from "../constants";
 import { useAuth } from "../auth-context";
 import { getPastedImageFile } from "../utils/clipboard";
@@ -148,6 +149,11 @@ export default function CharacterDetailPage() {
   const loading = loadState.characterId !== characterId || loadState.loading;
   const character =
     loadState.characterId === characterId ? loadState.character : null;
+  useEffect(() => {
+    const name = readField(character, "name") || "Character";
+    document.title = `${name} | ${WEB_TITLE}`;
+  }, [character, characterId]);
+
   const error =
     requestError.characterId === characterId && requestError.message
       ? requestError.message

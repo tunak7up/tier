@@ -1,3 +1,5 @@
+export const WEB_TITLE = 'Ark Re:Code Tier List'
+
 export const TIERS = ['T0', 'T0_5', 'T1', 'T1_5', 'T2', 'T3', 'T4']
 
 export const CATEGORY_PVP = ['Bruiser', 'Cleaver', 'Opener', 'Anti-Opener', 'Support']
