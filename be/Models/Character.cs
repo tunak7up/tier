@@ -20,6 +20,8 @@ namespace be.Models
         public List<Skill> Skills { get; set; } = new();
         public List<TierRating> TierRatings { get; set; } = new();
         public RecommendStats recommendStats { get; set; } = new();
+        public List<TeamMember> TeamMembers { get; set; } = new();
+        public List<TeamCounter> TeamCounters { get; set; } = new();
     }
 
     [Owned]

@@ -20,6 +20,7 @@ namespace be.Data
         public DbSet<TierList> TierLists { get; set; }
         public DbSet<TierRating> TierRatings { get; set; }
         public DbSet<TierRatingLog> TierRatingLogs { get; set; }
+        public DbSet<Team> Teams { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -47,6 +48,34 @@ namespace be.Data
 
             //faster log
             builder.Entity<TierRatingLog>().HasIndex(l => new { l.CharacterId, l.TierListId, l.CategoryPve, l.CategoryPvp });
+
+            //cac quan he n-n
+            //1 team co cac member, 1 member thuoc nhieu team 
+            builder.Entity<TeamMember>()
+            .HasKey(tm => new { tm.CharacterId, tm.TeamId }); // Khóa chính gồm 2 cột
+
+            builder.Entity<TeamMember>()
+                .HasOne(tm => tm.Character)
+                .WithMany(c => c.TeamMembers)
+                .HasForeignKey(tm => tm.CharacterId);
+
+            builder.Entity<TeamMember>()
+                .HasOne(tm => tm.Team)
+                .WithMany(t => t.TeamMembers)
+                .HasForeignKey(tm => tm.TeamId);
+            //1 team co nhieu counter, 1 character co the counter nhieu team
+            builder.Entity<TeamCounter>()
+            .HasKey(tc => new { tc.CharacterId, tc.TeamId }); // Khóa chính gồm 2 cột
+
+            builder.Entity<TeamCounter>()
+                .HasOne(tc => tc.Character)
+                .WithMany(c => c.TeamCounters)
+                .HasForeignKey(tc => tc.CharacterId);
+
+            builder.Entity<TeamCounter>()
+                .HasOne(tc => tc.Team)
+                .WithMany(t => t.TeamCounters)
+                .HasForeignKey(tc => tc.TeamId);
 
             List<IdentityRole> roles = new List<IdentityRole>
             {
