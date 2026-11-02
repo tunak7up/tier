@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using be.Data;
 using be.Interfaces;
 using be.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace be.Repository
 {
@@ -17,9 +18,9 @@ namespace be.Repository
             _context = context;
         }
 
-        public Task<List<Team>> GetAllAsync()
+        public async Task<List<Team>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            return await _context.Teams.ToListAsync();
         }
     }
 }

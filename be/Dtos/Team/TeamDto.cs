@@ -1,0 +1,20 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using be.Models;
+
+namespace be.Dtos.Team
+{
+    public class TeamDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public Mode Mode { get; set; }
+        public TeamType TeamType { get; set; }
+        public string? Tips { get; set; }
+        public List<TeamMemberDto> TeamMemberDtos { get; set; } = new();
+        public List<TeamCounterDto> TeamCounterDtos { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense
+
+    }
+}
