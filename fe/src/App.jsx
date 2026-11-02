@@ -95,7 +95,7 @@ function SiteLayout() {
       </main>
       <footer className="site-footer">
         <span>
-          <Activity size={14} /> Ark Re:Code character rankings
+          <Activity size={14} /> Ark ReCode tier list - character rankings
         </span>
         <Link to="/" className="footer-link">
           Back to tier list <ArrowRight size={13} />
