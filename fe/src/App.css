@@ -314,6 +314,7 @@
 .filter-summary { gap: 6px; margin-top: 11px; color: #828894; font-size: 10px; }
 
 .tier-category-boards { min-width: 0; }
+.tier-board-loading { min-height: max(220px, calc(100vh - 420px)); }
 .tier-board-scroll { overflow-x: auto; padding-bottom: 8px; }
 .tier-board { --tier-label-width: 60px; --tier-delete-width: 82px; display: grid; width: 100%; min-width: max(100%, var(--tier-board-min-width)); gap: 0; }
 .tier-board-editing { min-width: max(100%, calc(var(--tier-board-min-width) + var(--tier-delete-width))); }

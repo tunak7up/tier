@@ -60,8 +60,10 @@ function SiteLayout() {
         <Link className="brand" to="/" aria-label="Ark Re:Code home">
           <img
             className="brand-logo"
-            src="/ArkReCodeLogo.png"
+            src="/ArkReCodeLogo-v2.webp"
             alt="ArkRecode"
+            width="512"
+            height="125"
           />
         </Link>
         <nav className="header-nav" aria-label="Main navigation">

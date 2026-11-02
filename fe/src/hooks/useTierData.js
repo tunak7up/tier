@@ -19,6 +19,7 @@ export function useTierData() {
   const [logsOpen, setLogsOpen] = useState(false)
   const [logsLoaded, setLogsLoaded] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [ratingsErrorsByList, setRatingsErrorsByList] = useState({})
   const [error, setError] = useState('')
 
   // Initial fetch: tier lists + characters
@@ -68,7 +69,13 @@ export function useTierData() {
         }
       })
       .catch((requestError) => {
-        if (active) setError(requestError.message)
+        if (active) {
+          setRatingsErrorsByList((current) => ({
+            ...current,
+            [selectedListId]: true,
+          }))
+          setError(requestError.message)
+        }
       })
     return () => { active = false }
   }, [selectedListId, ratingsByList])
@@ -110,6 +117,11 @@ export function useTierData() {
     setLogsOpen,
     logsLoaded,
     loading,
+    ratingsLoading: Boolean(
+      selectedListId
+      && !Object.hasOwn(ratingsByList, selectedListId)
+      && !Object.hasOwn(ratingsErrorsByList, selectedListId),
+    ),
     error,
     setError,
     refreshLogs,

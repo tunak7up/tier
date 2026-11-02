@@ -19,6 +19,8 @@ export default function CharacterImage({ character, className = '' }) {
       className={className}
       src={apiAssetUrl(imageUrl)}
       alt={name}
+      width="94"
+      height="105"
       loading="lazy"
       onError={() => setFailed(true)}
     />

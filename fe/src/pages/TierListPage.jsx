@@ -35,6 +35,7 @@ export default function TierListPage() {
     setLogsOpen,
     logsLoaded,
     loading,
+    ratingsLoading,
     error,
     setError,
     refreshLogs,
@@ -368,9 +369,11 @@ export default function TierListPage() {
 
       {/* Errors & loading */}
       {error && !loading && <div className="error-banner">{error}</div>}
-      {loading ? (
-        <div className="loading-state"><span className="spinner" /> Loading tier data…</div>
-      ) : (
+      {loading || ratingsLoading ? (
+        <div className="loading-state tier-board-loading">
+          <span className="spinner" /> Loading tier data…
+        </div>
+      ) : Object.hasOwn(ratingsByList, selectedListId) ? (
         <div className="tier-category-boards">
           <TierBoard
             visibleCharacters={visibleCharacters}
@@ -402,7 +405,7 @@ export default function TierListPage() {
             onResetFilters={resetFilters}
           />
         </div>
-      )}
+      ) : null}
 
       {/* Tier move confirmation modal */}
       <TierMoveModal
