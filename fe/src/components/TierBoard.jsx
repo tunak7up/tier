@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { Search, Trash2 } from 'lucide-react'
 import CharacterCard from './CharacterCard'
 import { normalizeId, tierDisplayLabel, TIERS } from '../constants'
 
@@ -28,6 +28,8 @@ export default function TierBoard({
   onDragOver,
   onDragLeave,
   onDrop,
+  onDeleteDragOver,
+  onDeleteDrop,
   onResetFilters,
 }) {
   const categoryCount = categories.length
@@ -84,36 +86,49 @@ export default function TierBoard({
         aria-label="Ranked characters"
       >
         <div className="tier-board-desktop">
-          <div className="tier-board-header">
-            <div className="tier-board-corner" aria-hidden="true" />
-            {categories.map((category) => (
-              <h2 className="tier-category-heading" key={category.id}>
-                {category.name}
-              </h2>
-            ))}
-          </div>
-
-          {TIERS.map((tier) => (
-            <div className="tier-row" key={tier}>
-              <div className={`tier-row-label tier-row-${tier.toLowerCase()}`}>
-                <strong>{tierDisplayLabel(tier)}</strong>
-              </div>
-              {categories.map((category) => {
-                const tierCharacters = visibleCharacters.filter(
-                  (character) => ratingsByCategory
-                    .get(category.id)
-                    ?.get(String(normalizeId(character))) === tier,
-                )
-                return renderCharacters(tierCharacters, tier, category, '', category.id)
-              })}
+          <div className="tier-board-table">
+            <div className="tier-board-header">
+              <div className="tier-board-corner" aria-hidden="true" />
+              {categories.map((category) => (
+                <h2 className="tier-category-heading" key={category.id}>
+                  {category.name}
+                </h2>
+              ))}
             </div>
-          ))}
-          {unrankedCharacters.length > 0 && (
-            <div className="tier-row tier-row-unranked-container">
-              <div className="tier-row-label tier-row-unranked">
-                <strong>—</strong>
+
+            {TIERS.map((tier) => (
+              <div className="tier-row" key={tier}>
+                <div className={`tier-row-label tier-row-${tier.toLowerCase()}`}>
+                  <strong>{tierDisplayLabel(tier)}</strong>
+                </div>
+                {categories.map((category) => {
+                  const tierCharacters = visibleCharacters.filter(
+                    (character) => ratingsByCategory
+                      .get(category.id)
+                      ?.get(String(normalizeId(character))) === tier,
+                  )
+                  return renderCharacters(tierCharacters, tier, category, '', category.id)
+                })}
               </div>
-              {renderCharacters(unrankedCharacters, 'Unranked', null, 'tier-unranked-cell')}
+            ))}
+            {unrankedCharacters.length > 0 && (
+              <div className="tier-row tier-row-unranked-container">
+                <div className="tier-row-label tier-row-unranked">
+                  <strong>—</strong>
+                </div>
+                {renderCharacters(unrankedCharacters, 'Unranked', null, 'tier-unranked-cell')}
+              </div>
+            )}
+          </div>
+          {isEditMode && (
+            <div
+              className={`tier-delete-dropzone ${dragOverTier === 'delete' ? 'tier-delete-dropzone-active' : ''}`}
+              onDragOver={onDeleteDragOver}
+              onDrop={onDeleteDrop}
+              aria-label="Drop a character here to remove its tier rating"
+            >
+              <Trash2 size={20} />
+              <span>Drop here to remove rating</span>
             </div>
           )}
         </div>

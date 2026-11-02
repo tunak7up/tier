@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Check, LogIn, Pencil, Sparkles } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Check, ChevronDown, LogIn, Pencil, Sparkles } from 'lucide-react'
+import { Link, useLocation, useNavigationType } from 'react-router-dom'
 
 import { apiRequest } from '../api'
 import { useAuth } from '../auth-context'
@@ -17,6 +17,10 @@ import TierMoveModal from '../components/TierMoveModal'
 
 export default function TierListPage() {
   const { session } = useAuth()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const restoredLocationKey = useRef('')
+  const canSaveScrollPosition = useRef(navigationType !== 'POP')
 
   // ── Data layer ──────────────────────────────────────────────────────────────
   const {
@@ -36,10 +40,80 @@ export default function TierListPage() {
     refreshLogs,
   } = useTierData()
 
+  useLayoutEffect(() => {
+    const storageKey = `tierListScroll:${location.key}`
+    canSaveScrollPosition.current = navigationType !== 'POP'
+    const saveScrollPosition = () => {
+      if (!canSaveScrollPosition.current) return
+      sessionStorage.setItem(storageKey, String(window.scrollY))
+    }
+
+    window.addEventListener('scroll', saveScrollPosition, { passive: true })
+    return () => window.removeEventListener('scroll', saveScrollPosition)
+  }, [location.key, navigationType])
+
+  useLayoutEffect(() => {
+    if (
+      navigationType !== 'POP'
+      || loading
+      || !selectedListId
+      || !Object.hasOwn(ratingsByList, selectedListId)
+      || restoredLocationKey.current === location.key
+    ) return undefined
+
+    restoredLocationKey.current = location.key
+    const savedScrollPosition = Number(
+      sessionStorage.getItem(`tierListScroll:${location.key}`),
+    )
+    if (!Number.isFinite(savedScrollPosition)) {
+      canSaveScrollPosition.current = true
+      return undefined
+    }
+
+    let frame = 0
+    let timeout
+    let expired = false
+    let observer
+    let restored = false
+
+    function restoreScrollPosition() {
+      if (restored) return
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      if (maxScroll < savedScrollPosition && !expired) return
+
+      window.scrollTo(0, Math.min(savedScrollPosition, Math.max(0, maxScroll)))
+      if (Math.abs(window.scrollY - savedScrollPosition) < 2 || expired) {
+        restored = true
+        canSaveScrollPosition.current = true
+        observer?.disconnect()
+        window.clearTimeout(timeout)
+      }
+    }
+
+    frame = window.requestAnimationFrame(() => {
+      restoreScrollPosition()
+      if (restored) return
+      observer = new ResizeObserver(restoreScrollPosition)
+      observer.observe(document.documentElement)
+      if (document.body) observer.observe(document.body)
+      timeout = window.setTimeout(() => {
+        expired = true
+        restoreScrollPosition()
+      }, 1500)
+    })
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timeout)
+      observer?.disconnect()
+    }
+  }, [location.key, loading, navigationType, ratingsByList, selectedListId])
+
   // ── Local UI state ──────────────────────────────────────────────────────────
   const [isEditMode, setIsEditMode] = useState(false)
   const [showReasonPrompt, setShowReasonPrompt] = useState(true)
   const [notice, setNotice] = useState('')
+  const [tierListOptionsOpen, setTierListOptionsOpen] = useState(false)
 
   // ── Filter state ────────────────────────────────────────────────────────────
   const [search, setSearch] = useState('')
@@ -66,6 +140,8 @@ export default function TierListPage() {
     handleDragOver,
     handleDragLeave,
     handleDrop,
+    handleDeleteDragOver,
+    handleDeleteDrop,
     handleConfirmMove,
   } = useDragDrop({
     isEditMode,
@@ -109,6 +185,27 @@ export default function TierListPage() {
   const selectedTierList = tierLists.find(
     (list) => String(normalizeId(list)) === selectedListId,
   )
+  const tierListOptions = tierLists.map((list, index) => {
+    const name = normalizeListName(list)
+    const normalizedName = name.toLowerCase().replace(/[^a-z]/g, '')
+    const categoryImage = normalizedName.includes('arena')
+      ? '/TierList/PVP.webp'
+      : normalizedName === 'pve'
+        ? '/TierList/PVE.webp'
+        : normalizedName.includes('guildwar')
+          ? '/TierList/GuildWar.webp'
+          : undefined
+    return {
+      id: String(normalizeId(list)),
+      list,
+      name,
+      categoryImage,
+      artIndex: index % 3,
+    }
+  })
+  const selectedTierListOption = tierListOptions.find(
+    (option) => option.id === selectedListId,
+  )
   const categories = categoriesForTierList(selectedTierList)
 
   const logGroups = useMemo(() => {
@@ -126,7 +223,14 @@ export default function TierListPage() {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <section className="tier-page">
+    <section
+      className="tier-page"
+      onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest('a[href^="/characters/"]')) {
+          sessionStorage.setItem(`tierListScroll:${location.key}`, String(window.scrollY))
+        }
+      }}
+    >
 
       {/* Page heading + admin controls */}
       <div className="page-heading">
@@ -201,34 +305,48 @@ export default function TierListPage() {
         error={error}
       />
 
-      {/* Tier list category tabs */}
-      <div className="tier-list-tabs" role="tablist" aria-label="Tier list categories">
-        {tierLists.map((list, index) => {
-          const id = String(normalizeId(list))
-          const name = normalizeListName(list)
-          const normalizedName = name.toLowerCase().replace(/[^a-z]/g, '')
-          const categoryImage = normalizedName.includes('arena')
-            ? '/TierList/PVP.webp'
-            : normalizedName === 'pve'
-              ? '/TierList/PVE.webp'
-              : normalizedName.includes('guildwar')
-                ? '/TierList/GuildWar.webp'
-                : undefined
-          const selected = id === selectedListId
-          return (
+      {/* Tier list selector */}
+      <div className="tier-list-picker">
+        {selectedTierListOption && (
+          <button
+            type="button"
+            className={`tier-list-tab tier-list-current is-selected tab-art-${selectedTierListOption.artIndex}${selectedTierListOption.categoryImage ? ' has-category-image' : ''}`}
+            style={selectedTierListOption.categoryImage ? { '--tier-list-image': `url("${selectedTierListOption.categoryImage}")` } : undefined}
+            aria-expanded={tierListOptionsOpen}
+            aria-controls="tier-list-options"
+            onClick={() => setTierListOptionsOpen((open) => !open)}
+          >
+            <span>{selectedTierListOption.name}</span>
+            <ChevronDown
+              className={tierListOptionsOpen ? 'tier-list-chevron is-open' : 'tier-list-chevron'}
+              size={18}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+        <div
+          className={`tier-list-options${tierListOptionsOpen ? ' is-open' : ''}`}
+          id="tier-list-options"
+          role="group"
+          aria-label="Choose a tier list"
+        >
+          {tierListOptions.map(({ id, list, name, categoryImage, artIndex }) => (
             <button
               key={id}
-              role="tab"
-              aria-selected={selected}
-              className={`tier-list-tab ${selected ? 'is-selected' : ''} tab-art-${index % 3}${categoryImage ? ' has-category-image' : ''}`}
+              type="button"
+              aria-pressed={id === selectedListId}
+              className={`tier-list-tab tier-list-option ${id === selectedListId ? 'is-selected' : ''} tab-art-${artIndex}${categoryImage ? ' has-category-image' : ''}`}
               style={categoryImage ? { '--tier-list-image': `url("${categoryImage}")` } : undefined}
-              onClick={() => setSelectedListId(id)}
+              onClick={() => {
+                setSelectedListId(id)
+                setTierListOptionsOpen(false)
+              }}
             >
               <span>{name}</span>
               <small>{readField(list, 'description')}</small>
             </button>
-          )
-        })}
+          ))}
+        </div>
         {!loading && tierLists.length === 0 && (
           <p className="empty-hint">No tier list categories are available.</p>
         )}
@@ -279,6 +397,8 @@ export default function TierListPage() {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
+            onDeleteDragOver={handleDeleteDragOver}
+            onDeleteDrop={handleDeleteDrop}
             onResetFilters={resetFilters}
           />
         </div>

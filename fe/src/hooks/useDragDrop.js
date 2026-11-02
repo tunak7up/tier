@@ -144,6 +144,7 @@ export function useDragDrop({
     let charId = null
     let fromTier = draggedData?.fromTier
     let fromCategory = draggedData?.category
+    let fromCategoryId = draggedData?.category?.id ?? null
 
     try {
       const rawJson = event.dataTransfer.getData('application/json')
@@ -151,9 +152,7 @@ export function useDragDrop({
         const parsed = JSON.parse(rawJson)
         charId = parsed.characterId
         fromTier = parsed.fromTier
-        fromCategory = (draggedData?.category?.id ?? null) === parsed.categoryId
-          ? draggedData.category
-          : fromCategory
+        fromCategoryId = parsed.categoryId
       }
     } catch {
       charId = event.dataTransfer.getData('text/plain')
@@ -166,7 +165,16 @@ export function useDragDrop({
     if (!charId) return
 
     const character = characters.find((c) => String(normalizeId(c)) === String(charId))
-    if (!character || (fromCategory && fromCategory.id !== category.id) || fromTier === targetTier) return
+    if (!character) return
+
+    if (fromCategoryId && fromCategoryId !== category.id) {
+      if (!event.currentTarget.closest('.tier-board-desktop')) return
+      if (!fromCategory || fromCategory.id !== fromCategoryId) return
+      changeCategory(character, fromTier, fromCategory, category)
+      return
+    }
+
+    if (fromTier === targetTier) return
     if (fromTier === 'Unranked') {
       const currentRating = (ratingsByList[selectedListId] ?? []).some(
         (rating) => String(readField(rating, 'characterId')) === String(charId)
@@ -186,6 +194,141 @@ export function useDragDrop({
       setPendingMove(move)
     } else {
       saveMove(move)
+    }
+  }
+
+  function handleDeleteDragOver(event) {
+    if (!isEditMode || savingMove) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    if (dragOverTier !== 'delete') setDragOverTier('delete')
+  }
+
+  async function handleDeleteDrop(event) {
+    event.preventDefault()
+    setDragOverTier(null)
+    if (!isEditMode || savingMove) return
+
+    let charId = null
+    let fromCategoryId = draggedData?.category?.id ?? null
+    try {
+      const rawJson = event.dataTransfer.getData('application/json')
+      if (rawJson) {
+        const parsed = JSON.parse(rawJson)
+        charId = parsed.characterId
+        fromCategoryId = parsed.categoryId
+      }
+    } catch {
+      charId = event.dataTransfer.getData('text/plain')
+    }
+
+    if (!charId && draggedData?.character) {
+      charId = String(normalizeId(draggedData.character))
+    }
+    if (!charId || !fromCategoryId || !draggedData?.category) return
+    if (!session?.token) {
+      setError('You must be logged in as an admin to remove a tier rating.')
+      return
+    }
+
+    const character = characters.find((item) => String(normalizeId(item)) === String(charId))
+    if (!character || draggedData.category.id !== fromCategoryId) return
+
+    setSavingMove(true)
+    setError('')
+    try {
+      await apiRequest(
+        `/api/tierlist/${selectedListId}/character/${encodeURIComponent(charId)}?${draggedData.category.field}=${draggedData.category.value}`,
+        { method: 'DELETE', token: session.token },
+      )
+
+      setRatingsByList((current) => ({
+        ...current,
+        [selectedListId]: (current[selectedListId] ?? []).filter(
+          (rating) => String(readField(rating, 'characterId')) !== String(charId)
+            || !ratingMatchesCategory(rating, draggedData.category),
+        ),
+      }))
+
+      const name = readField(character, 'name') || 'Character'
+      setNotice(`Removed ${name} from ${draggedData.category.name}.`)
+      setTimeout(() => setNotice(''), 4500)
+    } catch (requestError) {
+      setError(requestError.message || 'Failed to remove the tier rating.')
+    } finally {
+      setSavingMove(false)
+    }
+  }
+
+  async function changeCategory(character, fromTier, fromCategory, toCategory) {
+    const characterId = String(normalizeId(character))
+    const currentRatings = ratingsByList[selectedListId] ?? []
+    const existingTargetRating = currentRatings.find(
+      (rating) => String(readField(rating, 'characterId')) === characterId
+        && ratingMatchesCategory(rating, toCategory),
+    )
+    if (existingTargetRating) {
+      setError(`${readField(character, 'name') || 'Character'} already has a rating in ${toCategory.name}.`)
+      return
+    }
+
+    const tierIndex = TIERS.indexOf(fromTier)
+    if (tierIndex === -1) return
+    if (!session?.token) {
+      setError('You must be logged in as an admin to change a rating category.')
+      return
+    }
+
+    setSavingMove(true)
+    setError('')
+    let sourceDeleted = false
+    const basePath = `/api/tierlist/${selectedListId}/character/${encodeURIComponent(characterId)}`
+    try {
+      await apiRequest(
+        `${basePath}?${fromCategory.field}=${fromCategory.value}`,
+        { method: 'DELETE', token: session.token },
+      )
+      sourceDeleted = true
+      setRatingsByList((current) => ({
+        ...current,
+        [selectedListId]: (current[selectedListId] ?? []).filter(
+          (rating) => String(readField(rating, 'characterId')) !== characterId
+            || !ratingMatchesCategory(rating, fromCategory),
+        ),
+      }))
+
+      const result = await apiRequest(basePath, {
+        method: 'POST',
+        token: session.token,
+        body: JSON.stringify({
+          tier: tierIndex,
+          [toCategory.field]: toCategory.value,
+        }),
+      })
+
+      setRatingsByList((current) => ({
+        ...current,
+        [selectedListId]: [
+          ...(current[selectedListId] ?? []).filter(
+            (rating) => String(readField(rating, 'characterId')) !== characterId
+              || !ratingMatchesCategory(rating, toCategory),
+          ),
+          result,
+        ],
+      }))
+
+      refreshLogs()
+      const name = readField(character, 'name') || 'Character'
+      setNotice(`Moved ${name} from ${fromCategory.name} to ${toCategory.name}.`)
+      setTimeout(() => setNotice(''), 4500)
+    } catch (requestError) {
+      setError(
+        sourceDeleted
+          ? `The rating was removed from ${fromCategory.name}, but could not be added to ${toCategory.name}: ${requestError.message}`
+          : requestError.message || 'Failed to change the rating category.',
+      )
+    } finally {
+      setSavingMove(false)
     }
   }
 
@@ -264,6 +407,8 @@ export function useDragDrop({
     handleDragOver,
     handleDragLeave,
     handleDrop,
+    handleDeleteDragOver,
+    handleDeleteDrop,
     handleConfirmMove,
   }
 }

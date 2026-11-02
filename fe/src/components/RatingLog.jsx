@@ -21,6 +21,7 @@ export default function RatingLog({ log, characters }) {
         <Link
           className="changelog-character-image"
           to={`/characters/${normalizeId(character)}`}
+          state={{ fromTierList: true }}
           aria-label={`View ${characterName}`}
         >
           <CharacterImage character={character} className="changelog-portrait" />
@@ -33,7 +34,11 @@ export default function RatingLog({ log, characters }) {
       <div className="changelog-entry-content">
         <div className="changelog-entry-heading">
           {character ? (
-            <Link className="changelog-character-name" to={`/characters/${normalizeId(character)}`}>
+            <Link
+              className="changelog-character-name"
+              to={`/characters/${normalizeId(character)}`}
+              state={{ fromTierList: true }}
+            >
               {characterName}
             </Link>
           ) : (

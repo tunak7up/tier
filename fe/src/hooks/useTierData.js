@@ -32,7 +32,15 @@ export function useTierData() {
         if (!active) return
         setTierLists(lists)
         setCharacters(characterList)
-        if (lists.length) setSelectedListId(String(normalizeId(lists[0])))
+        const savedListId = sessionStorage.getItem('selectedTierListId')
+        const selectedList = lists.find(
+          (list) => String(normalizeId(list)) === savedListId,
+        )
+        if (selectedList) {
+          setSelectedListId(String(normalizeId(selectedList)))
+        } else if (lists.length) {
+          setSelectedListId(String(normalizeId(lists[0])))
+        }
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
@@ -42,6 +50,12 @@ export function useTierData() {
       })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (selectedListId) {
+      sessionStorage.setItem('selectedTierListId', selectedListId)
+    }
+  }, [selectedListId])
 
   // Fetch ratings for the selected tier list (cached in ratingsByList)
   useEffect(() => {

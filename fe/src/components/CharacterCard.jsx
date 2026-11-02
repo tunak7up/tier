@@ -28,6 +28,7 @@ export default function CharacterCard({
     >
       <Link
         to={isDraggable ? '#' : `/characters/${id}`}
+        state={isDraggable ? undefined : { fromTierList: true }}
         onClick={(e) => {
           if (isDraggable) e.preventDefault()
         }}

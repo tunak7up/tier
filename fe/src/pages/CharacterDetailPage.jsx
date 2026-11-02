@@ -10,7 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   apiRequest,
   apiAssetUrl,
@@ -97,6 +97,7 @@ function managedImagePath(imageUrl) {
 export default function CharacterDetailPage() {
   const { characterId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { session } = useAuth();
   const [loadState, setLoadState] = useState({
     characterId: "",
@@ -166,6 +167,13 @@ export default function CharacterDetailPage() {
       : loadState.characterId === characterId
         ? loadState.error
         : "";
+  function handleBackClick(event) {
+    if (location.state?.fromTierList) {
+      event.preventDefault();
+      navigate(-1);
+    }
+  }
+
   async function deleteCharacter() {
     const confirmed = window.confirm(
       `Permanently delete ${name}, its skills, tier ratings, rating history, and uploaded images?`,
@@ -273,7 +281,7 @@ export default function CharacterDetailPage() {
         <p className="eyebrow">CHARACTER NOT FOUND</p>
         <h1>We couldn’t load this character.</h1>
         <p className="form-error">{error}</p>
-        <Link className="button button-quiet" to="/">
+        <Link className="button button-quiet" to="/" onClick={handleBackClick}>
           <ArrowLeft size={15} /> Back to tier list
         </Link>
       </section>
@@ -426,7 +434,7 @@ export default function CharacterDetailPage() {
 
   return (
     <section className="character-detail-page">
-      <Link to="/" className="back-link detail-back">
+      <Link to="/" className="back-link detail-back" onClick={handleBackClick}>
         <ArrowLeft size={15} /> Back to tier list
       </Link>
       <div className="character-detail-card">
