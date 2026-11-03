@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -19,11 +19,14 @@ import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharactersPage from "./pages/CharactersPage";
 import LoginPage from "./pages/LoginPage";
 import TierListPage from "./pages/TierListPage";
+import { TierListScrollRestorationContext } from "./scroll-restoration-context";
 import "./App.css";
 
-function ScrollToTop() {
+function ScrollToTop({ children }) {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
+  const previousPathname = useRef(null);
+  const [restoringTierListScroll, setRestoringTierListScroll] = useState(false);
 
   useLayoutEffect(() => {
     window.history.scrollRestoration = "manual";
@@ -34,11 +37,24 @@ function ScrollToTop() {
 
   useLayoutEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
-    if (path === "/" && navigationType === "POP") return;
-    window.scrollTo(0, 0);
+    const previousPath = previousPathname.current;
+    const isReturningToTierList =
+      path === "/" &&
+      navigationType === "POP" &&
+      /^\/characters\/[^/]+$/.test(previousPath ?? "");
+
+    setRestoringTierListScroll(isReturningToTierList);
+    if (!isReturningToTierList) window.scrollTo(0, 0);
+    previousPathname.current = path;
   }, [pathname, navigationType]);
 
-  return null;
+  return (
+    <TierListScrollRestorationContext.Provider
+      value={restoringTierListScroll}
+    >
+      {children}
+    </TierListScrollRestorationContext.Provider>
+  );
 }
 
 function AdminOnly() {
@@ -57,7 +73,12 @@ function SiteLayout() {
   return (
     <div className="app-shell min-h-screen flex flex-col">
       <header className="site-header">
-        <Link className="brand" to="/" aria-label="Ark Re:Code home">
+        <Link
+          className="brand"
+          to="/"
+          aria-label="Ark Re:Code home"
+          onClick={() => window.scrollTo(0, 0)}
+        >
           <img
             className="brand-logo"
             src="/ArkReCodeLogo-v2.webp"
@@ -137,26 +158,27 @@ function AppRoutes() {
 
   return (
     <>
-      <ScrollToTop />
-      <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<TierListPage />} />
-          <Route path="characters" element={<CharactersPage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route
-            path="characters/:characterId"
-            element={<CharacterDetailPage />}
-          />
-          <Route element={<AdminOnly />}>
-            <Route path="admin/ratings" element={<AdminRatingPage />} />
+      <ScrollToTop>
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route index element={<TierListPage />} />
+            <Route path="characters" element={<CharactersPage />} />
+            <Route path="login" element={<LoginPage />} />
             <Route
-              path="admin/characters/new"
-              element={<CharacterCreatePage />}
+              path="characters/:characterId"
+              element={<CharacterDetailPage />}
             />
+            <Route element={<AdminOnly />}>
+              <Route path="admin/ratings" element={<AdminRatingPage />} />
+              <Route
+                path="admin/characters/new"
+                element={<CharacterCreatePage />}
+              />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+        </Routes>
+      </ScrollToTop>
     </>
   );
 }

@@ -1,9 +1,10 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, LogIn, Pencil, Sparkles } from "lucide-react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 
 import { apiRequest } from "../api";
 import { useAuth } from "../auth-context";
+import { TierListScrollRestorationContext } from "../scroll-restoration-context";
 import {
   categoriesForTierList,
   normalizeId,
@@ -31,6 +32,7 @@ export default function TierListPage() {
   const { session } = useAuth();
   const location = useLocation();
   const navigationType = useNavigationType();
+  const shouldRestoreScroll = useContext(TierListScrollRestorationContext);
   const restoredLocationKey = useRef("");
   const canSaveScrollPosition = useRef(navigationType !== "POP");
 
@@ -68,6 +70,7 @@ export default function TierListPage() {
   useLayoutEffect(() => {
     if (
       navigationType !== "POP" ||
+      !shouldRestoreScroll ||
       loading ||
       !selectedListId ||
       !Object.hasOwn(ratingsByList, selectedListId) ||
@@ -122,7 +125,14 @@ export default function TierListPage() {
       window.clearTimeout(timeout);
       observer?.disconnect();
     };
-  }, [location.key, loading, navigationType, ratingsByList, selectedListId]);
+  }, [
+    location.key,
+    loading,
+    navigationType,
+    ratingsByList,
+    selectedListId,
+    shouldRestoreScroll,
+  ]);
 
   // ── Local UI state ──────────────────────────────────────────────────────────
   const [isEditMode, setIsEditMode] = useState(false);
@@ -483,8 +493,8 @@ export default function TierListPage() {
       />
 
       <p className="tier-footnote">
-        Ark ReCode Tier List reflect the current community's characters guide,
-        ranking and are updated by our admin team.
+        Ark ReCode Tier List reflect community's characters guide, ranking and
+        team.
       </p>
     </section>
   );
