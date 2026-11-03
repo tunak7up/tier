@@ -73,7 +73,10 @@
   font-size: 13px;
   transition: color .18s ease, background .18s ease;
 }
-.nav-link:hover { color: white; background: rgba(255, 255, 255, .06); }
+.nav-link[aria-current="page"] {
+  color: white;
+  background: rgba(255, 255, 255, .1);
+}
 .header-account { gap: 12px; }
 .account-name { max-width: 140px; overflow: hidden; color: #c7cbd2; font-size: 12px; text-overflow: ellipsis; }
 .admin-chip {
@@ -699,7 +702,10 @@
 .brand-mark { color: #168dca; background: #edf8fe; }
 .brand-muted { color: #677383; }
 .nav-link { color: #596575; }
-.nav-link:hover { color: #17202b; background: #f1f4f7; }
+.nav-link[aria-current="page"] {
+  color: #17202b;
+  background: #e8edf2;
+}
 .account-name, .login-link { color: #4b5563; }
 .icon-button { border-color: #d9dee5; color: #586474; }
 .icon-button:hover { border-color: #bcc6d1; color: #17202b; background: #f1f4f7; }

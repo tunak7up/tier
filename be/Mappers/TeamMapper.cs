@@ -35,5 +35,15 @@ namespace be.Mappers
                 }).ToList()
             };
         }
+        public static Team ToTeamFromCreateDto(this CreateTeamDto dto)
+        {
+            return new Team
+            {
+                Name = dto.Name,
+                Mode = dto.Mode,
+                TeamType = dto.TeamType,
+                Tips = dto.Tips
+            };
+        }
     }
 }

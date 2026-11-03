@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -12,6 +13,7 @@ namespace be.Models
         public Mode Mode { get; set; }
         public TeamType TeamType { get; set; }
         public string? Tips { get; set; }
+        [Length(1, 4)]
         public List<TeamMember> TeamMembers { get; set; } = new();
         public List<TeamCounter> TeamCounters { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense
     }

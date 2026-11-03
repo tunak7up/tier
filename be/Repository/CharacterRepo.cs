@@ -55,6 +55,19 @@ namespace be.Repository
             return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).Include(c => c.TierRatings).FirstOrDefaultAsync(c => c.Id == id);
         }
 
+        public async Task<int> GetByIds(List<int> CharacterIds)
+        {
+            foreach (int Id in CharacterIds)
+            {
+                var character = await _context.Characters.FirstOrDefaultAsync(c => c.Id == Id);
+                if (character == null)
+                {
+                    return Id;
+                }
+            }
+            return -1;
+        }
+
         public async Task<Character?> UpdateAsync(int CharacterId, UpdateCharacterDto dto)
         {
             var character = await _context.Characters.FirstOrDefaultAsync(c => c.Id == CharacterId);

@@ -3,6 +3,7 @@ import {
   BrowserRouter,
   Link,
   Navigate,
+  NavLink,
   Outlet,
   Route,
   Routes,
@@ -88,12 +89,12 @@ function SiteLayout() {
           />
         </Link>
         <nav className="header-nav" aria-label="Main navigation">
-          <Link to="/" className="nav-link">
+          <NavLink to="/" end className="nav-link">
             Tier list
-          </Link>
-          <Link to="/characters" className="nav-link">
+          </NavLink>
+          <NavLink to="/characters" className="nav-link">
             Characters
-          </Link>
+          </NavLink>
           {session && (
             <>
               <Link to="/admin/ratings" className="nav-link">

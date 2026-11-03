@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "7952dc08-13b7-475f-ab9f-d4e393556947",
+                            Id = "4c443393-db85-4d00-b5c6-ccb4512421ce",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "91617288-4bbc-4972-96f8-e0d4fc25a41b",
+                            Id = "2ba4ee4a-18b4-4a3c-9f06-b69c76408d7f",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -312,6 +312,62 @@ namespace be.Migrations
                     b.ToTable("Skills");
                 });
 
+            modelBuilder.Entity("be.Models.Team", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TeamType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tips")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Teams");
+                });
+
+            modelBuilder.Entity("be.Models.TeamCounter", b =>
+                {
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CharacterId", "TeamId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("TeamCounter");
+                });
+
+            modelBuilder.Entity("be.Models.TeamMember", b =>
+                {
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CharacterId", "TeamId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("TeamMember");
+                });
+
             modelBuilder.Entity("be.Models.TierList", b =>
                 {
                     b.Property<int>("Id")
@@ -517,6 +573,44 @@ namespace be.Migrations
                     b.Navigation("Character");
                 });
 
+            modelBuilder.Entity("be.Models.TeamCounter", b =>
+                {
+                    b.HasOne("be.Models.Character", "Character")
+                        .WithMany("TeamCounters")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("be.Models.Team", "Team")
+                        .WithMany("TeamCounters")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("be.Models.TeamMember", b =>
+                {
+                    b.HasOne("be.Models.Character", "Character")
+                        .WithMany("TeamMembers")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("be.Models.Team", "Team")
+                        .WithMany("TeamMembers")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+
+                    b.Navigation("Team");
+                });
+
             modelBuilder.Entity("be.Models.TierRating", b =>
                 {
                     b.HasOne("be.Models.Character", "Character")
@@ -559,7 +653,18 @@ namespace be.Migrations
                 {
                     b.Navigation("Skills");
 
+                    b.Navigation("TeamCounters");
+
+                    b.Navigation("TeamMembers");
+
                     b.Navigation("TierRatings");
+                });
+
+            modelBuilder.Entity("be.Models.Team", b =>
+                {
+                    b.Navigation("TeamCounters");
+
+                    b.Navigation("TeamMembers");
                 });
 
             modelBuilder.Entity("be.Models.TierList", b =>

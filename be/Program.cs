@@ -93,6 +93,7 @@ builder.Services.AddScoped<ITierListRepo, TierListRepo>();
 builder.Services.AddScoped<ITierRatingRepo, TierRatingRepo>();
 builder.Services.AddScoped<ITierRatingLogRepo, TierRatingLogRepo>();
 builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<ITeamRepo, TeamRepo>();
 
 builder.Services.AddSwaggerGen(option =>
 {
