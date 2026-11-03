@@ -493,8 +493,7 @@ export default function TierListPage() {
       />
 
       <p className="tier-footnote">
-        Ark ReCode Tier List reflect community's characters guide, ranking and
-        team.
+        Tier reflect community's characters guide, ranking and team.
       </p>
     </section>
   );
