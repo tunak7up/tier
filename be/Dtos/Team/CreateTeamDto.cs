@@ -13,6 +13,7 @@ namespace be.Dtos.Team
         public Mode Mode { get; set; }
         public TeamType TeamType { get; set; }
         public string? Tips { get; set; }
+        public string? CreatedBy { get; set; }
         [Length(1, 4, ErrorMessage = "Number of member must between 1 and 4")]
         public List<int> MemberIds { get; set; } = new();
 

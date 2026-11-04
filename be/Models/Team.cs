@@ -13,6 +13,8 @@ namespace be.Models
         public Mode Mode { get; set; }
         public TeamType TeamType { get; set; }
         public string? Tips { get; set; }
+        public string? CreatedBy { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         [Length(1, 4)]
         public List<TeamMember> TeamMembers { get; set; } = new();
         public List<TeamCounter> TeamCounters { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense

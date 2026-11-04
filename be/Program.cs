@@ -202,6 +202,18 @@ using (var scope = app.Services.CreateScope())
 
 var uploadsPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "uploads");
 Directory.CreateDirectory(uploadsPath);
+if (!app.Environment.IsDevelopment())
+{
+    app.Use(async (context, next) =>
+    {
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
+            return Task.CompletedTask;
+        });
+        await next();
+    });
+}
 app.UseStaticFiles();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
