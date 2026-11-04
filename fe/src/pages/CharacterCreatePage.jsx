@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ImagePlus, LoaderCircle, Plus, Save, Upload } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiRequest, apiAssetUrl, uploadImage as uploadImageFile } from '../api'
-import { CLASSES, ELEMENTS } from '../constants'
+import { characterPath, CLASSES, ELEMENTS } from '../constants'
 import { useAuth } from '../auth-context'
 import { getPastedImageFile } from '../utils/clipboard'
 
@@ -128,8 +128,7 @@ export default function CharacterCreatePage() {
         token: session.token,
         body: JSON.stringify(payload),
       })
-      const id = created.id ?? created.Id
-      navigate(id ? `/characters/${id}` : '/', { replace: true })
+      navigate(created?.name || created?.Name ? characterPath(created) : '/', { replace: true })
     } catch (requestError) {
       setError(requestError.message)
     } finally {

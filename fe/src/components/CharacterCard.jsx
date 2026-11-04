@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
-import { CLASSES, ELEMENTS, classLabel, elementLabel, normalizeId } from '../constants'
+import { CLASSES, ELEMENTS, characterPath, classLabel, elementLabel } from '../constants'
 import { readField } from '../utils/formatters'
 
 export default function CharacterCard({
@@ -11,7 +11,6 @@ export default function CharacterCard({
   onDragEnd,
   isDragging = false,
 }) {
-  const id = normalizeId(character)
   const name = readField(character, 'name') || 'Unknown character'
   const rarity = readField(character, 'rarity')
   const characterClass = classLabel(readField(character, 'class'))
@@ -27,7 +26,7 @@ export default function CharacterCard({
       onDragEnd={onDragEnd}
     >
       <Link
-        to={isDraggable ? '#' : `/characters/${id}`}
+        to={isDraggable ? '#' : characterPath(character)}
         state={isDraggable ? undefined : { fromTierList: true }}
         onClick={(e) => {
           if (isDraggable) e.preventDefault()

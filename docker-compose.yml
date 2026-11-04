@@ -25,6 +25,9 @@ services:
     build:
       context: ./fe
       dockerfile: Dockerfile
+      args:
+        SITEMAP_BASE_URL: ${SITEMAP_BASE_URL:-https://arkrecodetier.id.vn}
+        SITEMAP_API_URL: ${SITEMAP_API_URL:-https://arkrecodetier.id.vn/api/character}
     restart: unless-stopped
     env_file:
       - ./fe/.env

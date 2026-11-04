@@ -55,6 +55,17 @@ namespace be.Repository
             return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).Include(c => c.TierRatings).FirstOrDefaultAsync(c => c.Id == id);
         }
 
+        public async Task<Character?> GetBySlugAsync(string slug)
+        {
+            var normalizedSlug = slug.Trim().ToLowerInvariant();
+            return await _context.Characters
+                .Include(c => c.Skills)
+                .Include(c => c.recommendStats)
+                .Include(c => c.TierRatings)
+                .FirstOrDefaultAsync(c =>
+                    c.Name.Trim().ToLower().Replace(" ", "_") == normalizedSlug);
+        }
+
         public async Task<int> GetByIds(List<int> CharacterIds)
         {
             foreach (int Id in CharacterIds)

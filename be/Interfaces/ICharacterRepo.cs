@@ -14,6 +14,7 @@ namespace be.Interfaces
         Task<Character> CreateAsync(Character newCharacter);
         Task<List<Character>> GetAllAsync(CharacterQueryObject query);
         Task<Character?> GetByIdAsync(int CharacterId);
+        Task<Character?> GetBySlugAsync(string slug);
         Task<int> GetByIds(List<int> CharacterIds);
         Task<Character?> UpdateAsync(int CharacterId, UpdateCharacterDto dto);
         Task<Character?> DeleteAsync(int CharacterId);

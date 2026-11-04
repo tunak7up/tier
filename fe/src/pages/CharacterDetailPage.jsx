@@ -18,6 +18,8 @@ import {
 } from "../api";
 import CharacterImage from "../components/CharacterImage";
 import {
+  characterPath,
+  characterSlug,
   classLabel,
   classValue,
   elementLabel,
@@ -129,7 +131,10 @@ export default function CharacterDetailPage() {
 
   useEffect(() => {
     let active = true;
-    apiRequest(`/api/character/${encodeURIComponent(characterId)}`)
+    const characterRequestPath = /^\d+$/.test(characterId)
+      ? `/api/character/${encodeURIComponent(characterId)}`
+      : `/api/character/slug/${encodeURIComponent(characterSlug(characterId))}`;
+    apiRequest(characterRequestPath)
       .then((data) => {
         if (active)
           setLoadState({
@@ -156,6 +161,14 @@ export default function CharacterDetailPage() {
   const loading = loadState.characterId !== characterId || loadState.loading;
   const character =
     loadState.characterId === characterId ? loadState.character : null;
+  const characterRecordId = readField(character, "id") ?? characterId;
+  useEffect(() => {
+    if (!character) return;
+    if (characterSlug(character) !== characterId) {
+      navigate(characterPath(character), { replace: true, state: location.state });
+    }
+  }, [character, characterId, location.state, navigate]);
+
   useEffect(() => {
     const name = readField(character, "name") || "Character";
     document.title = `${name} | ${WEB_TITLE}`;
@@ -198,7 +211,7 @@ export default function CharacterDetailPage() {
           .filter(Boolean),
       );
 
-      await apiRequest(`/api/character/${encodeURIComponent(characterId)}`, {
+      await apiRequest(`/api/character/${encodeURIComponent(characterRecordId)}`, {
         method: "DELETE",
         token: session.token,
       });
@@ -237,7 +250,7 @@ export default function CharacterDetailPage() {
     try {
       const characterDraft = draft;
       const updatedCharacter = await apiRequest(
-        `/api/character/${characterId}`,
+        `/api/character/${encodeURIComponent(characterRecordId)}`,
         {
           method: "PATCH",
           token: session.token,
@@ -395,7 +408,7 @@ export default function CharacterDetailPage() {
     };
     try {
       const updated = await apiRequest(
-        `/api/character/${characterId}/skill/${slot}`,
+        `/api/character/${encodeURIComponent(characterRecordId)}/skill/${slot}`,
         {
           method: "PATCH",
           token: session.token,

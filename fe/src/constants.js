@@ -86,3 +86,12 @@ export function categoryDisplayLabel(value) {
 export function normalizeId(value) {
   return value?.id ?? value?.Id
 }
+
+export function characterSlug(value) {
+  const name = typeof value === 'string' ? value : value?.name ?? value?.Name
+  return String(name ?? '').trim().toLowerCase().replace(/ /g, '_')
+}
+
+export function characterPath(character) {
+  return `/characters/${encodeURIComponent(characterSlug(character))}`
+}

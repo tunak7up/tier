@@ -1,5 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /app
+ARG SITEMAP_BASE_URL=https://arkrecodetier.id.vn
+ARG SITEMAP_API_URL=https://arkrecodetier.id.vn/api/character
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .

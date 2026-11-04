@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import CharacterImage from './CharacterImage'
-import { categoryDisplayLabel, normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
+import { categoryDisplayLabel, characterPath, normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
 import { readField } from '../utils/formatters'
 
 export default function RatingLog({ log, characters }) {
@@ -20,7 +20,7 @@ export default function RatingLog({ log, characters }) {
       {character ? (
         <Link
           className="changelog-character-image"
-          to={`/characters/${normalizeId(character)}`}
+          to={characterPath(character)}
           state={{ fromTierList: true }}
           aria-label={`View ${characterName}`}
         >
@@ -36,7 +36,7 @@ export default function RatingLog({ log, characters }) {
           {character ? (
             <Link
               className="changelog-character-name"
-              to={`/characters/${normalizeId(character)}`}
+              to={characterPath(character)}
               state={{ fromTierList: true }}
             >
               {characterName}

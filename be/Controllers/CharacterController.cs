@@ -59,6 +59,21 @@ namespace be.Controllers
             return Ok(character);
         }
 
+        [HttpGet("slug/{slug}")]
+        public async Task<IActionResult> GetBySlug([FromRoute] string slug)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var character = await _characterRepo.GetBySlugAsync(slug);
+            if (character == null)
+            {
+                return NotFound();
+            }
+            return Ok(character);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] CreateCharacterDto dto)

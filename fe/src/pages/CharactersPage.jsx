@@ -7,6 +7,7 @@ import CharacterImage from '../components/CharacterImage'
 import {
   CLASSES,
   ELEMENTS,
+  characterPath,
   classLabel,
   elementLabel,
   normalizeId,
@@ -208,9 +209,9 @@ export default function CharactersPage() {
 
                 return (
                   <tr key={id ?? `${name}-${index}`}>
-                    <td><Link className="character-table-name" to={`/characters/${id}`}>{name}</Link></td>
+                    <td><Link className="character-table-name" to={characterPath(character)}>{name}</Link></td>
                     <td>
-                      <Link className="character-table-avatar" to={`/characters/${id}`} aria-label={`View ${name}`}>
+                      <Link className="character-table-avatar" to={characterPath(character)} aria-label={`View ${name}`}>
                         <CharacterImage character={character} className="character-table-portrait" />
                       </Link>
                     </td>
