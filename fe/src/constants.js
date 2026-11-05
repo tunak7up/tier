@@ -5,6 +5,14 @@ export const TIERS = ['T0', 'T0_5', 'T1', 'T1_5', 'T2', 'T3', 'T4']
 export const CATEGORY_PVP = ['Bruiser', 'Cleaver', 'Opener', 'Anti-Opener', 'Support']
 export const CATEGORY_PVE = ['DPS', 'Debuffer', 'Support']
 
+export const TIER_LISTS = [
+  { id: 1, name: 'Arena Offense', description: '' },
+  { id: 2, name: 'Arena Defense', description: '' },
+  { id: 3, name: 'PVE', description: '' },
+  { id: 4, name: 'Guild War Offense', description: '' },
+  { id: 5, name: 'Guild War Defense', description: '' },
+]
+
 export const ELEMENTS = [
   { name: 'Flame', label: 'Fire', icon: '/Element/Icon_Flame.png' },
   { name: 'Water', label: 'Water', icon: '/Element/Icon_Water.png' },

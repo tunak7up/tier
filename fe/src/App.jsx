@@ -106,7 +106,7 @@ function SiteLayout() {
             </>
           )}
         </nav>
-        {session ? (
+        {session && (
           <div className="header-account">
             <span className="admin-chip">ADMIN</span>
             <span className="account-name">{session.userName}</span>
@@ -119,10 +119,6 @@ function SiteLayout() {
               <LogOut size={17} />
             </button>
           </div>
-        ) : (
-          <Link className="login-link" to="/login">
-            <LogIn size={16} /> Login
-          </Link>
         )}
       </header>
       <main className="page-content">
@@ -132,6 +128,11 @@ function SiteLayout() {
         <span>
           <Activity size={14} /> Ark Re:Code Tier List
         </span>
+        {!session && (
+          <Link className="login-link" to="/login">
+            <LogIn size={16} /> Login
+          </Link>
+        )}
         <Link to="/" className="footer-link">
           Back to tier list <ArrowRight size={13} />
         </Link>

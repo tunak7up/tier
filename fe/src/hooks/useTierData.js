@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
-import { normalizeId } from '../constants'
+import { normalizeId, TIER_LISTS } from '../constants'
 
 function readField(record, camel, pascal = camel[0].toUpperCase() + camel.slice(1)) {
   return record?.[camel] ?? record?.[pascal]
 }
 
 /**
- * Fetches tier lists, characters, tier ratings (per selected list), and changelog logs.
+ * Uses static tier lists and fetches characters, ratings, and changelog logs.
  * Returns all state and setters needed by TierListPage.
  */
 export function useTierData() {
-  const [tierLists, setTierLists] = useState([])
+  const tierLists = TIER_LISTS
   const [characters, setCharacters] = useState([])
   const [ratingsByList, setRatingsByList] = useState({})
   const [selectedListId, setSelectedListId] = useState('')
@@ -22,25 +22,21 @@ export function useTierData() {
   const [ratingsErrorsByList, setRatingsErrorsByList] = useState({})
   const [error, setError] = useState('')
 
-  // Initial fetch: tier lists + characters
+  // Initial fetch: characters
   useEffect(() => {
     let active = true
-    Promise.all([
-      apiRequest('/api/tierlist'),
-      apiRequest('/api/character'),
-    ])
-      .then(([lists, characterList]) => {
+    apiRequest('/api/character')
+      .then((characterList) => {
         if (!active) return
-        setTierLists(lists)
         setCharacters(characterList)
         const savedListId = sessionStorage.getItem('selectedTierListId')
-        const selectedList = lists.find(
+        const selectedList = tierLists.find(
           (list) => String(normalizeId(list)) === savedListId,
         )
         if (selectedList) {
           setSelectedListId(String(normalizeId(selectedList)))
-        } else if (lists.length) {
-          setSelectedListId(String(normalizeId(lists[0])))
+        } else if (tierLists.length) {
+          setSelectedListId(String(normalizeId(tierLists[0])))
         }
       })
       .catch((requestError) => {
@@ -50,7 +46,7 @@ export function useTierData() {
         if (active) setLoading(false)
       })
     return () => { active = false }
-  }, [])
+  }, [tierLists])
 
   useEffect(() => {
     if (selectedListId) {

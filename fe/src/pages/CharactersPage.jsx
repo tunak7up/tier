@@ -12,6 +12,7 @@ import {
   elementLabel,
   normalizeId,
   normalizeListName,
+  TIER_LISTS,
   TIERS,
   tierDisplayLabel,
   tierLabel,
@@ -30,7 +31,7 @@ function findHighestTier(character, tierListId) {
 export default function CharactersPage() {
   const location = useLocation()
   const [characters, setCharacters] = useState([])
-  const [tierLists, setTierLists] = useState([])
+  const tierLists = TIER_LISTS
   const [search, setSearch] = useState('')
   const [rarity, setRarity] = useState('')
   const [elements, setElements] = useState([])
@@ -41,14 +42,10 @@ export default function CharactersPage() {
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      apiRequest('/api/character'),
-      apiRequest('/api/tierlist'),
-    ])
-      .then(([characterList, lists]) => {
+    apiRequest('/api/character')
+      .then((characterList) => {
         if (!active) return
         setCharacters(characterList)
-        setTierLists(lists)
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)

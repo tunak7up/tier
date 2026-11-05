@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, ClipboardList, LoaderCircle, Search, Trash2 } from 'lucide-react'
 import CharacterImage from '../components/CharacterImage'
 import { apiRequest } from '../api'
-import { categoriesForTierList, normalizeId, normalizeListName, ratingMatchesCategory, tierDisplayLabel, tierLabel, TIERS } from '../constants'
+import { categoriesForTierList, normalizeId, normalizeListName, ratingMatchesCategory, tierDisplayLabel, tierLabel, TIERS, TIER_LISTS } from '../constants'
 import { useAuth } from '../auth-context'
 
 function readField(record, camel, pascal = camel[0].toUpperCase() + camel.slice(1)) {
@@ -11,7 +11,7 @@ function readField(record, camel, pascal = camel[0].toUpperCase() + camel.slice(
 
 export default function AdminRatingPage() {
   const { session } = useAuth()
-  const [tierLists, setTierLists] = useState([])
+  const tierLists = TIER_LISTS
   const [characters, setCharacters] = useState([])
   const [ratingsByList, setRatingsByList] = useState({})
   const [selectedListId, setSelectedListId] = useState('')
@@ -28,15 +28,11 @@ export default function AdminRatingPage() {
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      apiRequest('/api/tierlist'),
-      apiRequest('/api/character'),
-    ])
-      .then(([lists, characterList]) => {
+    apiRequest('/api/character')
+      .then((characterList) => {
         if (!active) return
-        setTierLists(lists)
         setCharacters(characterList)
-        if (lists.length) setSelectedListId(String(normalizeId(lists[0])))
+        if (tierLists.length) setSelectedListId(String(normalizeId(tierLists[0])))
         if (characterList.length) setSelectedCharacterId(String(normalizeId(characterList[0])))
       })
       .catch((requestError) => {
@@ -46,7 +42,7 @@ export default function AdminRatingPage() {
         if (active) setLoading(false)
       })
     return () => { active = false }
-  }, [])
+  }, [tierLists])
 
   useEffect(() => {
     if (!selectedListId || Object.hasOwn(ratingsByList, selectedListId)) return undefined
