@@ -21,7 +21,7 @@ namespace be.Services
             _config = config;
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:SigningKey"]));
         }
-        public string CreateToken(AppUser user, IEnumerable<string> roles)
+        public string CreateToken(ApplicationUser user, IEnumerable<string> roles)
         {
             var claims = new List<Claim>
             {

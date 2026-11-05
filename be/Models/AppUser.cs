@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace be.Models
 {
-    public class AppUser : IdentityUser
+    public class ApplicationUser : IdentityUser
     {
 
     }

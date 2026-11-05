@@ -21,10 +21,10 @@ namespace be.Controllers
     [ApiController]
     public class AccountControllers : ControllerBase
     {
-        private readonly UserManager<AppUser> _userManager;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITokenService _tokenService;
-        private readonly SignInManager<AppUser> _signinManager;
-        public AccountControllers(UserManager<AppUser> userManager, ITokenService tokenService, SignInManager<AppUser> signinManager)
+        private readonly SignInManager<ApplicationUser> _signinManager;
+        public AccountControllers(UserManager<ApplicationUser> userManager, ITokenService tokenService, SignInManager<ApplicationUser> signinManager)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -40,7 +40,7 @@ namespace be.Controllers
                 {
                     return BadRequest(ModelState);
                 }
-                var appUser = new AppUser
+                var appUser = new ApplicationUser
                 {
                     UserName = dto.Username,
                     Email = dto.Email

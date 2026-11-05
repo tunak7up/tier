@@ -53,7 +53,7 @@ builder.Services.AddControllers().AddNewtonsoftJson(option =>
     option.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
 });
 
-builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = true;
@@ -146,7 +146,7 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = services.GetRequiredService<UserManager<AppUser>>();
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
     const string adminRole = "Admin";
     if (!await roleManager.RoleExistsAsync(adminRole))
@@ -174,7 +174,7 @@ using (var scope = app.Services.CreateScope())
     var admin = await userManager.FindByNameAsync(username);
     if (admin is null)
     {
-        admin = new AppUser
+        admin = new ApplicationUser
         {
             UserName = username,
             Email = email,
