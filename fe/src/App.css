@@ -468,7 +468,7 @@
 .skill-slot { color: #58bbed; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
 .skill-card-title, .skill-edit-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .skill-card-title { min-height: 46px; justify-content: flex-start; }
-.skill-icon { width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid #d9dee7; border-radius: 4px; object-fit: cover; }
+.skill-icon { width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 4px; object-fit: cover; }
 .skill-icon-placeholder { display: grid; place-items: center; color: #667085; background: #edf1f5; font-size: 14px; }
 .skill-title-copy { display: grid; min-width: 0; gap: 3px; }
 .skill-title-copy h4 { overflow: hidden; margin: 0; color: #111; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
