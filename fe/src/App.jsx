@@ -14,7 +14,6 @@ import { Activity, ArrowRight, LogIn, LogOut } from "lucide-react";
 import { AuthProvider } from "./auth";
 import { useAuth } from "./auth-context";
 import { WEB_TITLE } from "./constants";
-import AdminRatingPage from "./pages/AdminRatingPage";
 import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharactersPage from "./pages/CharactersPage";
@@ -101,9 +100,6 @@ function SiteLayout() {
           </NavLink>
           {session && (
             <>
-              <Link to="/admin/ratings" className="nav-link">
-                Ratings
-              </Link>
               <Link to="/admin/characters/new" className="nav-link">
                 Add character
               </Link>
@@ -156,7 +152,6 @@ function AppRoutes() {
       "/characters": "Characters",
       "/teams": "Teams",
       "/login": "Login",
-      "/admin/ratings": "Ratings",
       "/admin/characters/new": "Add character",
     };
     const pageName = pageNames[path];
@@ -177,7 +172,6 @@ function AppRoutes() {
               element={<CharacterDetailPage />}
             />
             <Route element={<AdminOnly />}>
-              <Route path="admin/ratings" element={<AdminRatingPage />} />
               <Route
                 path="admin/characters/new"
                 element={<CharacterCreatePage />}

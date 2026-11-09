@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, LogIn, Pencil, Sparkles } from "lucide-react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 import { apiRequest } from "../api";
 import { useAuth } from "../auth-context";
@@ -311,9 +311,6 @@ export default function TierListPage() {
                   </>
                 )}
               </button>
-              <Link className="button button-quiet" to="/admin/ratings">
-                Manage ratings
-              </Link>
             </>
           ) : (
             <></>
