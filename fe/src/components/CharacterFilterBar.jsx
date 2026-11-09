@@ -1,4 +1,4 @@
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowDownUp, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { CLASSES, ELEMENTS } from '../constants'
 
 export default function CharacterFilterBar({
@@ -15,6 +15,8 @@ export default function CharacterFilterBar({
   showCharacterFilters = true,
   teamType,
   setTeamType,
+  sortOrder,
+  onToggleSortOrder,
   filterLabel = 'Character filters',
   searchLabel = 'Search characters',
   searchPlaceholder = 'Search characters...',
@@ -135,7 +137,7 @@ export default function CharacterFilterBar({
                   aria-label="Filter by Offense"
                   aria-pressed={teamType === 'offense'}
                   className={teamType === 'offense' ? 'is-active' : ''}
-                  onClick={() => setTeamType('offense')}
+                  onClick={() => setTeamType((current) => current === 'offense' ? 'all' : 'offense')}
                 >
                   <img src="/Team/attack.png" alt="" />
                   <span>Offense</span>
@@ -146,13 +148,26 @@ export default function CharacterFilterBar({
                   aria-label="Filter by Defense"
                   aria-pressed={teamType === 'defense'}
                   className={teamType === 'defense' ? 'is-active' : ''}
-                  onClick={() => setTeamType('defense')}
+                  onClick={() => setTeamType((current) => current === 'defense' ? 'all' : 'defense')}
                 >
                   <img src="/Team/defense.png" alt="" />
                   <span>Defense</span>
                 </button>
               </div>
             </div>
+          )}
+
+          {onToggleSortOrder && (
+            <button
+              type="button"
+              className="button button-quiet team-sort-button"
+              onClick={onToggleSortOrder}
+              title={`Sort by ${sortOrder === 'oldest' ? 'oldest' : 'latest'} updates`}
+              aria-label={`Sort by ${sortOrder === 'oldest' ? 'oldest' : 'latest'} updates`}
+            >
+              <ArrowDownUp size={14} />
+              {sortOrder === 'oldest' ? 'Oldest' : 'Latest'}
+            </button>
           )}
 
           <button type="button" className="button button-quiet reset-button" onClick={onReset}>

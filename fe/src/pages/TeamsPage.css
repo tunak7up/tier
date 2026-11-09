@@ -4,7 +4,7 @@
 .teams-page-heading h1 span { color: #43b7ec; }
 .teams-page .teams-mode-mobile-picker { display: none; }
 .teams-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 15px; }
-.teams-mode-tab { position: relative; display: flex; min-height: 142px; align-items: center; justify-content: center; overflow: hidden; padding: 18px 22px; border: 1px solid #30343c; border-radius: 2px; color: #a5a5a5; background: #17191e; cursor: pointer; text-align: center; transition: border-color .18s ease, transform .18s ease, filter .18s ease; }
+.teams-mode-tab { position: relative; display: flex; min-height: 120px; align-items: center; justify-content: center; overflow: hidden; padding: 18px 22px; border: 1px solid #30343c; border-radius: 2px; color: #a5a5a5; background: #17191e; cursor: pointer; text-align: center; transition: border-color .18s ease, transform .18s ease, filter .18s ease; }
 .teams-mode-tab::before, .teams-mode-tab::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
 .teams-mode-tab::before { opacity: 1; background-image: var(--teams-mode-banner); background-position: center; background-size: cover; transition: opacity .2s ease; }
 .teams-mode-tab::after { background: rgba(8, 10, 15, .58); }
@@ -13,13 +13,14 @@
 .teams-mode-tab.is-selected { padding: 17px 21px; border: 2px solid #f07818; color: #fff; box-shadow: none; }
 .teams-mode-tab.is-selected::after { background: rgba(8, 10, 15, .24); }
 .teams-mode-tab.is-selected > span:first-child { color: #fff; }
-.teams-page .filter-panel.has-team-type-filter { min-width: 0; grid-template-columns: minmax(0, 1fr) auto auto; overflow: visible; margin-bottom: 17px; }
+.teams-page .filter-panel.has-team-type-filter { min-width: 0; grid-template-columns: minmax(0, 1fr) auto auto auto; overflow: visible; margin-bottom: 17px; }
 .teams-page .filter-panel.has-team-type-filter .filter-main-row .search-field { grid-column: 1; }
 .teams-page .team-type-options { grid-column: 2; width: auto; flex-wrap: nowrap; gap: 6px; }
 .teams-page .team-type-options button { display: inline-flex; width: auto; min-width: 0; height: 38px; flex: 0 0 auto; align-items: center; gap: 6px; padding: 0 9px; border-radius: 4px; white-space: nowrap; }
 .teams-page .team-type-options button img { width: 22px; height: 22px; }
 .teams-page .team-type-options button:first-child, .teams-page .team-type-options button:last-child { border-radius: 4px; }
-.teams-page .filter-panel.has-team-type-filter .reset-button { grid-column: 3; }
+.teams-page .filter-panel.has-team-type-filter .team-sort-button { grid-column: 3; }
+.teams-page .filter-panel.has-team-type-filter .reset-button { grid-column: 4; }
 .teams-page .filter-panel.has-team-type-filter .filter-summary { grid-column: 1 / -1; }
 
 .teams-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }

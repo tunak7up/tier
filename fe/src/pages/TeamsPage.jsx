@@ -468,6 +468,7 @@ export default function TeamsPage() {
   const [activeMode, setActiveMode] = useState(MODES[0].key)
   const [modeOptionsOpen, setModeOptionsOpen] = useState(false)
   const [activeType, setActiveType] = useState('all')
+  const [sortOrder, setSortOrder] = useState('latest')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -517,8 +518,14 @@ export default function TeamsPage() {
         ...teamCounters(team).map((character) => readField(character, 'name')),
       ].join(' ').toLocaleLowerCase()
       return searchableText.includes(query)
+    }).sort((left, right) => {
+      const leftUpdated = new Date(readField(left, 'updatedAt') || 0).getTime()
+      const rightUpdated = new Date(readField(right, 'updatedAt') || 0).getTime()
+      return sortOrder === 'oldest'
+        ? leftUpdated - rightUpdated
+        : rightUpdated - leftUpdated
     })
-  }, [modeTeams, activeType, search])
+  }, [modeTeams, activeType, search, sortOrder])
 
   async function openEditor(team = null) {
     setDraft(createTeamDraft(team, activeMode))
@@ -653,6 +660,8 @@ export default function TeamsPage() {
         setSearch={setSearch}
         teamType={activeType}
         setTeamType={setActiveType}
+        sortOrder={sortOrder}
+        onToggleSortOrder={() => setSortOrder((current) => current === 'latest' ? 'oldest' : 'latest')}
         showCharacterFilters={false}
         filterLabel="Team filters"
         searchLabel="Search teams"
@@ -662,6 +671,7 @@ export default function TeamsPage() {
         onReset={() => {
           setSearch('')
           setActiveType('all')
+          setSortOrder('latest')
         }}
       />
 
