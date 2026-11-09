@@ -23,6 +23,8 @@ namespace be.Models
     {
         public int CharacterId { get; set; }
         public int TeamId { get; set; }
+        [Range(1, 4)]
+        public int Slot { get; set; }
         public Character? Character { get; set; }
         public Team? Team { get; set; }
     }

@@ -20,6 +20,7 @@ import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharactersPage from "./pages/CharactersPage";
 import LoginPage from "./pages/LoginPage";
 import TierListPage from "./pages/TierListPage";
+import TeamsPage from "./pages/TeamsPage";
 import { TierListScrollRestorationContext } from "./scroll-restoration-context";
 import "./App.css";
 
@@ -95,6 +96,9 @@ function SiteLayout() {
           <NavLink to="/characters" className="nav-link">
             Characters
           </NavLink>
+          <NavLink to="/teams" className="nav-link">
+            Teams
+          </NavLink>
           {session && (
             <>
               <Link to="/admin/ratings" className="nav-link">
@@ -150,6 +154,7 @@ function AppRoutes() {
 
     const pageNames = {
       "/characters": "Characters",
+      "/teams": "Teams",
       "/login": "Login",
       "/admin/ratings": "Ratings",
       "/admin/characters/new": "Add character",
@@ -165,6 +170,7 @@ function AppRoutes() {
           <Route element={<SiteLayout />}>
             <Route index element={<TierListPage />} />
             <Route path="characters" element={<CharactersPage />} />
+            <Route path="teams" element={<TeamsPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route
               path="characters/:characterId"

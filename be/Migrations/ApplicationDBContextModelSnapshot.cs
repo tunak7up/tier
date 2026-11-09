@@ -367,9 +367,13 @@ namespace be.Migrations
                     b.Property<int>("TeamId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
                     b.HasKey("CharacterId", "TeamId");
 
-                    b.HasIndex("TeamId");
+                    b.HasIndex("TeamId", "Slot")
+                        .IsUnique();
 
                     b.ToTable("TeamMember");
                 });

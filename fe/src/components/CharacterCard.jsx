@@ -38,7 +38,12 @@ export default function CharacterCard({
           <CharacterImage character={character} className="character-portrait" />
           {classIcon && <img className="character-class-icon" src={classIcon} alt={characterClass} />}
           {elementIcon && <img className="character-element" src={elementIcon} alt={element} />}
-          {rarity && <span className="character-card-rarity">{rarity}★</span>}
+          {rarity && (
+            <span className="character-card-rarity" aria-label={`${rarity} stars`}>
+              <span className="character-card-rarity-value">{rarity}</span>
+              <span className="character-card-rarity-star" aria-hidden="true">★</span>
+            </span>
+          )}
         </div>
         <span className="character-card-name">{name}</span>
       </Link>

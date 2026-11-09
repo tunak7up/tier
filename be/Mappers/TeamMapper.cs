@@ -22,18 +22,26 @@ namespace be.Mappers
                 CreatedBy = team.CreatedBy,
                 UpdatedAt = team.UpdatedAt,
                 TeamMemberDtos = team.TeamMembers
+                .OrderBy(tm => tm.Slot)
                 .Select(tm => new TeamMemberDto
                 {
                     CharacterId = tm.CharacterId,
+                    Slot = tm.Slot,
                     Name = tm.Character?.Name ?? string.Empty,
-                    ImageUrl = tm.Character?.ImageUrl
+                    ImageUrl = tm.Character?.ImageUrl,
+                    Rarity = tm.Character?.Rarity,
+                    Element = tm.Character?.Element,
+                    Class = tm.Character?.Class
                 }).ToList(),
                 TeamCounterDtos = team.TeamCounters
                 .Select(tc => new TeamCounterDto
                 {
                     CharacterId = tc.CharacterId,
                     Name = tc.Character?.Name ?? string.Empty,
-                    ImageUrl = tc.Character?.ImageUrl
+                    ImageUrl = tc.Character?.ImageUrl,
+                    Rarity = tc.Character?.Rarity,
+                    Element = tc.Character?.Element,
+                    Class = tc.Character?.Class
                 }).ToList()
             };
         }

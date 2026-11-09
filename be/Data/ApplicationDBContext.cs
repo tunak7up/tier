@@ -63,6 +63,9 @@ namespace be.Data
                 .HasOne(tm => tm.Team)
                 .WithMany(t => t.TeamMembers)
                 .HasForeignKey(tm => tm.TeamId);
+            builder.Entity<TeamMember>()
+                .HasIndex(tm => new { tm.TeamId, tm.Slot })
+                .IsUnique();
             //1 team co nhieu counter, 1 character co the counter nhieu team
             builder.Entity<TeamCounter>()
             .HasKey(tc => new { tc.CharacterId, tc.TeamId }); // Khóa chính gồm 2 cột
@@ -81,11 +84,13 @@ namespace be.Data
             {
                 new IdentityRole
                 {
+                    Id = "a64251a6-0009-4cf6-adde-58cda12d6145",
                     Name = "Admin",
                     NormalizedName = "ADMIN"
                 },
                 new IdentityRole
                 {
+                    Id = "37204cb7-7519-418c-905e-eb6c9580455c",
                     Name = "User",
                     NormalizedName = "USER"
                 }

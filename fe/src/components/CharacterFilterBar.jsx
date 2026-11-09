@@ -1,17 +1,6 @@
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { CLASSES, ELEMENTS } from '../constants'
 
-/**
- * Filter bar for search, rarity, element and class.
- *
- * Props:
- *   search, setSearch
- *   rarity, setRarity
- *   elements, setElements
- *   classes, setClasses
- *   onReset          – () => void   resets all filters
- *   visibleCount     – number shown in the summary line
- */
 export default function CharacterFilterBar({
   search,
   setSearch,
@@ -23,6 +12,13 @@ export default function CharacterFilterBar({
   setClasses,
   onReset,
   visibleCount,
+  showCharacterFilters = true,
+  teamType,
+  setTeamType,
+  filterLabel = 'Character filters',
+  searchLabel = 'Search characters',
+  searchPlaceholder = 'Search characters...',
+  summaryLabel = 'characters',
 }) {
   function toggleFilter(value, current, setter) {
     setter(
@@ -33,88 +29,143 @@ export default function CharacterFilterBar({
   }
 
   return (
-    <section className="filter-panel" aria-label="Character filters">
+    <section
+      className={`filter-panel ${setTeamType ? 'has-team-type-filter' : ''}`}
+      aria-label={filterLabel}
+    >
       <div className="filter-main-row">
         <label className="search-field">
           <Search size={18} />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search characters..."
-            aria-label="Search characters"
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchLabel}
           />
           {search && (
-            <button onClick={() => setSearch('')} aria-label="Clear search">×</button>
+            <button type="button" onClick={() => setSearch('')} aria-label="Clear search">×</button>
           )}
         </label>
 
-        <div className="filter-block">
-          <span className="filter-label">RARITY</span>
-          <div className="rarity-options">
-            <button
-              className={!rarity ? 'is-active' : ''}
-              onClick={() => setRarity('')}
-            >
-              ALL
-            </button>
-            {[3, 4, 5].map((value) => (
+        {showCharacterFilters && (
+          <div className="filter-block">
+            <span className="filter-label">RARITY</span>
+            <div className="rarity-options">
               <button
-                key={value}
-                className={rarity === String(value) ? 'is-active' : ''}
-                onClick={() => setRarity(rarity === String(value) ? '' : String(value))}
+                type="button"
+                className={!rarity ? 'is-active' : ''}
+                onClick={() => setRarity('')}
               >
-                {value}<span>★</span>
+                ALL
               </button>
-            ))}
+              {[3, 4, 5].map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={rarity === String(value) ? 'is-active' : ''}
+                  onClick={() => setRarity(rarity === String(value) ? '' : String(value))}
+                >
+                  {value}<span>★</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      <div className="filter-secondary-row">
-        <div className="filter-icon-group">
-          <span className="filter-label">ELEMENT</span>
-          <div className="icon-options">
-            {ELEMENTS.map((item) => (
-              <button
-                key={item.name}
-                title={item.label}
-                aria-label={`Filter by ${item.label}`}
-                aria-pressed={elements.includes(item.name)}
-                className={elements.includes(item.name) ? 'is-active' : ''}
-                onClick={() => toggleFilter(item.name, elements, setElements)}
-              >
-                <img src={item.icon} alt="" />
-              </button>
-            ))}
-          </div>
+      {(showCharacterFilters || setTeamType) && (
+        <div className="filter-secondary-row">
+          {showCharacterFilters && (
+            <>
+              <div className="filter-icon-group">
+                <span className="filter-label">ELEMENT</span>
+                <div className="icon-options">
+                  {ELEMENTS.map((item) => (
+                    <button
+                      type="button"
+                      key={item.name}
+                      title={item.label}
+                      aria-label={`Filter by ${item.label}`}
+                      aria-pressed={elements.includes(item.name)}
+                      className={elements.includes(item.name) ? 'is-active' : ''}
+                      onClick={() => toggleFilter(item.name, elements, setElements)}
+                    >
+                      <img src={item.icon} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="filter-icon-group">
+                <span className="filter-label">CLASS</span>
+                <div className="icon-options class-options">
+                  {CLASSES.map((item) => (
+                    <button
+                      type="button"
+                      key={item.name}
+                      title={item.name}
+                      aria-label={`Filter by ${item.name}`}
+                      aria-pressed={classes.includes(item.name)}
+                      className={classes.includes(item.name) ? 'is-active' : ''}
+                      onClick={() => toggleFilter(item.name, classes, setClasses)}
+                    >
+                      <img src={item.icon} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {setTeamType && (
+            <div className="filter-icon-group team-filter-group">
+              <span className="filter-label">TEAM TYPE</span>
+              <div className="icon-options team-type-options">
+                <button
+                  type="button"
+                  aria-pressed={teamType === 'all'}
+                  className={teamType === 'all' ? 'is-active' : ''}
+                  onClick={() => setTeamType('all')}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  title="Offense"
+                  aria-label="Filter by Offense"
+                  aria-pressed={teamType === 'offense'}
+                  className={teamType === 'offense' ? 'is-active' : ''}
+                  onClick={() => setTeamType('offense')}
+                >
+                  <img src="/Team/attack.png" alt="" />
+                  <span>Offense</span>
+                </button>
+                <button
+                  type="button"
+                  title="Defense"
+                  aria-label="Filter by Defense"
+                  aria-pressed={teamType === 'defense'}
+                  className={teamType === 'defense' ? 'is-active' : ''}
+                  onClick={() => setTeamType('defense')}
+                >
+                  <img src="/Team/defense.png" alt="" />
+                  <span>Defense</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button type="button" className="button button-quiet reset-button" onClick={onReset}>
+            <RotateCcw size={14} /> Reset filters
+          </button>
         </div>
+      )}
 
-        <div className="filter-icon-group">
-          <span className="filter-label">CLASS</span>
-          <div className="icon-options class-options">
-            {CLASSES.map((item) => (
-              <button
-                key={item.name}
-                title={item.name}
-                aria-label={`Filter by ${item.name}`}
-                aria-pressed={classes.includes(item.name)}
-                className={classes.includes(item.name) ? 'is-active' : ''}
-                onClick={() => toggleFilter(item.name, classes, setClasses)}
-              >
-                <img src={item.icon} alt="" />
-              </button>
-            ))}
-          </div>
+      {visibleCount != null && (
+        <div className="filter-summary">
+          <SlidersHorizontal size={13} /> {visibleCount} {summaryLabel}
         </div>
-
-        <button className="button button-quiet reset-button" onClick={onReset}>
-          <RotateCcw size={14} /> Reset filters
-        </button>
-      </div>
-
-      <div className="filter-summary">
-        <SlidersHorizontal size={13} /> {visibleCount} characters
-      </div>
+      )}
     </section>
   )
 }

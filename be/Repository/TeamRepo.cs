@@ -21,31 +21,48 @@ namespace be.Repository
             _context = context;
         }
 
-        public async Task<Team> AddCharacterAsync(Team team, List<int>? MemberIds, List<int>? CounterIds)
+        public async Task<Team?> GetByIdAsync(int teamId)
         {
-            if (MemberIds != null)
-            {
-                List<TeamMember> NewTeamMembers = await _context.Characters
-                .Where(c => MemberIds.Contains(c.Id))
-                .Select(c => new TeamMember
-                {
-                    Character = c
+            return await _context.Teams
+                .Include(t => t.TeamMembers)
+                .ThenInclude(tm => tm.Character)
+                .Include(t => t.TeamCounters)
+                .ThenInclude(tc => tc.Character)
+                .FirstOrDefaultAsync(t => t.Id == teamId);
+        }
 
-                })
-                .ToListAsync();
-                team.TeamMembers = NewTeamMembers;
-            }
+        public async Task<Team> AddCharacterAsync(Team team, List<TeamMemberSlotDto> memberSlots, List<int>? counterIds)
+        {
+            var characterIds = memberSlots
+                .Where(slot => slot.CharacterId.HasValue)
+                .Select(slot => slot.CharacterId!.Value)
+                .ToList();
+            var characters = await _context.Characters
+                .Where(character => characterIds.Contains(character.Id))
+                .ToDictionaryAsync(character => character.Id);
 
-            if (CounterIds != null)
-            {
-                List<TeamCounter> NewTeamCounters = await _context.Characters
-                .Where(c => CounterIds.Contains(c.Id))
-                .Select(c => new TeamCounter
+            team.TeamMembers = memberSlots
+                .Where(slot => slot.CharacterId.HasValue)
+                .Select(slot => new TeamMember
                 {
-                    Character = c
+                    CharacterId = slot.CharacterId!.Value,
+                    Slot = slot.Slot,
+                    Character = characters[slot.CharacterId.Value]
                 })
-               .ToListAsync();
-                team.TeamCounters = NewTeamCounters;
+                .ToList();
+
+            if (counterIds != null)
+            {
+                var counterCharacters = await _context.Characters
+                    .Where(character => counterIds.Contains(character.Id))
+                    .ToDictionaryAsync(character => character.Id);
+                team.TeamCounters = counterIds
+                .Select(characterId => new TeamCounter
+                {
+                    CharacterId = characterId,
+                    Character = counterCharacters[characterId]
+                })
+               .ToList();
             }
             return team;
         }
@@ -76,11 +93,15 @@ namespace be.Repository
 
         public async Task<Team?> UpdateAsync(int TeamId, UpdateTeamDto dto)
         {
-            var team = await _context.Teams.Include(t => t.TeamMembers).Include(t => t.TeamCounters).FirstOrDefaultAsync(t => t.Id == TeamId);
+            var team = await _context.Teams
+                .Include(t => t.TeamMembers)
+                .Include(t => t.TeamCounters)
+                .FirstOrDefaultAsync(t => t.Id == TeamId);
             if (team == null)
             {
                 return null;
             }
+            await using var transaction = await _context.Database.BeginTransactionAsync();
             if (dto.Name != null)
             {
                 team.Name = dto.Name;
@@ -97,45 +118,87 @@ namespace be.Repository
             {
                 team.Tips = dto.Tips;
             }
-            if (dto.MemberIds != null)
+            team.UpdatedAt = DateTime.UtcNow;
+
+            var requestedSlots = dto.MemberSlots
+                ?? dto.MemberIds?.Select((characterId, index) => new TeamMemberSlotDto
+                {
+                    CharacterId = characterId,
+                    Slot = index + 1
+                }).ToList();
+            if (requestedSlots != null)
             {
-                if (dto.MemberIds.Count == 0)
+                var requestedByCharacter = requestedSlots
+                    .Where(slot => slot.CharacterId.HasValue)
+                    .ToDictionary(slot => slot.CharacterId!.Value);
+                var existingByCharacter = team.TeamMembers.ToDictionary(member => member.CharacterId);
+
+                var existingMembers = team.TeamMembers.OrderBy(member => member.Slot).ToList();
+                for (var index = 0; index < existingMembers.Count; index++)
                 {
-                    team.TeamMembers.Clear();
+                    existingMembers[index].Slot = index + 100;
                 }
-                else if (!dto.MemberIds.SequenceEqual(team.TeamMembers.ToIdsFromTeamCharacters()))
+                await _context.SaveChangesAsync();
+
+                foreach (var member in team.TeamMembers.ToList())
                 {
-                    team.TeamMembers.Clear();
-                    foreach (var id in dto.MemberIds)
+                    if (requestedByCharacter.TryGetValue(member.CharacterId, out var slot))
                     {
-                        team.TeamMembers.Add(new TeamMember
-                        {
-                            CharacterId = id
-                        });
+                        member.Slot = slot.Slot;
                     }
+                    else
+                    {
+                        team.TeamMembers.Remove(member);
+                    }
+                }
+
+                var newCharacterIds = requestedByCharacter.Keys
+                    .Where(characterId => !existingByCharacter.ContainsKey(characterId))
+                    .ToList();
+                var newCharacters = await _context.Characters
+                    .Where(character => newCharacterIds.Contains(character.Id))
+                    .ToDictionaryAsync(character => character.Id);
+                foreach (var slot in requestedByCharacter.Values.Where(slot => !existingByCharacter.ContainsKey(slot.CharacterId!.Value)))
+                {
+                    var characterId = slot.CharacterId!.Value;
+                    team.TeamMembers.Add(new TeamMember
+                    {
+                        CharacterId = characterId,
+                        Slot = slot.Slot,
+                        Character = newCharacters[characterId]
+                    });
                 }
             }
             if (dto.CounterIds != null)
             {
-                if (dto.CounterIds.Count == 0)
+                var counterCharacters = await _context.Characters
+                    .Where(character => dto.CounterIds.Contains(character.Id))
+                    .ToDictionaryAsync(character => character.Id);
+                var requestedCounterIds = dto.CounterIds.ToHashSet();
+                var existingCounters = team.TeamCounters.ToDictionary(counter => counter.CharacterId);
+                foreach (var counter in team.TeamCounters.ToList())
                 {
-                    team.TeamCounters.Clear();
+                    if (!requestedCounterIds.Contains(counter.CharacterId))
+                    {
+                        team.TeamCounters.Remove(counter);
+                    }
                 }
-                else if (!dto.CounterIds.SequenceEqual(team.TeamCounters.ToIdsFromTeamCounter()))
+                foreach (var characterId in dto.CounterIds)
                 {
-                    team.TeamCounters.Clear();
-                    foreach (var id in dto.CounterIds)
+                    if (!existingCounters.ContainsKey(characterId))
                     {
                         team.TeamCounters.Add(new TeamCounter
                         {
-                            CharacterId = id
+                            CharacterId = characterId,
+                            Character = counterCharacters[characterId]
                         });
                     }
                 }
             }
 
             await _context.SaveChangesAsync();
-            return team;
+            await transaction.CommitAsync();
+            return await GetByIdAsync(TeamId);
         }
     }
 }
