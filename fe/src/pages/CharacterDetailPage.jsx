@@ -181,7 +181,7 @@ export default function CharacterDetailPage() {
         ? loadState.error
         : "";
   function handleBackClick(event) {
-    if (location.state?.fromTierList) {
+    if (location.state?.fromTierList || location.state?.fromTeams) {
       event.preventDefault();
       navigate(-1);
     }
@@ -294,8 +294,12 @@ export default function CharacterDetailPage() {
         <p className="eyebrow">CHARACTER NOT FOUND</p>
         <h1>We couldn’t load this character.</h1>
         <p className="form-error">{error}</p>
-        <Link className="button button-quiet" to="/" onClick={handleBackClick}>
-          <ArrowLeft size={15} /> Back to tier list
+        <Link
+          className="button button-quiet"
+          to={location.state?.fromTeams ? "/teams" : "/"}
+          onClick={handleBackClick}
+        >
+          <ArrowLeft size={15} /> Back to {location.state?.fromTeams ? "teams" : "tier list"}
         </Link>
       </section>
     );
@@ -447,8 +451,8 @@ export default function CharacterDetailPage() {
 
   return (
     <section className="character-detail-page">
-      <Link to="/" className="back-link detail-back" onClick={handleBackClick}>
-        <ArrowLeft size={15} /> Back to tier list
+      <Link to={location.state?.fromTeams ? "/teams" : "/"} className="back-link detail-back" onClick={handleBackClick}>
+        <ArrowLeft size={15} /> Back to {location.state?.fromTeams ? "teams" : "tier list"}
       </Link>
       <div className="character-detail-card">
         <div className="character-detail-body">

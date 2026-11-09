@@ -20,7 +20,10 @@ import CharactersPage from "./pages/CharactersPage";
 import LoginPage from "./pages/LoginPage";
 import TierListPage from "./pages/TierListPage";
 import TeamsPage from "./pages/TeamsPage";
-import { TierListScrollRestorationContext } from "./scroll-restoration-context";
+import {
+  TeamsScrollRestorationContext,
+  TierListScrollRestorationContext,
+} from "./scroll-restoration-context";
 import "./App.css";
 
 function ScrollToTop({ children }) {
@@ -28,6 +31,7 @@ function ScrollToTop({ children }) {
   const navigationType = useNavigationType();
   const previousPathname = useRef(null);
   const [restoringTierListScroll, setRestoringTierListScroll] = useState(false);
+  const [restoringTeamsScroll, setRestoringTeamsScroll] = useState(false);
 
   useLayoutEffect(() => {
     window.history.scrollRestoration = "manual";
@@ -43,9 +47,14 @@ function ScrollToTop({ children }) {
       path === "/" &&
       navigationType === "POP" &&
       /^\/characters\/[^/]+$/.test(previousPath ?? "");
+    const isReturningToTeams =
+      path === "/teams" &&
+      navigationType === "POP" &&
+      /^\/characters\/[^/]+$/.test(previousPath ?? "");
 
     setRestoringTierListScroll(isReturningToTierList);
-    if (!isReturningToTierList) window.scrollTo(0, 0);
+    setRestoringTeamsScroll(isReturningToTeams);
+    if (!isReturningToTierList && !isReturningToTeams) window.scrollTo(0, 0);
     previousPathname.current = path;
   }, [pathname, navigationType]);
 
@@ -53,7 +62,9 @@ function ScrollToTop({ children }) {
     <TierListScrollRestorationContext.Provider
       value={restoringTierListScroll}
     >
-      {children}
+      <TeamsScrollRestorationContext.Provider value={restoringTeamsScroll}>
+        {children}
+      </TeamsScrollRestorationContext.Provider>
     </TierListScrollRestorationContext.Provider>
   );
 }

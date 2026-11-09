@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Edit3, Plus, Search, UserRound, Users, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigationType } from 'react-router-dom'
 import { apiRequest } from '../api'
 import { useAuth } from '../auth-context'
+import { TeamsScrollRestorationContext } from '../scroll-restoration-context'
 import CharacterImage from '../components/CharacterImage'
 import CharacterFilterBar from '../components/CharacterFilterBar'
 import {
@@ -58,6 +59,7 @@ function CharacterIcon({ character, variant = 'member' }) {
     <Link
       className={`team-character ${variant === 'counter' ? 'is-counter' : ''}`}
       to={characterPath(character)}
+      state={{ fromTeams: true }}
       title={name}
       aria-label={`View ${name}`}
     >
@@ -220,6 +222,7 @@ function TeamEditorModal({
 }) {
   const [picker, setPicker] = useState(null)
   const [pickerSearch, setPickerSearch] = useState('')
+  const tipsTextareaRef = useRef(null)
   const mode = MODES.find((option) => option.key === draft.mode) ?? MODES[0]
   const counterHeading = draft.teamType === 'Defense' ? 'Weak Again' : 'Strong Again'
   const availableSlots = mode.slots
@@ -233,6 +236,14 @@ function TeamEditorModal({
     }
     return true
   })
+
+  useLayoutEffect(() => {
+    const textarea = tipsTextareaRef.current
+    if (!textarea) return
+
+    textarea.style.height = 'auto'
+    textarea.style.height = `${textarea.scrollHeight}px`
+  }, [draft.tips])
 
   function changeMode(nextMode) {
     const nextSlotCount = MODES.find((option) => option.key === nextMode)?.slots ?? 4
@@ -312,6 +323,8 @@ function TeamEditorModal({
           <label>
             Tips
             <textarea
+              ref={tipsTextareaRef}
+              className="team-editor-tips"
               rows={3}
               value={draft.tips}
               onChange={(event) => setDraft({ ...draft, tips: event.target.value })}
@@ -464,6 +477,11 @@ function TeamEditorModal({
 
 export default function TeamsPage() {
   const { session } = useAuth()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const shouldRestoreScroll = useContext(TeamsScrollRestorationContext)
+  const restoredLocationKey = useRef('')
+  const canSaveScrollPosition = useRef(navigationType !== 'POP')
   const [teams, setTeams] = useState([])
   const [activeMode, setActiveMode] = useState(MODES[0].key)
   const [modeOptionsOpen, setModeOptionsOpen] = useState(false)
@@ -477,6 +495,74 @@ export default function TeamsPage() {
   const [draft, setDraft] = useState(null)
   const [editorError, setEditorError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useLayoutEffect(() => {
+    const storageKey = `teamsScroll:${location.key}`
+    canSaveScrollPosition.current = navigationType !== 'POP'
+    const saveScrollPosition = () => {
+      if (!canSaveScrollPosition.current) return
+      sessionStorage.setItem(storageKey, String(window.scrollY))
+    }
+
+    window.addEventListener('scroll', saveScrollPosition, { passive: true })
+    return () => window.removeEventListener('scroll', saveScrollPosition)
+  }, [location.key, navigationType])
+
+  useLayoutEffect(() => {
+    if (
+      navigationType !== 'POP' ||
+      !shouldRestoreScroll ||
+      loading ||
+      restoredLocationKey.current === location.key
+    ) return undefined
+
+    restoredLocationKey.current = location.key
+    const savedScrollPosition = Number(
+      sessionStorage.getItem(`teamsScroll:${location.key}`),
+    )
+    if (!Number.isFinite(savedScrollPosition)) {
+      canSaveScrollPosition.current = true
+      return undefined
+    }
+
+    let frame = 0
+    let timeout
+    let expired = false
+    let observer
+    let restored = false
+
+    function restoreScrollPosition() {
+      if (restored) return
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      if (maxScroll < savedScrollPosition && !expired) return
+
+      window.scrollTo(0, Math.min(savedScrollPosition, Math.max(0, maxScroll)))
+      if (Math.abs(window.scrollY - savedScrollPosition) < 2 || expired) {
+        restored = true
+        canSaveScrollPosition.current = true
+        observer?.disconnect()
+        window.clearTimeout(timeout)
+      }
+    }
+
+    frame = window.requestAnimationFrame(() => {
+      restoreScrollPosition()
+      if (restored) return
+      observer = new ResizeObserver(restoreScrollPosition)
+      observer.observe(document.documentElement)
+      if (document.body) observer.observe(document.body)
+      timeout = window.setTimeout(() => {
+        expired = true
+        restoreScrollPosition()
+      }, 1500)
+    })
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timeout)
+      observer?.disconnect()
+    }
+  }, [location.key, loading, navigationType, shouldRestoreScroll])
 
   useEffect(() => {
     let active = true
@@ -585,7 +671,20 @@ export default function TeamsPage() {
   }
 
   return (
-    <div className="teams-page">
+    <div
+      className="teams-page"
+      onClickCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('a[href^="/characters/"]')
+        ) {
+          sessionStorage.setItem(
+            `teamsScroll:${location.key}`,
+            String(window.scrollY),
+          )
+        }
+      }}
+    >
       <div className="page-heading teams-page-heading">
         <div>
           <h1>Team</h1>
