@@ -100,13 +100,26 @@ function SiteLayout() {
           />
         </Link>
         <nav className="header-nav" aria-label="Main navigation">
-          <NavLink to="/" end className="nav-link">
+          <NavLink
+            to="/"
+            end
+            className="nav-link"
+            onClick={() => window.scrollTo(0, 0)}
+          >
             Tier list
           </NavLink>
-          <NavLink to="/characters" className="nav-link">
+          <NavLink
+            to="/characters"
+            className="nav-link"
+            onClick={() => window.scrollTo(0, 0)}
+          >
             Characters
           </NavLink>
-          <NavLink to="/teams" className="nav-link">
+          <NavLink
+            to="/teams"
+            className="nav-link"
+            onClick={() => window.scrollTo(0, 0)}
+          >
             Teams
           </NavLink>
           {session && (
