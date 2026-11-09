@@ -19,6 +19,8 @@ namespace be.Mappers
                 Mode = team.Mode,
                 TeamType = team.TeamType,
                 Tips = team.Tips,
+                CreatedBy = team.CreatedBy,
+                UpdatedAt = team.UpdatedAt,
                 TeamMemberDtos = team.TeamMembers
                 .Select(tm => new TeamMemberDto
                 {
@@ -35,15 +37,24 @@ namespace be.Mappers
                 }).ToList()
             };
         }
-        public static Team ToTeamFromCreateDto(this CreateTeamDto dto)
+        public static Team ToTeamFromCreateDto(this CreateTeamDto dto, string? username)
         {
             return new Team
             {
                 Name = dto.Name,
                 Mode = dto.Mode,
                 TeamType = dto.TeamType,
-                Tips = dto.Tips
+                Tips = dto.Tips,
+                CreatedBy = username
             };
+        }
+        public static List<int> ToIdsFromTeamCharacters(this List<TeamMember> tm)
+        {
+            return tm.Select(tm => tm.CharacterId).ToList();
+        }
+        public static List<int> ToIdsFromTeamCounter(this List<TeamCounter> tc)
+        {
+            return tc.Select(tc => tc.CharacterId).ToList();
         }
     }
 }

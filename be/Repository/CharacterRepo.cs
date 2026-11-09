@@ -66,17 +66,13 @@ namespace be.Repository
                     c.Name.Trim().ToLower().Replace(" ", "_") == normalizedSlug);
         }
 
-        public async Task<int> GetByIds(List<int> CharacterIds)
+        public async Task<List<int>> CheckIds(List<int> CharacterIds)
         {
-            foreach (int Id in CharacterIds)
-            {
-                var character = await _context.Characters.FirstOrDefaultAsync(c => c.Id == Id);
-                if (character == null)
-                {
-                    return Id;
-                }
-            }
-            return -1;
+            var existingIds = await _context.Characters
+            .Where(c => CharacterIds.Contains(c.Id))
+            .Select(c => c.Id)
+            .ToListAsync();
+            return CharacterIds.Except(existingIds).ToList();
         }
 
         public async Task<Character?> UpdateAsync(int CharacterId, UpdateCharacterDto dto)
@@ -114,23 +110,22 @@ namespace be.Repository
             {
                 character.Usage = dto.Usage;
             }
+
             if (dto.RecommendStatsDto != null)
             {
-                if (dto.RecommendStatsDto != null)
-                {
-                    var stats = character.recommendStats;
-                    var s = dto.RecommendStatsDto;
+                var stats = character.recommendStats;
+                var s = dto.RecommendStatsDto;
 
-                    stats.Attack = s.Attack ?? stats.Attack;
-                    stats.Defense = s.Defense ?? stats.Defense;
-                    stats.Health = s.Health ?? stats.Health;
-                    stats.Speed = s.Speed ?? stats.Speed;
-                    stats.CritChance = s.CritChance ?? stats.CritChance;
-                    stats.CritDamage = s.CritDamage ?? stats.CritDamage;
-                    stats.Effectiveness = s.Effectiveness ?? stats.Effectiveness;
-                    stats.EffectResistance = s.EffectResistance ?? stats.EffectResistance;
-                }
+                stats.Attack = s.Attack ?? stats.Attack;
+                stats.Defense = s.Defense ?? stats.Defense;
+                stats.Health = s.Health ?? stats.Health;
+                stats.Speed = s.Speed ?? stats.Speed;
+                stats.CritChance = s.CritChance ?? stats.CritChance;
+                stats.CritDamage = s.CritDamage ?? stats.CritDamage;
+                stats.Effectiveness = s.Effectiveness ?? stats.Effectiveness;
+                stats.EffectResistance = s.EffectResistance ?? stats.EffectResistance;
             }
+
             await _context.SaveChangesAsync();
             return character;
         }

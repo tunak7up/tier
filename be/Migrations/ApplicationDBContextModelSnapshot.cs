@@ -50,13 +50,13 @@ namespace be.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "4c443393-db85-4d00-b5c6-ccb4512421ce",
+                            Id = "a64251a6-0009-4cf6-adde-58cda12d6145",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "2ba4ee4a-18b4-4a3c-9f06-b69c76408d7f",
+                            Id = "37204cb7-7519-418c-905e-eb6c9580455c",
                             Name = "User",
                             NormalizedName = "USER"
                         });
@@ -168,7 +168,7 @@ namespace be.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("be.Models.AppUser", b =>
+            modelBuilder.Entity("be.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -320,6 +320,9 @@ namespace be.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
                     b.Property<int>("Mode")
                         .HasColumnType("integer");
 
@@ -332,6 +335,9 @@ namespace be.Migrations
 
                     b.Property<string>("Tips")
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -479,7 +485,7 @@ namespace be.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("be.Models.AppUser", null)
+                    b.HasOne("be.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -488,7 +494,7 @@ namespace be.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("be.Models.AppUser", null)
+                    b.HasOne("be.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -503,7 +509,7 @@ namespace be.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("be.Models.AppUser", null)
+                    b.HasOne("be.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -512,7 +518,7 @@ namespace be.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("be.Models.AppUser", null)
+                    b.HasOne("be.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
