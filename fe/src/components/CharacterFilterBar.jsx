@@ -13,6 +13,9 @@ export default function CharacterFilterBar({
   onReset,
   visibleCount,
   showCharacterFilters = true,
+  showRarityFilter = showCharacterFilters,
+  showElementFilter = showCharacterFilters,
+  showClassFilter = showCharacterFilters,
   teamType,
   setTeamType,
   sortOrder,
@@ -49,7 +52,7 @@ export default function CharacterFilterBar({
           )}
         </label>
 
-        {showCharacterFilters && (
+        {showRarityFilter && (
           <div className="filter-block">
             <span className="filter-label">RARITY</span>
             <div className="rarity-options">
@@ -75,48 +78,47 @@ export default function CharacterFilterBar({
         )}
       </div>
 
-      {(showCharacterFilters || setTeamType) && (
+      {(showElementFilter || showClassFilter || setTeamType) && (
         <div className="filter-secondary-row">
-          {showCharacterFilters && (
-            <>
-              <div className="filter-icon-group">
-                <span className="filter-label">ELEMENT</span>
-                <div className="icon-options">
-                  {ELEMENTS.map((item) => (
-                    <button
-                      type="button"
-                      key={item.name}
-                      title={item.label}
-                      aria-label={`Filter by ${item.label}`}
-                      aria-pressed={elements.includes(item.name)}
-                      className={elements.includes(item.name) ? 'is-active' : ''}
-                      onClick={() => toggleFilter(item.name, elements, setElements)}
-                    >
-                      <img src={item.icon} alt="" />
-                    </button>
-                  ))}
-                </div>
+          {showElementFilter && (
+            <div className="filter-icon-group">
+              <span className="filter-label">ELEMENT</span>
+              <div className="icon-options">
+                {ELEMENTS.map((item) => (
+                  <button
+                    type="button"
+                    key={item.name}
+                    title={item.label}
+                    aria-label={`Filter by ${item.label}`}
+                    aria-pressed={elements.includes(item.name)}
+                    className={elements.includes(item.name) ? 'is-active' : ''}
+                    onClick={() => toggleFilter(item.name, elements, setElements)}
+                  >
+                    <img src={item.icon} alt="" />
+                  </button>
+                ))}
               </div>
-
-              <div className="filter-icon-group">
-                <span className="filter-label">CLASS</span>
-                <div className="icon-options class-options">
-                  {CLASSES.map((item) => (
-                    <button
-                      type="button"
-                      key={item.name}
-                      title={item.name}
-                      aria-label={`Filter by ${item.name}`}
-                      aria-pressed={classes.includes(item.name)}
-                      className={classes.includes(item.name) ? 'is-active' : ''}
-                      onClick={() => toggleFilter(item.name, classes, setClasses)}
-                    >
-                      <img src={item.icon} alt="" />
-                    </button>
-                  ))}
-                </div>
+            </div>
+          )}
+          {showClassFilter && (
+            <div className="filter-icon-group">
+              <span className="filter-label">CLASS</span>
+              <div className="icon-options class-options">
+                {CLASSES.map((item) => (
+                  <button
+                    type="button"
+                    key={item.name}
+                    title={item.name}
+                    aria-label={`Filter by ${item.name}`}
+                    aria-pressed={classes.includes(item.name)}
+                    className={classes.includes(item.name) ? 'is-active' : ''}
+                    onClick={() => toggleFilter(item.name, classes, setClasses)}
+                  >
+                    <img src={item.icon} alt="" />
+                  </button>
+                ))}
               </div>
-            </>
+            </div>
           )}
 
           {setTeamType && (

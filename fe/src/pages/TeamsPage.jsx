@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Edit3, Plus, Search, UserRound, Users, X } from 'lucide-react'
+import { ChevronDown, Edit3, Plus, UserRound, Users, X } from 'lucide-react'
 import { Link, useLocation, useNavigationType } from 'react-router-dom'
 import { apiRequest } from '../api'
 import { useAuth } from '../auth-context'
@@ -122,7 +122,7 @@ function TeamCard({ team, slots, canEdit, onEdit }) {
           <div className="team-section-heading">
             <h3>Members</h3>
           </div>
-          <div className="team-character-list" style={{ '--team-slot-count': visibleSlotCount }}>
+          <div className="team-character-list">
             {Array.from({ length: visibleSlotCount }, (_, index) => {
               const member = memberBySlot.get(index + 1)
               return member ? (
@@ -142,7 +142,10 @@ function TeamCard({ team, slots, canEdit, onEdit }) {
             <h3>{counterHeading}</h3>
           </div>
           {counters.length ? (
-            <div className="team-counter-list" style={{ '--team-slot-count': slots }}>
+            <div
+              className="team-counter-list"
+              style={{ '--team-counter-count': counters.length }}
+            >
               {counters.map((character, index) => (
                 <CharacterIcon
                   key={readField(character, 'characterId') ?? `counter-${index}`}
@@ -222,6 +225,8 @@ function TeamEditorModal({
 }) {
   const [picker, setPicker] = useState(null)
   const [pickerSearch, setPickerSearch] = useState('')
+  const [pickerElements, setPickerElements] = useState([])
+  const [pickerClasses, setPickerClasses] = useState([])
   const tipsTextareaRef = useRef(null)
   const mode = MODES.find((option) => option.key === draft.mode) ?? MODES[0]
   const counterHeading = draft.teamType === 'Defense' ? 'Weak Again' : 'Strong Again'
@@ -229,7 +234,11 @@ function TeamEditorModal({
   const query = pickerSearch.trim().toLocaleLowerCase()
   const availableCharacters = characters.filter((character) => {
     const name = String(readField(character, 'name') || '').toLocaleLowerCase()
+    const element = elementLabel(readField(character, 'element'))
+    const characterClass = classLabel(readField(character, 'class'))
     if (query && !name.includes(query)) return false
+    if (pickerElements.length && !pickerElements.includes(element)) return false
+    if (pickerClasses.length && !pickerClasses.includes(characterClass)) return false
     if (picker?.kind === 'member') {
       const id = Number(readField(character, 'id'))
       return !draft.slots.includes(id) || draft.slots[picker.slotIndex] === id
@@ -268,8 +277,7 @@ function TeamEditorModal({
       slots[picker.slotIndex] = characterId
       setDraft({ ...draft, slots })
       onError('')
-      setPicker(null)
-      setPickerSearch('')
+      closePicker()
       return
     }
 
@@ -277,6 +285,20 @@ function TeamEditorModal({
       ? draft.counterIds.filter((id) => id !== characterId)
       : [...draft.counterIds, characterId]
     setDraft({ ...draft, counterIds: selected })
+  }
+
+  function openPicker(nextPicker) {
+    setPicker(nextPicker)
+    setPickerSearch('')
+    setPickerElements([])
+    setPickerClasses([])
+  }
+
+  function closePicker() {
+    setPicker(null)
+    setPickerSearch('')
+    setPickerElements([])
+    setPickerClasses([])
   }
 
   return (
@@ -351,7 +373,7 @@ function TeamEditorModal({
                   <button
                     className="team-editor-slot-select"
                     type="button"
-                    onClick={() => { setPicker({ kind: 'member', slotIndex: index }); setPickerSearch('') }}
+                    onClick={() => openPicker({ kind: 'member', slotIndex: index })}
                     aria-label={character ? `Replace slot ${index + 1} character` : `Add character to slot ${index + 1}`}
                   >
                     {character ? (
@@ -394,7 +416,7 @@ function TeamEditorModal({
               <h3>{counterHeading}</h3>
               <p>Add as many characters as needed.</p>
             </div>
-            <button className="button button-quiet" type="button" onClick={() => { setPicker({ kind: 'counter' }); setPickerSearch('') }}>
+            <button className="button button-quiet" type="button" onClick={() => openPicker({ kind: 'counter' })}>
               <Plus size={15} /> Add characters
             </button>
           </div>
@@ -404,7 +426,8 @@ function TeamEditorModal({
                 const character = characters.find((item) => Number(readField(item, 'id')) === characterId)
                 return (
                   <span className="team-editor-counter-chip" key={characterId}>
-                    {character?.name ?? `Character #${characterId}`}
+                    {character && <CharacterImage character={character} className="team-editor-counter-portrait" />}
+                    <span>{character?.name ?? `Character #${characterId}`}</span>
                     <button
                       type="button"
                       onClick={() => setDraft({ ...draft, counterIds: draft.counterIds.filter((id) => id !== characterId) })}
@@ -430,19 +453,34 @@ function TeamEditorModal({
 
         {picker && (
           <div className="team-picker-backdrop" onMouseDown={(event) => {
-            if (event.target === event.currentTarget) { setPicker(null); setPickerSearch('') }
+            if (event.target === event.currentTarget) closePicker()
           }}>
             <section className="team-picker" role="dialog" aria-modal="true" aria-labelledby="team-picker-title">
               <header className="team-picker-header">
                 <h3 id="team-picker-title">{picker.kind === 'member' ? `Select slot ${picker.slotIndex + 1} character` : 'Select counters'}</h3>
-                <button className="button button-quiet" type="button" onClick={() => { setPicker(null); setPickerSearch('') }} aria-label="Close character picker">
+                <button className="button button-quiet" type="button" onClick={closePicker} aria-label="Close character picker">
                   <X size={17} />
                 </button>
               </header>
-              <label className="team-picker-search">
-                <Search size={16} aria-hidden="true" />
-                <input value={pickerSearch} onChange={(event) => setPickerSearch(event.target.value)} placeholder="Search characters..." />
-              </label>
+              <CharacterFilterBar
+                search={pickerSearch}
+                setSearch={setPickerSearch}
+                elements={pickerElements}
+                setElements={setPickerElements}
+                classes={pickerClasses}
+                setClasses={setPickerClasses}
+                onReset={() => {
+                  setPickerSearch('')
+                  setPickerElements([])
+                  setPickerClasses([])
+                }}
+                showCharacterFilters={false}
+                showElementFilter
+                showClassFilter
+                filterLabel="Filter characters"
+                searchLabel="Search characters"
+                searchPlaceholder="Search characters..."
+              />
               <div className="team-picker-list">
                 {availableCharacters.map((character) => {
                   const characterId = Number(readField(character, 'id'))
@@ -464,7 +502,7 @@ function TeamEditorModal({
               </div>
               {picker.kind === 'counter' && (
                 <footer className="team-editor-footer">
-                  <button className="button button-primary" type="button" onClick={() => setPicker(null)}>Done</button>
+                  <button className="button button-primary" type="button" onClick={closePicker}>Done</button>
                 </footer>
               )}
             </section>
