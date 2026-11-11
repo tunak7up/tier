@@ -4,4 +4,4 @@ bin/
 obj/
 /wwwroot/uploads
 appsettings.json
-appsettings.development.json
+appsettings.Development.json
