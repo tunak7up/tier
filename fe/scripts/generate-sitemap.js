@@ -36,6 +36,7 @@ const lastmod = new Date().toISOString().slice(0, 10)
 const urls = [
   new URL('/', baseUrl).toString(),
   new URL('/characters', baseUrl).toString(),
+  new URL('/teams', baseUrl).toString(),
   ...new Set(
     characters
       .map(characterSlug)
