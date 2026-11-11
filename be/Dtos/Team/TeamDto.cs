@@ -14,6 +14,8 @@ namespace be.Dtos.Team
         public TeamType TeamType { get; set; }
         public string? Tips { get; set; }
         public string? CreatedBy { get; set; }
+        public bool Display { get; set; }
+        public bool CanManage { get; set; }
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public List<TeamMemberDto> TeamMemberDtos { get; set; } = new();
         public List<TeamCounterDto> TeamCounterDtos { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense

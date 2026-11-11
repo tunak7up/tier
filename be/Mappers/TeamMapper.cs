@@ -10,7 +10,7 @@ namespace be.Mappers
 {
     public static class TeamMapper
     {
-        public static TeamDto ToDtoFromTeam(this Team team)
+        public static TeamDto ToDtoFromTeam(this Team team, bool canManage = false)
         {
             return new TeamDto
             {
@@ -20,6 +20,8 @@ namespace be.Mappers
                 TeamType = team.TeamType,
                 Tips = team.Tips,
                 CreatedBy = team.CreatedBy,
+                Display = team.Display,
+                CanManage = canManage,
                 UpdatedAt = team.UpdatedAt,
                 TeamMemberDtos = team.TeamMembers
                 .OrderBy(tm => tm.Slot)

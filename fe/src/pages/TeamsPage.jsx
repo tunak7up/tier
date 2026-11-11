@@ -1,120 +1,192 @@
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Edit3, Plus, UserRound, Users, X } from 'lucide-react'
-import { Link, useLocation, useNavigationType } from 'react-router-dom'
-import { apiRequest } from '../api'
-import { useAuth } from '../auth-context'
-import { TeamsScrollRestorationContext } from '../scroll-restoration-context'
-import CharacterImage from '../components/CharacterImage'
-import CharacterFilterBar from '../components/CharacterFilterBar'
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ChevronDown,
+  Edit3,
+  Eye,
+  EyeOff,
+  Plus,
+  Trash2,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
+import { apiRequest } from "../api";
+import { useAuth } from "../auth-context";
+import { TeamsScrollRestorationContext } from "../scroll-restoration-context";
+import CharacterImage from "../components/CharacterImage";
+import CharacterFilterBar from "../components/CharacterFilterBar";
 import {
   CLASSES,
   ELEMENTS,
   characterPath,
   classLabel,
   elementLabel,
-} from '../constants'
-import { formatLastUpdated, readField } from '../utils/formatters'
-import './TeamsPage.css'
+} from "../constants";
+import { formatLastUpdated, readField } from "../utils/formatters";
+import "./TeamsPage.css";
 
 const MODES = [
-  { key: 'Arena', label: 'Arena', slots: 4, banner: '/TierList/PVP.webp' },
-  { key: 'Guild_War', label: 'Guild War', slots: 3, banner: '/TierList/GuildWar.webp' },
-]
+  { key: "Arena", label: "Arena", slots: 4, banner: "/TierList/PVP.webp" },
+  {
+    key: "Guild_War",
+    label: "Guild War",
+    slots: 3,
+    banner: "/TierList/GuildWar.webp",
+  },
+];
 
 function normalizeEnum(value) {
-  return String(value ?? '')
-    .replace(/[\s_-]/g, '')
-    .toLowerCase()
+  return String(value ?? "")
+    .replace(/[\s_-]/g, "")
+    .toLowerCase();
 }
 
 function modeMatches(teamMode, mode) {
-  const value = normalizeEnum(teamMode)
-  if (value === '0') return mode.key === 'Arena'
-  if (value === '1') return mode.key === 'Guild_War'
-  return value === normalizeEnum(mode.key)
+  const value = normalizeEnum(teamMode);
+  if (value === "0") return mode.key === "Arena";
+  if (value === "1") return mode.key === "Guild_War";
+  return value === normalizeEnum(mode.key);
 }
 
 function isDefense(teamType) {
-  const value = normalizeEnum(teamType)
-  return value === '1' || value === 'defense'
+  const value = normalizeEnum(teamType);
+  return value === "1" || value === "defense";
 }
 
 function teamMembers(team) {
-  return readField(team, 'teamMemberDtos') ?? readField(team, 'teamMembers') ?? []
+  return (
+    readField(team, "teamMemberDtos") ?? readField(team, "teamMembers") ?? []
+  );
 }
 
 function teamCounters(team) {
-  return readField(team, 'teamCounterDtos') ?? readField(team, 'teamCounters') ?? []
+  return (
+    readField(team, "teamCounterDtos") ?? readField(team, "teamCounters") ?? []
+  );
 }
 
-function CharacterIcon({ character, variant = 'member' }) {
-  const name = readField(character, 'name') || 'Character'
-  const element = elementLabel(readField(character, 'element'))
-  const elementIcon = ELEMENTS.find((item) => item.name === element)?.icon
-  const characterClass = classLabel(readField(character, 'class'))
-  const classIcon = CLASSES.find((item) => item.name === characterClass)?.icon
-  const rarity = Math.max(0, Math.min(5, Number(readField(character, 'rarity')) || 0))
+function CharacterIcon({ character, variant = "member" }) {
+  const name = readField(character, "name") || "Character";
+  const element = elementLabel(readField(character, "element"));
+  const elementIcon = ELEMENTS.find((item) => item.name === element)?.icon;
+  const characterClass = classLabel(readField(character, "class"));
+  const classIcon = CLASSES.find((item) => item.name === characterClass)?.icon;
+  const rarity = Math.max(
+    0,
+    Math.min(5, Number(readField(character, "rarity")) || 0),
+  );
 
   return (
     <Link
-      className={`team-character ${variant === 'counter' ? 'is-counter' : ''}`}
+      className={`team-character ${variant === "counter" ? "is-counter" : ""}`}
       to={characterPath(character)}
       state={{ fromTeams: true }}
       title={name}
       aria-label={`View ${name}`}
     >
       <span className="team-character-orbit">
-        <CharacterImage character={character} className="team-character-portrait" />
-        {classIcon && <img className="character-class-icon" src={classIcon} alt={characterClass} />}
-        {elementIcon && <img className="character-element" src={elementIcon} alt={element} />}
+        <CharacterImage
+          character={character}
+          className="team-character-portrait"
+        />
+        {classIcon && (
+          <img
+            className="character-class-icon"
+            src={classIcon}
+            alt={characterClass}
+          />
+        )}
+        {elementIcon && (
+          <img className="character-element" src={elementIcon} alt={element} />
+        )}
         {rarity > 0 && (
-          <span className="character-card-rarity" aria-label={`${rarity} stars`}>
+          <span
+            className="character-card-rarity"
+            aria-label={`${rarity} stars`}
+          >
             <span className="character-card-rarity-value">{rarity}</span>
-            <span className="character-card-rarity-star" aria-hidden="true">★</span>
+            <span className="character-card-rarity-star" aria-hidden="true">
+              ★
+            </span>
           </span>
         )}
       </span>
       <span className="team-character-name">{name}</span>
     </Link>
-  )
+  );
 }
 
 function EmptyCharacterSlot({ index }) {
   return (
-    <div className="team-character is-empty" aria-label={`Member slot ${index + 1} is empty`}>
+    <div
+      className="team-character is-empty"
+      aria-label={`Member slot ${index + 1} is empty`}
+    >
       <span className="team-character-orbit">
-        <span className="team-empty-orbit"><UserRound size={23} aria-hidden="true" /></span>
+        <span className="team-empty-orbit">
+          <UserRound size={23} aria-hidden="true" />
+        </span>
       </span>
       <span className="team-character-name">Empty slot</span>
     </div>
-  )
+  );
 }
 
-function TeamCard({ team, slots, canEdit, onEdit }) {
-  const id = readField(team, 'id')
-  const name = readField(team, 'name') || `Team #${id}`
-  const defense = isDefense(readField(team, 'teamType'))
-  const members = teamMembers(team)
-  const memberBySlot = new Map(members.map((member) => [Number(readField(member, 'slot')), member]))
-  const counters = teamCounters(team)
-  const visibleSlotCount = Math.max(slots, ...members.map((member) => Number(readField(member, 'slot')) || 0))
-  const tips = readField(team, 'tips')
-  const counterHeading = defense ? 'Weak Again' : 'Strong Again'
+function TeamCard({ team, slots, canEdit, isAdmin, onEdit, onToggleDisplay }) {
+  const [showDisplayStatus, setShowDisplayStatus] = useState(false);
+  const id = readField(team, "id");
+  const name = readField(team, "name") || `Team #${id}`;
+  const display = readField(team, "display") !== false;
+  const defense = isDefense(readField(team, "teamType"));
+  const members = teamMembers(team);
+  const memberBySlot = new Map(
+    members.map((member) => [Number(readField(member, "slot")), member]),
+  );
+  const counters = teamCounters(team);
+  const visibleSlotCount = Math.max(
+    slots,
+    ...members.map((member) => Number(readField(member, "slot")) || 0),
+  );
+  const tips = readField(team, "tips");
+  const counterHeading = defense ? "Weak Again" : "Strong Again";
 
   return (
-    <article className={`team-card ${canEdit ? 'is-editable' : ''} ${defense ? 'team-card-defense' : 'team-card-offense'}`}>
+    <article
+      className={`team-card ${canEdit ? "is-editable" : ""} ${defense ? "team-card-defense" : "team-card-offense"}`}
+    >
       <div className="team-card-main">
         <header className="team-card-header">
           <h2>{name}</h2>
-          <div className="team-type-label">
-            <img
-              className="team-type-icon"
-              src={defense ? '/Team/defense.png' : '/Team/attack.png'}
-              alt={defense ? 'Defense' : 'Offense'}
-              width="32"
-              height="32"
-            />
-            <span>{defense ? 'Defense' : 'Offense'}</span>
+          <div className="team-header-actions">
+            <div className="team-type-label">
+              <img
+                className="team-type-icon"
+                src={defense ? "/Team/defense.png" : "/Team/attack.png"}
+                alt={defense ? "Defense" : "Offense"}
+                width="32"
+                height="32"
+              />
+              <span>{defense ? "Defense" : "Offense"}</span>
+            </div>
+            {canEdit && (
+              <button
+                className="button button-quiet team-edit-button team-edit-button-mobile"
+                type="button"
+                onClick={() => onEdit(team)}
+                aria-label={`Edit ${name}`}
+              >
+                <Edit3 size={15} />
+                Edit
+              </button>
+            )}
           </div>
         </header>
 
@@ -124,31 +196,36 @@ function TeamCard({ team, slots, canEdit, onEdit }) {
           </div>
           <div className="team-character-list">
             {Array.from({ length: visibleSlotCount }, (_, index) => {
-              const member = memberBySlot.get(index + 1)
+              const member = memberBySlot.get(index + 1);
               return member ? (
                 <CharacterIcon
-                  key={readField(member, 'characterId') ?? `member-${index}`}
+                  key={readField(member, "characterId") ?? `member-${index}`}
                   character={member}
                 />
               ) : (
                 <EmptyCharacterSlot key={`empty-${index}`} index={index} />
-              )
+              );
             })}
           </div>
         </section>
 
-        <section className="team-section team-counter-section" aria-label="Counter characters">
+        <section
+          className="team-section team-counter-section"
+          aria-label="Counter characters"
+        >
           <div className="team-section-heading">
             <h3>{counterHeading}</h3>
           </div>
           {counters.length ? (
             <div
               className="team-counter-list"
-              style={{ '--team-counter-count': counters.length }}
+              style={{ "--team-counter-count": counters.length }}
             >
               {counters.map((character, index) => (
                 <CharacterIcon
-                  key={readField(character, 'characterId') ?? `counter-${index}`}
+                  key={
+                    readField(character, "characterId") ?? `counter-${index}`
+                  }
                   character={character}
                   variant="counter"
                 />
@@ -163,53 +240,110 @@ function TeamCard({ team, slots, canEdit, onEdit }) {
       <aside className="team-comments">
         <div className="team-comments-header">
           <h3>Comments</h3>
-          {canEdit && (
-            <button
-              className="button button-quiet team-edit-button"
-              type="button"
-              onClick={() => onEdit(team)}
-              aria-label={`Edit ${name}`}
-            >
-              <Edit3 size={15} />
-              Edit
-            </button>
-          )}
+          <div className="team-card-actions">
+            {isAdmin && (
+              <button
+                className="button button-quiet team-visibility-button"
+                type="button"
+                onClick={() => onToggleDisplay(team)}
+                aria-label={`${display ? "Hide" : "Show"} ${name}`}
+                title={display ? "Visible to users" : "Hidden from users"}
+              >
+                {display ? <Eye size={15} /> : <EyeOff size={15} />}
+              </button>
+            )}
+            {canEdit && !isAdmin && (
+              <button
+                className="button button-quiet team-visibility-button"
+                type="button"
+                onClick={() => setShowDisplayStatus((shown) => !shown)}
+                aria-label={
+                  display
+                    ? `${name} is visible to other users`
+                    : `${name} is awaiting admin review`
+                }
+                aria-expanded={showDisplayStatus}
+                aria-controls={`team-display-status-${id}`}
+                title={
+                  display
+                    ? "Your team is visible to other users."
+                    : "Your team will be visible to other users after reviewed by our Admin."
+                }
+              >
+                {display ? <Eye size={15} /> : <EyeOff size={15} />}
+              </button>
+            )}
+            {canEdit && (
+              <button
+                className="button button-quiet team-edit-button team-edit-button-desktop"
+                type="button"
+                onClick={() => onEdit(team)}
+                aria-label={`Edit ${name}`}
+              >
+                <Edit3 size={15} />
+                Edit
+              </button>
+            )}
+          </div>
         </div>
-        <p>{tips || 'No comments yet.'}</p>
+        {canEdit && !isAdmin && showDisplayStatus && (
+          <div
+            className={`team-display-status ${display ? "is-approved" : "is-pending"}`}
+            id={`team-display-status-${id}`}
+            role="status"
+          >
+            <strong>Status: {display ? "Approved" : "Awaiting Review"}</strong>
+            <span>
+              {display
+                ? "Your team is visible to other users."
+                : "Your team will be visible to other users after reviewed by our Admin."}
+            </span>
+          </div>
+        )}
+        <p>{tips || "No comments yet."}</p>
       </aside>
     </article>
-  )
+  );
 }
 
 function createTeamDraft(team, defaultMode) {
-  const teamMode = team ? readField(team, 'mode') : defaultMode
-  const mode = normalizeEnum(teamMode) === '1' || normalizeEnum(teamMode) === 'guildwar'
-    ? 'Guild_War'
-    : 'Arena'
-  const slotCount = MODES.find((option) => option.key === mode)?.slots ?? 4
-  const slots = Array(slotCount).fill(null)
+  const teamMode = team ? readField(team, "mode") : defaultMode;
+  const mode =
+    normalizeEnum(teamMode) === "1" || normalizeEnum(teamMode) === "guildwar"
+      ? "Guild_War"
+      : "Arena";
+  const slotCount = MODES.find((option) => option.key === mode)?.slots ?? 4;
+  const slots = Array(slotCount).fill(null);
 
   if (team) {
     for (const member of teamMembers(team)) {
-      const slot = Number(readField(member, 'slot'))
-      const characterId = Number(readField(member, 'characterId'))
-      if (Number.isInteger(slot) && slot >= 1 && slot <= slotCount && Number.isInteger(characterId)) {
-        slots[slot - 1] = characterId
+      const slot = Number(readField(member, "slot"));
+      const characterId = Number(readField(member, "characterId"));
+      if (
+        Number.isInteger(slot) &&
+        slot >= 1 &&
+        slot <= slotCount &&
+        Number.isInteger(characterId)
+      ) {
+        slots[slot - 1] = characterId;
       }
     }
   }
 
   return {
-    id: team ? Number(readField(team, 'id')) : null,
-    name: team ? readField(team, 'name') || '' : '',
+    id: team ? Number(readField(team, "id")) : null,
+    name: team ? readField(team, "name") || "" : "",
     mode,
-    teamType: team && isDefense(readField(team, 'teamType')) ? 'Defense' : 'Offense',
-    tips: team ? readField(team, 'tips') || '' : '',
+    teamType:
+      team && isDefense(readField(team, "teamType")) ? "Defense" : "Offense",
+    tips: team ? readField(team, "tips") || "" : "",
     slots,
     counterIds: team
-      ? teamCounters(team).map((character) => Number(readField(character, 'characterId'))).filter(Number.isInteger)
+      ? teamCounters(team)
+          .map((character) => Number(readField(character, "characterId")))
+          .filter(Number.isInteger)
       : [],
-  }
+  };
 }
 
 function TeamEditorModal({
@@ -221,97 +355,124 @@ function TeamEditorModal({
   error,
   onClose,
   onSave,
+  onDelete,
   onError,
 }) {
-  const [picker, setPicker] = useState(null)
-  const [pickerSearch, setPickerSearch] = useState('')
-  const [pickerElements, setPickerElements] = useState([])
-  const [pickerClasses, setPickerClasses] = useState([])
-  const tipsTextareaRef = useRef(null)
-  const mode = MODES.find((option) => option.key === draft.mode) ?? MODES[0]
-  const counterHeading = draft.teamType === 'Defense' ? 'Weak Again' : 'Strong Again'
-  const availableSlots = mode.slots
-  const query = pickerSearch.trim().toLocaleLowerCase()
+  const [picker, setPicker] = useState(null);
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [pickerElements, setPickerElements] = useState([]);
+  const [pickerClasses, setPickerClasses] = useState([]);
+  const tipsTextareaRef = useRef(null);
+  const mode = MODES.find((option) => option.key === draft.mode) ?? MODES[0];
+  const counterHeading =
+    draft.teamType === "Defense" ? "Weak Again" : "Strong Again";
+  const availableSlots = mode.slots;
+  const query = pickerSearch.trim().toLocaleLowerCase();
   const availableCharacters = characters.filter((character) => {
-    const name = String(readField(character, 'name') || '').toLocaleLowerCase()
-    const element = elementLabel(readField(character, 'element'))
-    const characterClass = classLabel(readField(character, 'class'))
-    if (query && !name.includes(query)) return false
-    if (pickerElements.length && !pickerElements.includes(element)) return false
-    if (pickerClasses.length && !pickerClasses.includes(characterClass)) return false
-    if (picker?.kind === 'member') {
-      const id = Number(readField(character, 'id'))
-      return !draft.slots.includes(id) || draft.slots[picker.slotIndex] === id
+    const name = String(readField(character, "name") || "").toLocaleLowerCase();
+    const element = elementLabel(readField(character, "element"));
+    const characterClass = classLabel(readField(character, "class"));
+    if (query && !name.includes(query)) return false;
+    if (pickerElements.length && !pickerElements.includes(element))
+      return false;
+    if (pickerClasses.length && !pickerClasses.includes(characterClass))
+      return false;
+    if (picker?.kind === "member") {
+      const id = Number(readField(character, "id"));
+      return !draft.slots.includes(id) || draft.slots[picker.slotIndex] === id;
     }
-    return true
-  })
+    return true;
+  });
 
   useLayoutEffect(() => {
-    const textarea = tipsTextareaRef.current
-    if (!textarea) return
+    const textarea = tipsTextareaRef.current;
+    if (!textarea) return;
 
-    textarea.style.height = 'auto'
-    textarea.style.height = `${textarea.scrollHeight}px`
-  }, [draft.tips])
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [draft.tips]);
 
   function changeMode(nextMode) {
-    const nextSlotCount = MODES.find((option) => option.key === nextMode)?.slots ?? 4
-    if (draft.slots.slice(nextSlotCount).some((characterId) => characterId !== null)) {
-      onError(`Remove the member from slot ${nextSlotCount + 1} before switching to ${nextMode === 'Guild_War' ? 'Guild War' : 'Arena'}.`)
-      return
+    const nextSlotCount =
+      MODES.find((option) => option.key === nextMode)?.slots ?? 4;
+    if (
+      draft.slots
+        .slice(nextSlotCount)
+        .some((characterId) => characterId !== null)
+    ) {
+      onError(
+        `Remove the member from slot ${nextSlotCount + 1} before switching to ${nextMode === "Guild_War" ? "Guild War" : "Arena"}.`,
+      );
+      return;
     }
-    onError('')
-    const nextSlots = Array(nextSlotCount).fill(null)
+    onError("");
+    const nextSlots = Array(nextSlotCount).fill(null);
     draft.slots.forEach((characterId, index) => {
-      if (index < nextSlots.length) nextSlots[index] = characterId
-    })
-    setDraft({ ...draft, mode: nextMode, slots: nextSlots })
+      if (index < nextSlots.length) nextSlots[index] = characterId;
+    });
+    setDraft({ ...draft, mode: nextMode, slots: nextSlots });
   }
 
   function selectCharacter(character) {
-    const characterId = Number(readField(character, 'id'))
-    if (!Number.isInteger(characterId)) return
+    const characterId = Number(readField(character, "id"));
+    if (!Number.isInteger(characterId)) return;
 
-    if (picker.kind === 'member') {
-      const slots = [...draft.slots]
-      slots[picker.slotIndex] = characterId
-      setDraft({ ...draft, slots })
-      onError('')
-      closePicker()
-      return
+    if (picker.kind === "member") {
+      const slots = [...draft.slots];
+      slots[picker.slotIndex] = characterId;
+      setDraft({ ...draft, slots });
+      onError("");
+      closePicker();
+      return;
     }
 
     const selected = draft.counterIds.includes(characterId)
       ? draft.counterIds.filter((id) => id !== characterId)
-      : [...draft.counterIds, characterId]
-    setDraft({ ...draft, counterIds: selected })
+      : [...draft.counterIds, characterId];
+    setDraft({ ...draft, counterIds: selected });
   }
 
   function openPicker(nextPicker) {
-    setPicker(nextPicker)
-    setPickerSearch('')
-    setPickerElements([])
-    setPickerClasses([])
+    setPicker(nextPicker);
+    setPickerSearch("");
+    setPickerElements([]);
+    setPickerClasses([]);
   }
 
   function closePicker() {
-    setPicker(null)
-    setPickerSearch('')
-    setPickerElements([])
-    setPickerClasses([])
+    setPicker(null);
+    setPickerSearch("");
+    setPickerElements([]);
+    setPickerClasses([]);
   }
 
   return (
-    <div className="team-editor-backdrop" onMouseDown={(event) => {
-      if (event.target === event.currentTarget && !saving) onClose()
-    }}>
-      <section className="team-editor" role="dialog" aria-modal="true" aria-labelledby="team-editor-title">
+    <div
+      className="team-editor-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !saving) onClose();
+      }}
+    >
+      <section
+        className="team-editor"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="team-editor-title"
+      >
         <header className="team-editor-header">
           <div>
-            <p className="eyebrow">{draft.id ? 'TEAM SETTINGS' : 'NEW TEAM'}</p>
-            <h2 id="team-editor-title">{draft.id ? 'Edit team' : 'Add team'}</h2>
+            <p className="eyebrow">{draft.id ? "TEAM SETTINGS" : "NEW TEAM"}</p>
+            <h2 id="team-editor-title">
+              {draft.id ? "Edit team" : "Add team"}
+            </h2>
           </div>
-          <button className="button button-quiet team-editor-close" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">
+          <button
+            className="button button-quiet team-editor-close"
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close editor"
+          >
             <X size={18} />
           </button>
         </header>
@@ -323,20 +484,34 @@ function TeamEditorModal({
               autoFocus
               maxLength={100}
               value={draft.name}
-              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              onChange={(event) =>
+                setDraft({ ...draft, name: event.target.value })
+              }
               placeholder="Enter a team name"
             />
           </label>
           <div className="team-editor-field-row">
             <label>
               Mode
-              <select value={draft.mode} onChange={(event) => changeMode(event.target.value)}>
-                {MODES.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+              <select
+                value={draft.mode}
+                onChange={(event) => changeMode(event.target.value)}
+              >
+                {MODES.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
               Team type
-              <select value={draft.teamType} onChange={(event) => setDraft({ ...draft, teamType: event.target.value })}>
+              <select
+                value={draft.teamType}
+                onChange={(event) =>
+                  setDraft({ ...draft, teamType: event.target.value })
+                }
+              >
                 <option value="Offense">Offense</option>
                 <option value="Defense">Defense</option>
               </select>
@@ -349,7 +524,9 @@ function TeamEditorModal({
               className="team-editor-tips"
               rows={3}
               value={draft.tips}
-              onChange={(event) => setDraft({ ...draft, tips: event.target.value })}
+              onChange={(event) =>
+                setDraft({ ...draft, tips: event.target.value })
+              }
               placeholder="Add team tips or comments"
             />
           </label>
@@ -359,33 +536,54 @@ function TeamEditorModal({
           <div className="team-editor-section-heading">
             <div>
               <h3>Members</h3>
-              <p>{mode.label} uses {availableSlots} member slots.</p>
+              <p>
+                {mode.label} uses {availableSlots} member slots.
+              </p>
             </div>
           </div>
           <div className="team-editor-member-slots">
             {draft.slots.map((characterId, index) => {
-              const character = characters.find((item) => Number(readField(item, 'id')) === characterId)
+              const character = characters.find(
+                (item) => Number(readField(item, "id")) === characterId,
+              );
               return (
                 <div
-                  className={`team-editor-slot ${character ? 'has-character' : ''}`}
+                  className={`team-editor-slot ${character ? "has-character" : ""}`}
                   key={`member-slot-${index + 1}`}
                 >
                   <button
                     className="team-editor-slot-select"
                     type="button"
-                    onClick={() => openPicker({ kind: 'member', slotIndex: index })}
-                    aria-label={character ? `Replace slot ${index + 1} character` : `Add character to slot ${index + 1}`}
+                    onClick={() =>
+                      openPicker({ kind: "member", slotIndex: index })
+                    }
+                    aria-label={
+                      character
+                        ? `Replace slot ${index + 1} character`
+                        : `Add character to slot ${index + 1}`
+                    }
                   >
                     {character ? (
                       <>
-                        <CharacterImage character={character} className="team-editor-portrait" />
-                        <span className="team-editor-slot-name">{readField(character, 'name')}</span>
-                        <span className="team-editor-slot-action"><Edit3 size={14} /></span>
+                        <CharacterImage
+                          character={character}
+                          className="team-editor-portrait"
+                        />
+                        <span className="team-editor-slot-name">
+                          {readField(character, "name")}
+                        </span>
+                        <span className="team-editor-slot-action">
+                          <Edit3 size={14} />
+                        </span>
                       </>
                     ) : (
                       <>
-                        <span className="team-editor-empty-icon"><Plus size={19} /></span>
-                        <span className="team-editor-slot-name">Slot {index + 1}</span>
+                        <span className="team-editor-empty-icon">
+                          <Plus size={19} />
+                        </span>
+                        <span className="team-editor-slot-name">
+                          Slot {index + 1}
+                        </span>
                       </>
                     )}
                   </button>
@@ -394,10 +592,10 @@ function TeamEditorModal({
                       className="team-editor-slot-remove"
                       type="button"
                       onClick={() => {
-                        const nextSlots = [...draft.slots]
-                        nextSlots[index] = null
-                        setDraft({ ...draft, slots: nextSlots })
-                        onError('')
+                        const nextSlots = [...draft.slots];
+                        nextSlots[index] = null;
+                        setDraft({ ...draft, slots: nextSlots });
+                        onError("");
                       }}
                       aria-label={`Remove slot ${index + 1} character`}
                     >
@@ -405,7 +603,7 @@ function TeamEditorModal({
                     </button>
                   )}
                 </div>
-              )
+              );
             })}
           </div>
         </section>
@@ -414,51 +612,117 @@ function TeamEditorModal({
           <div className="team-editor-section-heading">
             <div>
               <h3>{counterHeading}</h3>
-              <p>Add as many characters as needed.</p>
             </div>
-            <button className="button button-quiet" type="button" onClick={() => openPicker({ kind: 'counter' })}>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={() => openPicker({ kind: "counter" })}
+            >
               <Plus size={15} /> Add characters
             </button>
           </div>
           {draft.counterIds.length > 0 && (
             <div className="team-editor-counter-list">
               {draft.counterIds.map((characterId) => {
-                const character = characters.find((item) => Number(readField(item, 'id')) === characterId)
+                const character = characters.find(
+                  (item) => Number(readField(item, "id")) === characterId,
+                );
                 return (
                   <span className="team-editor-counter-chip" key={characterId}>
-                    {character && <CharacterImage character={character} className="team-editor-counter-portrait" />}
-                    <span>{character?.name ?? `Character #${characterId}`}</span>
+                    {character && (
+                      <CharacterImage
+                        character={character}
+                        className="team-editor-counter-portrait"
+                      />
+                    )}
+                    <span>
+                      {character?.name ?? `Character #${characterId}`}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => setDraft({ ...draft, counterIds: draft.counterIds.filter((id) => id !== characterId) })}
-                      aria-label={`Remove ${character?.name ?? 'counter'}`}
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          counterIds: draft.counterIds.filter(
+                            (id) => id !== characterId,
+                          ),
+                        })
+                      }
+                      aria-label={`Remove ${character?.name ?? "counter"}`}
                     >
                       <X size={13} />
                     </button>
                   </span>
-                )
+                );
               })}
             </div>
           )}
         </section>
 
-        {characterLoading && <p className="team-editor-status" role="status">Loading characters...</p>}
-        {error && <div className="error-banner" role="alert">{error}</div>}
+        {characterLoading && (
+          <p className="team-editor-status" role="status">
+            Loading characters...
+          </p>
+        )}
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
+          </div>
+        )}
         <footer className="team-editor-footer">
-          <button className="button button-quiet" type="button" onClick={onClose} disabled={saving}>Cancel</button>
-          <button className="button button-primary" type="button" onClick={onSave} disabled={saving || characterLoading}>
-            {saving ? 'Saving...' : draft.id ? 'Save changes' : 'Add team'}
+          {draft.id && (
+            <button
+              className="button button-danger"
+              type="button"
+              onClick={onDelete}
+              disabled={saving}
+            >
+              <Trash2 size={15} /> Delete
+            </button>
+          )}
+          <button
+            className="button button-quiet"
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={onSave}
+            disabled={saving || characterLoading}
+          >
+            {saving ? "Saving..." : draft.id ? "Save changes" : "Add team"}
           </button>
         </footer>
 
         {picker && (
-          <div className="team-picker-backdrop" onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closePicker()
-          }}>
-            <section className="team-picker" role="dialog" aria-modal="true" aria-labelledby="team-picker-title">
+          <div
+            className="team-picker-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closePicker();
+            }}
+          >
+            <section
+              className="team-picker"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="team-picker-title"
+            >
               <header className="team-picker-header">
-                <h3 id="team-picker-title">{picker.kind === 'member' ? `Select slot ${picker.slotIndex + 1} character` : 'Select counters'}</h3>
-                <button className="button button-quiet" type="button" onClick={closePicker} aria-label="Close character picker">
+                <h3 id="team-picker-title">
+                  {picker.kind === "member"
+                    ? `Select slot ${picker.slotIndex + 1} character`
+                    : "Select counters"}
+                </h3>
+                <button
+                  className="button button-quiet"
+                  type="button"
+                  onClick={closePicker}
+                  aria-label="Close character picker"
+                >
                   <X size={17} />
                 </button>
               </header>
@@ -470,9 +734,9 @@ function TeamEditorModal({
                 classes={pickerClasses}
                 setClasses={setPickerClasses}
                 onReset={() => {
-                  setPickerSearch('')
-                  setPickerElements([])
-                  setPickerClasses([])
+                  setPickerSearch("");
+                  setPickerElements([]);
+                  setPickerClasses([]);
                 }}
                 showCharacterFilters={false}
                 showElementFilter
@@ -483,26 +747,41 @@ function TeamEditorModal({
               />
               <div className="team-picker-list">
                 {availableCharacters.map((character) => {
-                  const characterId = Number(readField(character, 'id'))
-                  const selected = picker.kind === 'counter' && draft.counterIds.includes(characterId)
+                  const characterId = Number(readField(character, "id"));
+                  const selected =
+                    picker.kind === "counter" &&
+                    draft.counterIds.includes(characterId);
                   return (
                     <button
-                      className={`team-picker-character ${selected ? 'is-selected' : ''}`}
+                      className={`team-picker-character ${selected ? "is-selected" : ""}`}
                       key={characterId}
                       type="button"
                       onClick={() => selectCharacter(character)}
                     >
-                      <CharacterImage character={character} className="team-picker-portrait" />
-                      <span>{readField(character, 'name')}</span>
-                      {selected && <span className="team-picker-check">Selected</span>}
+                      <CharacterImage
+                        character={character}
+                        className="team-picker-portrait"
+                      />
+                      <span>{readField(character, "name")}</span>
+                      {selected && (
+                        <span className="team-picker-check">Selected</span>
+                      )}
                     </button>
-                  )
+                  );
                 })}
-                {!characterLoading && availableCharacters.length === 0 && <p className="team-editor-status">No characters found.</p>}
+                {!characterLoading && availableCharacters.length === 0 && (
+                  <p className="team-editor-status">No characters found.</p>
+                )}
               </div>
-              {picker.kind === 'counter' && (
+              {picker.kind === "counter" && (
                 <footer className="team-editor-footer">
-                  <button className="button button-primary" type="button" onClick={closePicker}>Done</button>
+                  <button
+                    className="button button-primary"
+                    type="button"
+                    onClick={closePicker}
+                  >
+                    Done
+                  </button>
                 </footer>
               )}
             </section>
@@ -510,203 +789,289 @@ function TeamEditorModal({
         )}
       </section>
     </div>
-  )
+  );
 }
 
 export default function TeamsPage() {
-  const { session } = useAuth()
-  const location = useLocation()
-  const navigationType = useNavigationType()
-  const shouldRestoreScroll = useContext(TeamsScrollRestorationContext)
-  const restoredLocationKey = useRef('')
-  const canSaveScrollPosition = useRef(navigationType !== 'POP')
-  const [teams, setTeams] = useState([])
-  const [activeMode, setActiveMode] = useState(MODES[0].key)
-  const [modeOptionsOpen, setModeOptionsOpen] = useState(false)
-  const [activeType, setActiveType] = useState('all')
-  const [sortOrder, setSortOrder] = useState('latest')
-  const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [characters, setCharacters] = useState([])
-  const [characterLoading, setCharacterLoading] = useState(false)
-  const [draft, setDraft] = useState(null)
-  const [editorError, setEditorError] = useState('')
-  const [saving, setSaving] = useState(false)
+  const { session } = useAuth();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const shouldRestoreScroll = useContext(TeamsScrollRestorationContext);
+  const restoredLocationKey = useRef("");
+  const canSaveScrollPosition = useRef(navigationType !== "POP");
+  const [teams, setTeams] = useState([]);
+  const [teamsSessionToken, setTeamsSessionToken] = useState(null);
+  const [activeMode, setActiveMode] = useState(MODES[0].key);
+  const [modeOptionsOpen, setModeOptionsOpen] = useState(false);
+  const [activeType, setActiveType] = useState("all");
+  const [sortOrder, setSortOrder] = useState("latest");
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [characters, setCharacters] = useState([]);
+  const [characterLoading, setCharacterLoading] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const [editorError, setEditorError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useLayoutEffect(() => {
-    const storageKey = `teamsScroll:${location.key}`
-    canSaveScrollPosition.current = navigationType !== 'POP'
+    const storageKey = `teamsScroll:${location.key}`;
+    canSaveScrollPosition.current = navigationType !== "POP";
     const saveScrollPosition = () => {
-      if (!canSaveScrollPosition.current) return
-      sessionStorage.setItem(storageKey, String(window.scrollY))
-    }
+      if (!canSaveScrollPosition.current) return;
+      sessionStorage.setItem(storageKey, String(window.scrollY));
+    };
 
-    window.addEventListener('scroll', saveScrollPosition, { passive: true })
-    return () => window.removeEventListener('scroll', saveScrollPosition)
-  }, [location.key, navigationType])
+    window.addEventListener("scroll", saveScrollPosition, { passive: true });
+    return () => window.removeEventListener("scroll", saveScrollPosition);
+  }, [location.key, navigationType]);
 
   useLayoutEffect(() => {
     if (
-      navigationType !== 'POP' ||
+      navigationType !== "POP" ||
       !shouldRestoreScroll ||
       loading ||
       restoredLocationKey.current === location.key
-    ) return undefined
+    )
+      return undefined;
 
-    restoredLocationKey.current = location.key
+    restoredLocationKey.current = location.key;
     const savedScrollPosition = Number(
       sessionStorage.getItem(`teamsScroll:${location.key}`),
-    )
+    );
     if (!Number.isFinite(savedScrollPosition)) {
-      canSaveScrollPosition.current = true
-      return undefined
+      canSaveScrollPosition.current = true;
+      return undefined;
     }
 
-    let frame = 0
-    let timeout
-    let expired = false
-    let observer
-    let restored = false
+    let frame = 0;
+    let timeout;
+    let expired = false;
+    let observer;
+    let restored = false;
 
     function restoreScrollPosition() {
-      if (restored) return
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      if (maxScroll < savedScrollPosition && !expired) return
+      if (restored) return;
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll < savedScrollPosition && !expired) return;
 
-      window.scrollTo(0, Math.min(savedScrollPosition, Math.max(0, maxScroll)))
+      window.scrollTo(0, Math.min(savedScrollPosition, Math.max(0, maxScroll)));
       if (Math.abs(window.scrollY - savedScrollPosition) < 2 || expired) {
-        restored = true
-        canSaveScrollPosition.current = true
-        observer?.disconnect()
-        window.clearTimeout(timeout)
+        restored = true;
+        canSaveScrollPosition.current = true;
+        observer?.disconnect();
+        window.clearTimeout(timeout);
       }
     }
 
     frame = window.requestAnimationFrame(() => {
-      restoreScrollPosition()
-      if (restored) return
-      observer = new ResizeObserver(restoreScrollPosition)
-      observer.observe(document.documentElement)
-      if (document.body) observer.observe(document.body)
+      restoreScrollPosition();
+      if (restored) return;
+      observer = new ResizeObserver(restoreScrollPosition);
+      observer.observe(document.documentElement);
+      if (document.body) observer.observe(document.body);
       timeout = window.setTimeout(() => {
-        expired = true
-        restoreScrollPosition()
-      }, 1500)
-    })
+        expired = true;
+        restoreScrollPosition();
+      }, 1500);
+    });
 
     return () => {
-      window.cancelAnimationFrame(frame)
-      window.clearTimeout(timeout)
-      observer?.disconnect()
-    }
-  }, [location.key, loading, navigationType, shouldRestoreScroll])
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+      observer?.disconnect();
+    };
+  }, [location.key, loading, navigationType, shouldRestoreScroll]);
 
   useEffect(() => {
-    let active = true
-    apiRequest('/api/team')
+    let active = true;
+    const requestSessionToken = session?.token ?? null;
+    apiRequest("/api/team", { token: session?.token })
       .then((teamList) => {
         if (!Array.isArray(teamList)) {
-          throw new Error('The Teams response from the server is invalid.')
+          throw new Error("The Teams response from the server is invalid.");
         }
-        if (active) setTeams(teamList)
+        if (active) {
+          setTeams(teamList);
+          setTeamsSessionToken(requestSessionToken);
+          setError("");
+        }
       })
       .catch((requestError) => {
-        if (active) setError(requestError.message)
+        if (active) {
+          setTeams([]);
+          setError(requestError.message);
+          setTeamsSessionToken(requestSessionToken);
+        }
       })
       .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => { active = false }
-  }, [])
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [session?.token]);
 
-  const mode = MODES.find((option) => option.key === activeMode) ?? MODES[0]
-  const lastUpdated = formatLastUpdated(readField(teams.at(-1), 'updatedAt'))
+  const teamsReadyForSession = teamsSessionToken === (session?.token ?? null);
+  const teamsForSession = useMemo(
+    () => (teamsReadyForSession ? teams : []),
+    [teams, teamsReadyForSession],
+  );
+  const mode = MODES.find((option) => option.key === activeMode) ?? MODES[0];
+  const lastUpdated = formatLastUpdated(
+    readField(teamsForSession.at(-1), "updatedAt"),
+  );
   const modeTeams = useMemo(
-    () => teams.filter((team) => modeMatches(readField(team, 'mode'), mode)),
-    [teams, mode],
-  )
+    () =>
+      teamsForSession.filter((team) =>
+        modeMatches(readField(team, "mode"), mode),
+      ),
+    [teamsForSession, mode],
+  );
   const visibleTeams = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase()
-    return modeTeams.filter((team) => {
-      const defense = isDefense(readField(team, 'teamType'))
-      if (activeType === 'offense' && defense) return false
-      if (activeType === 'defense' && !defense) return false
-      if (!query) return true
+    const query = search.trim().toLocaleLowerCase();
+    return modeTeams
+      .filter((team) => {
+        const defense = isDefense(readField(team, "teamType"));
+        if (activeType === "offense" && defense) return false;
+        if (activeType === "defense" && !defense) return false;
+        if (!query) return true;
 
-      const searchableText = [
-        readField(team, 'name'),
-        readField(team, 'tips'),
-        readField(team, 'createdBy'),
-        ...teamMembers(team).map((character) => readField(character, 'name')),
-        ...teamCounters(team).map((character) => readField(character, 'name')),
-      ].join(' ').toLocaleLowerCase()
-      return searchableText.includes(query)
-    }).sort((left, right) => {
-      const leftUpdated = new Date(readField(left, 'updatedAt') || 0).getTime()
-      const rightUpdated = new Date(readField(right, 'updatedAt') || 0).getTime()
-      return sortOrder === 'oldest'
-        ? leftUpdated - rightUpdated
-        : rightUpdated - leftUpdated
-    })
-  }, [modeTeams, activeType, search, sortOrder])
+        const searchableText = [
+          readField(team, "name"),
+          readField(team, "tips"),
+          readField(team, "createdBy"),
+          ...teamMembers(team).map((character) => readField(character, "name")),
+          ...teamCounters(team).map((character) =>
+            readField(character, "name"),
+          ),
+        ]
+          .join(" ")
+          .toLocaleLowerCase();
+        return searchableText.includes(query);
+      })
+      .sort((left, right) => {
+        const leftUpdated = new Date(
+          readField(left, "updatedAt") || 0,
+        ).getTime();
+        const rightUpdated = new Date(
+          readField(right, "updatedAt") || 0,
+        ).getTime();
+        return sortOrder === "oldest"
+          ? leftUpdated - rightUpdated
+          : rightUpdated - leftUpdated;
+      });
+  }, [modeTeams, activeType, search, sortOrder]);
 
   async function openEditor(team = null) {
-    setDraft(createTeamDraft(team, activeMode))
-    setEditorError('')
-    setCharacterLoading(true)
+    setDraft(createTeamDraft(team, activeMode));
+    setEditorError("");
+    setCharacterLoading(true);
     try {
-      const characterList = await apiRequest('/api/character')
+      const characterList = await apiRequest("/api/character");
       if (!Array.isArray(characterList)) {
-        throw new Error('The character response from the server is invalid.')
+        throw new Error("The character response from the server is invalid.");
       }
-      setCharacters(characterList)
+      setCharacters(characterList);
     } catch (requestError) {
-      setEditorError(requestError.message)
+      setEditorError(requestError.message);
     } finally {
-      setCharacterLoading(false)
+      setCharacterLoading(false);
     }
   }
 
   async function saveTeam() {
-    if (!draft || saving) return
+    if (!draft || saving) return;
     if (!draft.name.trim()) {
-      setEditorError('Team name is required.')
-      return
+      setEditorError("Team name is required.");
+      return;
     }
     if (!draft.slots.some((characterId) => characterId !== null)) {
-      setEditorError('Add at least one member to the team.')
-      return
+      setEditorError("Add at least one member to the team.");
+      return;
     }
 
-    setSaving(true)
-    setEditorError('')
+    setSaving(true);
+    setEditorError("");
     try {
       const payload = {
         name: draft.name.trim(),
-        mode: draft.mode === 'Guild_War' ? 1 : 0,
-        teamType: draft.teamType === 'Defense' ? 1 : 0,
+        mode: draft.mode === "Guild_War" ? 1 : 0,
+        teamType: draft.teamType === "Defense" ? 1 : 0,
         tips: draft.tips.trim() || null,
-        memberSlots: draft.slots.flatMap((characterId, index) => (
-          characterId === null ? [] : [{ slot: index + 1, characterId }]
-        )),
+        memberSlots: draft.slots.flatMap((characterId, index) =>
+          characterId === null ? [] : [{ slot: index + 1, characterId }],
+        ),
         counterIds: draft.counterIds,
-      }
-      const savedTeam = await apiRequest(draft.id ? `/api/team/${draft.id}` : '/api/team', {
-        method: draft.id ? 'PATCH' : 'POST',
-        token: session.token,
-        body: JSON.stringify(payload),
-      })
-      setTeams((current) => draft.id
-        ? current.map((team) => Number(readField(team, 'id')) === draft.id ? savedTeam : team)
-        : [...current, savedTeam])
-      setDraft(null)
+      };
+      const savedTeam = await apiRequest(
+        draft.id ? `/api/team/${draft.id}` : "/api/team",
+        {
+          method: draft.id ? "PATCH" : "POST",
+          token: session.token,
+          body: JSON.stringify(payload),
+        },
+      );
+      setTeams((current) =>
+        draft.id
+          ? current.map((team) =>
+              Number(readField(team, "id")) === draft.id ? savedTeam : team,
+            )
+          : [...current, savedTeam],
+      );
+      setDraft(null);
     } catch (requestError) {
-      setEditorError(requestError.message)
+      setEditorError(requestError.message);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
+
+  async function deleteTeam() {
+    if (!draft?.id || saving) return;
+    if (!window.confirm("Delete this team? This action cannot be undone."))
+      return;
+
+    setSaving(true);
+    setEditorError("");
+    try {
+      await apiRequest(`/api/team/${draft.id}`, {
+        method: "DELETE",
+        token: session.token,
+      });
+      setTeams((current) =>
+        current.filter((team) => Number(readField(team, "id")) !== draft.id),
+      );
+      setDraft(null);
+    } catch (requestError) {
+      setEditorError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleTeamDisplay(team) {
+    if (!isAdmin) return;
+    const teamId = Number(readField(team, "id"));
+    const display = readField(team, "display") !== false;
+    try {
+      const updatedTeam = await apiRequest(`/api/team/${teamId}`, {
+        method: "PATCH",
+        token: session.token,
+        body: JSON.stringify({ display: !display }),
+      });
+      setTeams((current) =>
+        current.map((item) =>
+          Number(readField(item, "id")) === teamId ? updatedTeam : item,
+        ),
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  const isAdmin = session?.role === "Admin";
 
   return (
     <div
@@ -719,7 +1084,7 @@ export default function TeamsPage() {
           sessionStorage.setItem(
             `teamsScroll:${location.key}`,
             String(window.scrollY),
-          )
+          );
         }
       }}
     >
@@ -729,7 +1094,11 @@ export default function TeamsPage() {
           <p className="page-subtitle">Last updated: {lastUpdated}</p>
         </div>
         {session && (
-          <button className="button button-primary" type="button" onClick={() => openEditor()}>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => openEditor()}
+          >
             <Plus size={16} /> Add team
           </button>
         )}
@@ -737,19 +1106,19 @@ export default function TeamsPage() {
 
       <div className="teams-mode-tabs" aria-label="Team modes">
         {MODES.map((option) => {
-          const selected = option.key === activeMode
+          const selected = option.key === activeMode;
           return (
             <button
-              className={`teams-mode-tab ${selected ? 'is-selected' : ''}`}
+              className={`teams-mode-tab ${selected ? "is-selected" : ""}`}
               key={option.key}
               type="button"
               aria-pressed={selected}
-              style={{ '--teams-mode-banner': `url("${option.banner}")` }}
+              style={{ "--teams-mode-banner": `url("${option.banner}")` }}
               onClick={() => setActiveMode(option.key)}
             >
               <span>{option.label}</span>
             </button>
-          )
+          );
         })}
       </div>
 
@@ -757,20 +1126,20 @@ export default function TeamsPage() {
         <button
           type="button"
           className="tier-list-tab tier-list-current is-selected has-category-image"
-          style={{ '--tier-list-image': `url("${mode.banner}")` }}
+          style={{ "--tier-list-image": `url("${mode.banner}")` }}
           aria-expanded={modeOptionsOpen}
           aria-controls="teams-mode-options"
           onClick={() => setModeOptionsOpen((open) => !open)}
         >
           <span>{mode.label}</span>
           <ChevronDown
-            className={`tier-list-chevron${modeOptionsOpen ? ' is-open' : ''}`}
+            className={`tier-list-chevron${modeOptionsOpen ? " is-open" : ""}`}
             size={18}
             aria-hidden="true"
           />
         </button>
         <div
-          className={`tier-list-options${modeOptionsOpen ? ' is-open' : ''}`}
+          className={`tier-list-options${modeOptionsOpen ? " is-open" : ""}`}
           id="teams-mode-options"
           role="group"
           aria-label="Choose a team mode"
@@ -780,10 +1149,10 @@ export default function TeamsPage() {
               className="tier-list-tab tier-list-option has-category-image"
               key={option.key}
               type="button"
-              style={{ '--tier-list-image': `url("${option.banner}")` }}
+              style={{ "--tier-list-image": `url("${option.banner}")` }}
               onClick={() => {
-                setActiveMode(option.key)
-                setModeOptionsOpen(false)
+                setActiveMode(option.key);
+                setModeOptionsOpen(false);
               }}
             >
               <span>{option.label}</span>
@@ -798,7 +1167,11 @@ export default function TeamsPage() {
         teamType={activeType}
         setTeamType={setActiveType}
         sortOrder={sortOrder}
-        onToggleSortOrder={() => setSortOrder((current) => current === 'latest' ? 'oldest' : 'latest')}
+        onToggleSortOrder={() =>
+          setSortOrder((current) =>
+            current === "latest" ? "oldest" : "latest",
+          )
+        }
         showCharacterFilters={false}
         filterLabel="Team filters"
         searchLabel="Search teams"
@@ -806,36 +1179,50 @@ export default function TeamsPage() {
         summaryLabel="teams"
         visibleCount={visibleTeams.length}
         onReset={() => {
-          setSearch('')
-          setActiveType('all')
-          setSortOrder('latest')
+          setSearch("");
+          setActiveType("all");
+          setSortOrder("latest");
         }}
       />
 
-      {error && <div className="error-banner" role="alert">{error}</div>}
+      {teamsReadyForSession && error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
-      {loading ? (
-        <div className="loading-state" role="status">Loading teams...</div>
+      {loading || !teamsReadyForSession ? (
+        <div className="loading-state" role="status">
+          Loading teams...
+        </div>
       ) : error ? null : visibleTeams.length ? (
         <div className="teams-grid">
           {visibleTeams.map((team, index) => (
             <TeamCard
-              key={readField(team, 'id') ?? `${readField(team, 'name')}-${index}`}
+              key={
+                readField(team, "id") ?? `${readField(team, "name")}-${index}`
+              }
               team={team}
               slots={mode.slots}
-              canEdit={Boolean(session)}
+              canEdit={readField(team, "canManage") === true}
+              isAdmin={isAdmin}
               onEdit={openEditor}
+              onToggleDisplay={toggleTeamDisplay}
             />
           ))}
         </div>
       ) : (
         <div className="teams-empty">
           <Users size={27} aria-hidden="true" />
-          <h2>{search || activeType !== 'all' ? 'No teams found' : `No ${mode.label} teams yet`}</h2>
+          <h2>
+            {search || activeType !== "all"
+              ? "No teams found"
+              : `No ${mode.label} teams yet`}
+          </h2>
           <p>
-            {search || activeType !== 'all'
-              ? 'Try changing your search or filters.'
-              : 'Teams for this mode will appear here.'}
+            {search || activeType !== "all"
+              ? "Try changing your search or filters."
+              : "Teams for this mode will appear here."}
           </p>
         </div>
       )}
@@ -847,11 +1234,14 @@ export default function TeamsPage() {
           characterLoading={characterLoading}
           saving={saving}
           error={editorError}
-          onClose={() => { if (!saving) setDraft(null) }}
+          onClose={() => {
+            if (!saving) setDraft(null);
+          }}
           onSave={saveTeam}
+          onDelete={deleteTeam}
           onError={setEditorError}
         />
       )}
     </div>
-  )
+  );
 }

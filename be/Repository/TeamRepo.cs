@@ -86,9 +86,22 @@ namespace be.Repository
             return team;
         }
 
-        public async Task<List<Team>> GetAllAsync()
+        public async Task<List<Team>> GetAllAsync(string? creatorUserId, bool isAdmin)
         {
-            return await _context.Teams.Include(t => t.TeamMembers).ThenInclude(tm => tm.Character).Include(t => t.TeamCounters).ThenInclude(tm => tm.Character).ToListAsync();
+            var query = _context.Teams.AsQueryable();
+            if (!isAdmin)
+            {
+                query = query.Where(team =>
+                    team.Display ||
+                    (creatorUserId != null && team.CreatorUserId == creatorUserId));
+            }
+
+            return await query
+                .Include(team => team.TeamMembers)
+                .ThenInclude(member => member.Character)
+                .Include(team => team.TeamCounters)
+                .ThenInclude(counter => counter.Character)
+                .ToListAsync();
         }
 
         public async Task<Team?> UpdateAsync(int TeamId, UpdateTeamDto dto)
@@ -117,6 +130,10 @@ namespace be.Repository
             if (dto.Tips != null)
             {
                 team.Tips = dto.Tips;
+            }
+            if (dto.Display.HasValue)
+            {
+                team.Display = dto.Display.Value;
             }
             team.UpdatedAt = DateTime.UtcNow;
 

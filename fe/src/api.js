@@ -4,6 +4,10 @@ const API_BASE_URL = (
   || ''
 ).replace(/\/+$/, '')
 
+export function apiUrl(path) {
+  return `${API_BASE_URL}${path}`
+}
+
 async function readError(response) {
   const text = await response.text()
   if (!text) return `Request failed (${response.status})`
@@ -27,7 +31,7 @@ export async function apiRequest(path, { token, ...options } = {}) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers,
   })

@@ -14,6 +14,8 @@ namespace be.Models
         public TeamType TeamType { get; set; }
         public string? Tips { get; set; }
         public string? CreatedBy { get; set; }
+        public string? CreatorUserId { get; set; }
+        public bool Display { get; set; } = true;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         [Length(1, 4)]
         public List<TeamMember> TeamMembers { get; set; } = new();

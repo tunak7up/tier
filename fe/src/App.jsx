@@ -73,7 +73,7 @@ function AdminOnly() {
   const { session } = useAuth();
   const location = useLocation();
 
-  if (!session) {
+  if (session?.role !== "Admin") {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   return <Outlet />;
@@ -91,13 +91,15 @@ function SiteLayout() {
           aria-label="Ark Re:Code home"
           onClick={() => window.scrollTo(0, 0)}
         >
-          <img
-            className="brand-logo"
-            src="/ArkReCodeLogo-v2.webp"
-            alt="ArkRecode"
-            width="512"
-            height="125"
-          />
+          <picture className="brand-logo-picture">
+            <img
+              className="brand-logo"
+              src="/ArkReCodeLogo-v2.webp"
+              alt="ArkRecode"
+              width="512"
+              height="125"
+            />
+          </picture>
         </Link>
         <nav className="header-nav" aria-label="Main navigation">
           <NavLink
@@ -122,17 +124,19 @@ function SiteLayout() {
           >
             Teams
           </NavLink>
-          {session && (
-            <>
-              <Link to="/admin/characters/new" className="nav-link">
-                Add character
-              </Link>
-            </>
+          {session?.role === "Admin" && (
+            <Link to="/admin/characters/new" className="nav-link">
+              Add character
+            </Link>
           )}
         </nav>
+        {!session && (
+          <Link className="login-link" to="/login">
+            <LogIn size={16} /> Login
+          </Link>
+        )}
         {session && (
           <div className="header-account">
-            <span className="admin-chip">ADMIN</span>
             <span className="account-name">{session.userName}</span>
             <button
               className="icon-button"
@@ -152,11 +156,6 @@ function SiteLayout() {
         <span>
           <Activity size={14} /> Ark Re:Code Tier List
         </span>
-        {!session && (
-          <Link className="login-link" to="/login">
-            <LogIn size={16} /> Login
-          </Link>
-        )}
         <Link to="/" className="footer-link">
           Back to tier list <ArrowRight size={13} />
         </Link>

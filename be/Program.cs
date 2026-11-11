@@ -8,7 +8,10 @@ using be.Services;
 
 // using be.Repository;
 // using be.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.CodeAnalysis.Options;
 using Microsoft.EntityFrameworkCore;
@@ -62,15 +65,81 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequiredLength = 8;
 }).AddEntityFrameworkStores<ApplicationDBContext>();
 
+var google = builder.Configuration.GetSection("Authentication:Google");
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme =
-    options.DefaultChallengeScheme =
-    options.DefaultForbidScheme =
-    options.DefaultScheme =
-    options.DefaultSignInScheme =
-    options.DefaultSignOutScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(options =>
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultSignInScheme = "External";
+    options.DefaultSignOutScheme = "External";
+})
+.AddCookie("External", options =>
+{
+    options.Cookie.Name = "tier-google-external";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    options.SlidingExpiration = false;
+})
+.AddGoogle(options =>
+{
+    options.ClientId = google["ClientId"]!;
+    options.ClientSecret = google["ClientSecret"]!;
+    options.CallbackPath = "/signin-google";
+    options.SignInScheme = "External";
+    options.Events.OnCreatingTicket = context =>
+    {
+        var hasVerificationStatus = false;
+        var isEmailVerified = false;
+        foreach (var propertyName in new[] { "verified_email", "email_verified" })
+        {
+            if (!context.User.TryGetProperty(propertyName, out var value))
+            {
+                continue;
+            }
+
+            if (value.ValueKind == System.Text.Json.JsonValueKind.True ||
+                (value.ValueKind == System.Text.Json.JsonValueKind.String &&
+                 bool.TryParse(value.GetString(), out var parsedValue) &&
+                 parsedValue))
+            {
+                isEmailVerified = true;
+                hasVerificationStatus = true;
+                break;
+            }
+
+            if (value.ValueKind == System.Text.Json.JsonValueKind.False ||
+                (value.ValueKind == System.Text.Json.JsonValueKind.String &&
+                 bool.TryParse(value.GetString(), out _)))
+            {
+                hasVerificationStatus = true;
+            }
+        }
+
+        if (hasVerificationStatus)
+        {
+            context.Identity?.AddClaim(new System.Security.Claims.Claim(
+                "email_verified",
+                isEmailVerified ? "true" : "false"));
+        }
+
+        return Task.CompletedTask;
+    };
+})
+.AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -136,6 +205,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+app.UseForwardedHeaders();
+
 //auto create admin account when start, customize here
 using (var scope = app.Services.CreateScope())
 {

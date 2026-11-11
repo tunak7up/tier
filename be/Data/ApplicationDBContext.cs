@@ -25,6 +25,10 @@ namespace be.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            builder.Entity<Team>()
+                .Property(team => team.Display)
+                .HasDefaultValue(true);
+
             //tranh lap
             builder.Entity<TierRating>()
             .HasIndex(t => new { t.CharacterId, t.TierListId, t.CategoryPve, t.CategoryPvp })

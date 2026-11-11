@@ -14,29 +14,57 @@ function decodeToken(token) {
   }
 }
 
-function isAdmin(token) {
+function tokenRoles(token) {
   const payload = decodeToken(token)
-  if (!payload) return false
-  if (payload.exp && payload.exp * 1000 <= Date.now()) return false
+  if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) return []
 
-  const roles = [
+  return [
     payload.role,
     payload.roles,
     payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
   ]
     .flat()
     .filter(Boolean)
+    .map((role) => String(role).toLowerCase())
+}
 
-  return roles.some((role) => String(role).toLowerCase() === 'admin')
+function isAuthenticated(token) {
+  return tokenRoles(token).some((role) => role === 'admin' || role === 'user')
 }
 
 function readSession() {
   try {
     const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
-    return session?.token && isAdmin(session.token) ? session : null
+    if (!session?.token || !isAuthenticated(session.token)) return null
+
+    const payload = decodeToken(session.token)
+    const roles = tokenRoles(session.token)
+    return {
+      ...session,
+      userId: session.userId || payload?.sub || '',
+      role: roles.includes('admin') ? 'Admin' : 'User',
+    }
   } catch {
     return null
   }
+}
+
+function saveSession(token, userName, email) {
+  if (!token || !isAuthenticated(token)) {
+    throw new Error('Không thể xác thực tài khoản này.')
+  }
+
+  const claims = decodeToken(token)
+  const roles = tokenRoles(token)
+  const nextSession = {
+    token,
+    userName: userName || claims?.given_name || 'Admin',
+    email: email || claims?.email || '',
+    userId: claims?.sub || '',
+    role: roles.includes('admin') ? 'Admin' : 'User',
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
+  return nextSession
 }
 
 export function AuthProvider({ children }) {
@@ -48,16 +76,17 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ userName, password }),
     })
     const token = result.token ?? result.Token
-    if (!token || !isAdmin(token)) {
-      throw new Error('Tài khoản này không có quyền quản trị.')
-    }
-
-    const nextSession = {
+    const nextSession = saveSession(
       token,
-      userName: result.userName ?? result.UserName ?? userName,
-      email: result.email ?? result.Email ?? '',
-    }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
+      result.userName ?? result.UserName ?? userName,
+      result.email ?? result.Email ?? '',
+    )
+    setSession(nextSession)
+    return nextSession
+  }
+
+  function loginWithGoogleToken(token) {
+    const nextSession = saveSession(token)
     setSession(nextSession)
     return nextSession
   }
@@ -68,7 +97,7 @@ export function AuthProvider({ children }) {
   }
 
   const value = useMemo(
-    () => ({ session, login, logout }),
+    () => ({ session, login, loginWithGoogleToken, logout }),
     [session],
   )
 

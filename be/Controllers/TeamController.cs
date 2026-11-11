@@ -32,12 +32,19 @@ namespace be.Controllers
             {
                 return BadRequest(ModelState);
             }
-            var Teams = await _teamRepo.GetAllAsync();
-            var teamDtos = Teams.Select(t => t.ToDtoFromTeam()).ToList();
+            var Teams = await _teamRepo.GetAllAsync(
+                User.GetCurrentUserId(),
+                User.IsInRole("Admin"));
+            var userId = User.GetCurrentUserId();
+            var isAdmin = User.IsInRole("Admin");
+            var teamDtos = Teams
+                .Select(team => team.ToDtoFromTeam(
+                    isAdmin || (userId != null && team.CreatorUserId == userId)))
+                .ToList();
             return Ok(teamDtos);
         }
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> Create([FromBody] CreateTeamDto dto)
         {
             if (!ModelState.IsValid)
@@ -78,14 +85,21 @@ namespace be.Controllers
                 return NotFound($"In CounterIds List, Characters with Id: {string.Join(", ", checkCounterIds)} not found");
             }
             var team = dto.ToTeamFromCreateDto(User.GetCurrentUsername());
+            team.CreatorUserId = User.GetCurrentUserId();
+            var isAdmin = User.IsInRole("Admin");
+            if (!isAdmin && string.IsNullOrWhiteSpace(team.CreatorUserId))
+            {
+                return Unauthorized();
+            }
+            team.Display = isAdmin;
             team = await _teamRepo.AddCharacterAsync(team, memberSlots, dto.CounterIds);
             await _teamRepo.CreateAsync(team);
-            return Ok(team.ToDtoFromTeam());
+            return Ok(team.ToDtoFromTeam(canManage: true));
         }
 
         [HttpPatch]
         [Route("{id:int}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateTeamDto dto)
         {
             if (!ModelState.IsValid)
@@ -108,6 +122,15 @@ namespace be.Controllers
             if (currentTeam == null)
             {
                 return NotFound("Team not found");
+            }
+            var isAdmin = User.IsInRole("Admin");
+            if (!isAdmin && currentTeam.CreatorUserId != User.GetCurrentUserId())
+            {
+                return Forbid();
+            }
+            if (!isAdmin && dto.Display.HasValue)
+            {
+                return Forbid();
             }
             var targetMode = dto.Mode ?? currentTeam.Mode;
             var memberSlots = dto.MemberSlots
@@ -146,17 +169,28 @@ namespace be.Controllers
             {
                 return NotFound("Team not found");
             }
-            return Ok(team.ToDtoFromTeam());
+            return Ok(team.ToDtoFromTeam(canManage: true));
         }
         [HttpDelete]
         [Route("{id:int}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
+            var currentTeam = await _teamRepo.GetByIdAsync(id);
+            if (currentTeam == null)
+            {
+                return NotFound($"Team {id} Not Found");
+            }
+            if (!User.IsInRole("Admin") &&
+                currentTeam.CreatorUserId != User.GetCurrentUserId())
+            {
+                return Forbid();
+            }
+
             var team = await _teamRepo.DeleteAsync(id);
             if (team == null)
             {
