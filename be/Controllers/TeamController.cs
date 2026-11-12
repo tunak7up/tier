@@ -32,11 +32,9 @@ namespace be.Controllers
             {
                 return BadRequest(ModelState);
             }
-            var Teams = await _teamRepo.GetAllAsync(
-                User.GetCurrentUserId(),
-                User.IsInRole("Admin"));
             var userId = User.GetCurrentUserId();
             var isAdmin = User.IsInRole("Admin");
+            var Teams = await _teamRepo.GetAllAsync(userId, isAdmin);
             var teamDtos = Teams
                 .Select(team => team.ToDtoFromTeam(
                     isAdmin || (userId != null && team.CreatorUserId == userId)))

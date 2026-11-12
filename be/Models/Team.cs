@@ -19,7 +19,7 @@ namespace be.Models
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         [Length(1, 4)]
         public List<TeamMember> TeamMembers { get; set; } = new();
-        public List<TeamCounter> TeamCounters { get; set; } = new(); //this list mean your team weak again which ones if TeamType is Defense and strong again which ones if TeamType is Offense
+        public List<TeamCounter> TeamCounters { get; set; } = new(); //this list mean your team weak Against which ones if TeamType is Defense and strong Against which ones if TeamType is Offense
     }
     public class TeamMember
     {

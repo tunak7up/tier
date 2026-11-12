@@ -43,6 +43,8 @@ const MODES = [
   },
 ];
 
+const MAX_TEAM_COUNTERS = 12;
+
 function normalizeEnum(value) {
   return String(value ?? "")
     .replace(/[\s_-]/g, "")
@@ -156,7 +158,7 @@ function TeamCard({ team, slots, canEdit, isAdmin, onEdit, onToggleDisplay }) {
     ...members.map((member) => Number(readField(member, "slot")) || 0),
   );
   const tips = readField(team, "tips");
-  const counterHeading = defense ? "Weak Again" : "Strong Again";
+  const counterHeading = defense ? "Weak Against" : "Strong Against";
 
   return (
     <article
@@ -365,7 +367,8 @@ function TeamEditorModal({
   const tipsTextareaRef = useRef(null);
   const mode = MODES.find((option) => option.key === draft.mode) ?? MODES[0];
   const counterHeading =
-    draft.teamType === "Defense" ? "Weak Again" : "Strong Again";
+    draft.teamType === "Defense" ? "Weak Against" : "Strong Against";
+  const counterLimitReached = draft.counterIds.length >= MAX_TEAM_COUNTERS;
   const availableSlots = mode.slots;
   const query = pickerSearch.trim().toLocaleLowerCase();
   const availableCharacters = characters.filter((character) => {
@@ -426,7 +429,10 @@ function TeamEditorModal({
       return;
     }
 
-    const selected = draft.counterIds.includes(characterId)
+    const alreadySelected = draft.counterIds.includes(characterId);
+    if (!alreadySelected && counterLimitReached) return;
+
+    const selected = alreadySelected
       ? draft.counterIds.filter((id) => id !== characterId)
       : [...draft.counterIds, characterId];
     setDraft({ ...draft, counterIds: selected });
@@ -612,6 +618,9 @@ function TeamEditorModal({
           <div className="team-editor-section-heading">
             <div>
               <h3>{counterHeading}</h3>
+              <span className="team-editor-counter-count">
+                {draft.counterIds.length}/{MAX_TEAM_COUNTERS} selected
+              </span>
             </div>
             <button
               className="button button-quiet"
@@ -756,6 +765,11 @@ function TeamEditorModal({
                       className={`team-picker-character ${selected ? "is-selected" : ""}`}
                       key={characterId}
                       type="button"
+                      disabled={
+                        picker.kind === "counter" &&
+                        !selected &&
+                        counterLimitReached
+                      }
                       onClick={() => selectCharacter(character)}
                     >
                       <CharacterImage
@@ -773,6 +787,13 @@ function TeamEditorModal({
                   <p className="team-editor-status">No characters found.</p>
                 )}
               </div>
+              {picker.kind === "counter" &&
+                counterLimitReached && (
+                  <p className="team-editor-status" role="status">
+                    Maximum of {MAX_TEAM_COUNTERS} counters selected. Remove a
+                    selected counter to choose another.
+                  </p>
+              )}
               {picker.kind === "counter" && (
                 <footer className="team-editor-footer">
                   <button
