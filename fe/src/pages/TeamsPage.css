@@ -37,7 +37,7 @@
 .team-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .team-section-heading h3, .team-comments h3 { margin: 0; color: #344054; font-size: 12px; font-weight: 700; }
 .team-comments h3 { font-size: 16px; }
-.team-character-list { display: grid; width: min(100%, 470px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.team-character-list, .team-counter-list { display: grid; width: 100%; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
 .team-character { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 7px; color: #344054; text-align: center; }
 .team-character:hover { color: #168dca; }
 .team-character-orbit { position: relative; display: block; width: min(100%, 76px); aspect-ratio: 1; }
@@ -47,8 +47,8 @@
 .team-character.is-empty { color: #667085; }
 .team-character.is-empty .team-character-orbit { display: grid; place-items: center; }
 .team-empty-orbit { display: grid; width: 100%; height: 100%; place-items: center; border: 2px solid #d0d5dd; border-radius: 50%; background: #f8fafc; }
-.team-counter-list { display: grid; width: min(100%, 470px); grid-template-columns: repeat(var(--team-counter-count), calc((100% - 24px) / 4)); gap: 12px 8px; }
 .team-character.is-counter .team-character-orbit { width: min(100%, 76px); }
+.team-character .character-card-rarity { right: 3px; bottom: 3px; padding: 1px 3px; font-size: 8px; line-height: 1; }
 .team-no-counters { margin: 0; color: #667085; font-size: 10px; }
 .team-comments { min-width: 0; padding: 16px 18px; border-left: 1px solid #e8ebef; }
 .team-comments-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -91,7 +91,6 @@
 .team-editor-counter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px 4px 4px; border: 1px solid #d0d5dd; border-radius: 20px; color: #344054; background: #f9fafb; font-size: 11px; }
 .team-editor-counter-portrait, .team-editor-counter-chip .character-placeholder { width: 27px; height: 27px; flex: 0 0 auto; border: 1px solid #d0d5dd; border-radius: 50%; background: #eef2f6; object-fit: cover; object-position: center 24%; }
 .team-editor-counter-chip button { display: grid; width: 19px; height: 19px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #667085; background: transparent; cursor: pointer; }
-.team-editor-counter-count { display: block; margin-top: 4px; color: #667085; font-size: 11px; }
 .team-editor-status { margin: 12px 0; color: #667085; font-size: 12px; }
 .team-editor-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #eaecf0; }
 .team-editor-footer .button-danger { margin-right: auto; }
@@ -158,5 +157,6 @@
   .team-card-actions { position: absolute; z-index: 2; right: 12px; bottom: 10px; }
   .team-card-header .team-edit-button-mobile { display: inline-flex; min-height: 32px; padding: 0 9px; }
   .team-card-actions .team-edit-button-desktop { display: none; }
-  .team-character-list { max-width: 100%; }
+  .team-character-list, .team-counter-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .team-character .character-card-rarity { font-size: 7px; }
 }

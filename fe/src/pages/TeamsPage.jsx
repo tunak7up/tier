@@ -219,10 +219,7 @@ function TeamCard({ team, slots, canEdit, isAdmin, onEdit, onToggleDisplay }) {
             <h3>{counterHeading}</h3>
           </div>
           {counters.length ? (
-            <div
-              className="team-counter-list"
-              style={{ "--team-counter-count": counters.length }}
-            >
+            <div className="team-counter-list">
               {counters.map((character, index) => (
                 <CharacterIcon
                   key={
@@ -618,9 +615,6 @@ function TeamEditorModal({
           <div className="team-editor-section-heading">
             <div>
               <h3>{counterHeading}</h3>
-              <span className="team-editor-counter-count">
-                {draft.counterIds.length}/{MAX_TEAM_COUNTERS} selected
-              </span>
             </div>
             <button
               className="button button-quiet"
