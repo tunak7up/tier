@@ -48,7 +48,7 @@
 .team-character.is-empty .team-character-orbit { display: grid; place-items: center; }
 .team-empty-orbit { display: grid; width: 100%; height: 100%; place-items: center; border: 2px solid #d0d5dd; border-radius: 50%; background: #f8fafc; }
 .team-character.is-counter .team-character-orbit { width: min(100%, 76px); }
-.team-character .character-card-rarity { right: 3px; bottom: 3px; padding: 1px 3px; font-size: 8px; line-height: 1; }
+.team-character .character-card-rarity { right: 3px; bottom: 3px; padding: 1px 3px; font-size: 9px; line-height: 1; }
 .team-no-counters { margin: 0; color: #667085; font-size: 10px; }
 .team-comments { min-width: 0; padding: 16px 18px; border-left: 1px solid #e8ebef; }
 .team-comments-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
