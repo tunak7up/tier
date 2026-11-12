@@ -9,6 +9,7 @@ using be.Interfaces;
 using be.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Logging;
 
@@ -43,6 +44,7 @@ namespace be.Controllers
         }
         [HttpPost]
         [Authorize(Roles = "Admin,User")]
+        [EnableRateLimiting("post-limit")]
         public async Task<IActionResult> Create([FromBody] CreateTeamDto dto)
         {
             if (!ModelState.IsValid)

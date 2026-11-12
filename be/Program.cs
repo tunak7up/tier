@@ -18,6 +18,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using be.Extensions;
 
 var envFile = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
               == "Development"
@@ -154,6 +158,37 @@ builder.Services.AddAuthentication(options =>
     };
 }
 );
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("post-limit", httpContext =>
+    {
+        // Ưu tiên userId, nếu chưa đăng nhập thì dùng IP
+        var key = httpContext.User.GetCurrentUserId()
+                  ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                  ?? "anonymous";
+
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,                    // so request toi da
+            Window = TimeSpan.FromDays(1),   // trong 1 ngay
+            QueueLimit = 0                      // tu choi ngay khi vuot gioi han
+        });
+    });
+
+    options.OnRejected = async (context, ct) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "You have created too many teams today, try again tommorow." }, ct);
+    };
+});
+
 //add new scope here
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICharacterRepo, CharacterRepo>();
@@ -299,7 +334,7 @@ app.UseCors("Frontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
-
 
 app.Run();
