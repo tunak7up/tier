@@ -816,7 +816,13 @@ export default function TeamsPage() {
   const canSaveScrollPosition = useRef(navigationType !== "POP");
   const [teams, setTeams] = useState([]);
   const [teamsSessionToken, setTeamsSessionToken] = useState(null);
-  const [activeMode, setActiveMode] = useState(MODES[0].key);
+  const [activeMode, setActiveMode] = useState(() => {
+    if (navigationType === "POP") {
+      const savedMode = sessionStorage.getItem(`teamsMode:${location.key}`);
+      if (MODES.some((option) => option.key === savedMode)) return savedMode;
+    }
+    return MODES[0].key;
+  });
   const [modeOptionsOpen, setModeOptionsOpen] = useState(false);
   const [activeType, setActiveType] = useState("all");
   const [sortOrder, setSortOrder] = useState("latest");
@@ -1100,6 +1106,7 @@ export default function TeamsPage() {
             `teamsScroll:${location.key}`,
             String(window.scrollY),
           );
+          sessionStorage.setItem(`teamsMode:${location.key}`, activeMode);
         }
       }}
     >
