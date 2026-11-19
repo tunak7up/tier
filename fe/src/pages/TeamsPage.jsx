@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -17,7 +18,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from "react-router-dom";
 import { apiRequest } from "../api";
 import { useAuth } from "../auth-context";
 import { TeamsScrollRestorationContext } from "../scroll-restoration-context";
@@ -810,9 +816,11 @@ function TeamEditorModal({
 export default function TeamsPage() {
   const { session } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const navigationType = useNavigationType();
   const shouldRestoreScroll = useContext(TeamsScrollRestorationContext);
   const restoredLocationKey = useRef("");
+  const openedAddTeamLocation = useRef("");
   const canSaveScrollPosition = useRef(navigationType !== "POP");
   const [teams, setTeams] = useState([]);
   const [teamsSessionToken, setTeamsSessionToken] = useState(null);
@@ -985,7 +993,7 @@ export default function TeamsPage() {
       });
   }, [modeTeams, activeType, search, sortOrder]);
 
-  async function openEditor(team = null) {
+  const openEditor = useCallback(async (team = null) => {
     setDraft(createTeamDraft(team, activeMode));
     setEditorError("");
     setCharacterLoading(true);
@@ -1000,7 +1008,21 @@ export default function TeamsPage() {
     } finally {
       setCharacterLoading(false);
     }
-  }
+  }, [activeMode]);
+
+  useEffect(() => {
+    if (
+      !session ||
+      location.state?.openAddTeam !== true ||
+      openedAddTeamLocation.current === location.key
+    ) {
+      return;
+    }
+
+    openedAddTeamLocation.current = location.key;
+    navigate("/teams", { replace: true });
+    openEditor();
+  }, [location.key, location.state, navigate, openEditor, session]);
 
   async function saveTeam() {
     if (!draft || saving) return;
@@ -1115,15 +1137,19 @@ export default function TeamsPage() {
           <h1>Team</h1>
           <p className="page-subtitle">Last updated: {lastUpdated}</p>
         </div>
-        {session && (
-          <button
-            className="button button-primary"
-            type="button"
-            onClick={() => openEditor()}
-          >
-            <Plus size={16} /> Add team
-          </button>
-        )}
+        <button
+          className="button button-primary"
+          type="button"
+          onClick={() => {
+            if (session) {
+              openEditor();
+            } else {
+              navigate("/login", { state: { openAddTeam: true } });
+            }
+          }}
+        >
+          <Plus size={16} /> Add team
+        </button>
       </div>
 
       <div className="teams-mode-tabs" aria-label="Team modes">

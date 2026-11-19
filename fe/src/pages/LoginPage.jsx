@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { apiUrl } from '../api'
 import { useAuth } from '../auth-context'
 
+const PENDING_ADD_TEAM_KEY = 'tier-pending-add-team'
+
 export default function LoginPage() {
   const { login, loginWithGoogleToken } = useAuth()
   const navigate = useNavigate()
@@ -22,7 +24,13 @@ export default function LoginPage() {
 
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get('token')
-    if (!token || handledGoogleToken.current === token) return
+    if (!token) {
+      if (!location.state?.openAddTeam && !googleError) {
+        sessionStorage.removeItem(PENDING_ADD_TEAM_KEY)
+      }
+      return
+    }
+    if (handledGoogleToken.current === token) return
 
     handledGoogleToken.current = token
     window.history.replaceState(
@@ -32,11 +40,28 @@ export default function LoginPage() {
     )
     try {
       loginWithGoogleToken(token)
-      navigate('/', { replace: true })
+      const shouldOpenAddTeam = location.state?.openAddTeam === true
+        || sessionStorage.getItem(PENDING_ADD_TEAM_KEY) === 'true'
+      sessionStorage.removeItem(PENDING_ADD_TEAM_KEY)
+      navigate(
+        shouldOpenAddTeam ? '/teams' : '/',
+        {
+          replace: true,
+          ...(shouldOpenAddTeam ? { state: { openAddTeam: true } } : {}),
+        },
+      )
     } catch {
       navigate('/login?googleError=google_login_failed', { replace: true })
     }
-  }, [location.hash, location.pathname, location.search, loginWithGoogleToken, navigate])
+  }, [
+    googleError,
+    location.hash,
+    location.pathname,
+    location.search,
+    location.state,
+    loginWithGoogleToken,
+    navigate,
+  ])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -44,7 +69,16 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(userName.trim(), password)
-      navigate('/', { replace: true })
+      const shouldOpenAddTeam = location.state?.openAddTeam === true
+        || sessionStorage.getItem(PENDING_ADD_TEAM_KEY) === 'true'
+      sessionStorage.removeItem(PENDING_ADD_TEAM_KEY)
+      navigate(
+        shouldOpenAddTeam ? '/teams' : '/',
+        {
+          replace: true,
+          ...(shouldOpenAddTeam ? { state: { openAddTeam: true } } : {}),
+        },
+      )
     } catch (loginError) {
       setError(loginError.message)
     } finally {
@@ -96,7 +130,12 @@ export default function LoginPage() {
             className="gsi-material-button"
             type="button"
             disabled={submitting}
-            onClick={() => window.location.assign(apiUrl('/api/account/google-login'))}
+            onClick={() => {
+              if (location.state?.openAddTeam) {
+                sessionStorage.setItem(PENDING_ADD_TEAM_KEY, 'true')
+              }
+              window.location.assign(apiUrl('/api/account/google-login'))
+            }}
           >
             <span className="gsi-material-button-state" />
             <span className="gsi-material-button-content-wrapper">
