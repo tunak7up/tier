@@ -11,10 +11,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
-      POSTGRES_HOST: host.docker.internal
+      POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - tier-db
     ports:
       - "127.0.0.1:${API_PORT:-5242}:8080"
     volumes:
@@ -47,3 +48,9 @@ services:
       - fe
 volumes:
   uploads:
+
+networks:
+  default: {}
+  tier-db:
+    external: true
+    name: tier-db

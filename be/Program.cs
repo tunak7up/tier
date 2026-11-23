@@ -172,7 +172,7 @@ builder.Services.AddRateLimiter(options =>
 
         return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = 30,                    // so request toi da
+            PermitLimit = 25,                    // so request toi da
             Window = TimeSpan.FromDays(1),   // trong 1 ngay
             QueueLimit = 0                      // tu choi ngay khi vuot gioi han
         });

@@ -17,6 +17,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - tier-db
 
 volumes:
   pgdata:
+
+networks:
+  tier-db:
+    external: true
+    name: tier-db
