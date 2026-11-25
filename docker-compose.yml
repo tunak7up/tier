@@ -26,6 +26,7 @@ services:
     build:
       context: ./fe
       dockerfile: Dockerfile
+      no_cache: true
       args:
         SITEMAP_BASE_URL: ${SITEMAP_BASE_URL:-https://arkrecodetier.id.vn}
         SITEMAP_API_URL: ${SITEMAP_API_URL:-https://arkrecodetier.id.vn/api/character}
