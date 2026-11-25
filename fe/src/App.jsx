@@ -131,7 +131,7 @@ function SiteLayout() {
           )}
         </nav>
         {!session && (
-          <Link className="login-link" to="/login">
+          <Link className="login-link header-login-link" to="/login">
             <LogIn size={16} /> Login
           </Link>
         )}
@@ -156,6 +156,11 @@ function SiteLayout() {
         <span>
           <Activity size={14} /> Ark Re:Code Tier List
         </span>
+        {!session && (
+          <Link className="footer-login-link" to="/login">
+            <LogIn size={13} /> Login
+          </Link>
+        )}
         <Link to="/" className="footer-link">
           Back to tier list <ArrowRight size={13} />
         </Link>

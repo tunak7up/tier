@@ -35,7 +35,7 @@
 }
 
 .brand, .header-nav, .header-account, .login-link, .brand-mark,
-.nav-link, .site-footer span, .footer-link,
+.nav-link, .site-footer span, .footer-link, .footer-login-link,
 .changelog-toggle, .changelog-label, .changelog-toggle-text,
 .changelog-change, .filter-label, .filter-icon-group, .icon-options,
 .rarity-options, .filter-summary, .button, .info-tag, .form-success,
@@ -372,6 +372,8 @@
 .site-footer span { gap: 7px; }
 .footer-link { gap: 6px; color: #8e949e; }
 .footer-link:hover { color: #56bbed; }
+.footer-login-link { display: none; gap: 5px; color: #667085; }
+.footer-login-link:hover { color: #168dca; }
 
 .login-page { position: relative; display: grid; min-height: min(720px, calc(100vh - 122px)); place-items: center; overflow: hidden; }
 .login-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -632,7 +634,8 @@
   .nav-link { padding: 8px 7px; font-size: 10px; }
   .header-account { gap: 7px; }
   .account-name { display: none; }
-  .login-link { gap: 5px; font-size: 10px; white-space: nowrap; }
+  .header-login-link { display: none; }
+  .footer-login-link { display: inline-flex; font-size: 9px; white-space: nowrap; }
   .page-content { width: calc(100% - 28px); }
   .tier-page, .admin-page, .character-detail-page, .characters-page { padding: 28px 0 36px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
