@@ -97,6 +97,17 @@
 
 .page-content { width: min(1450px, calc(100% - 56px)); margin: 0 auto; flex: 1; }
 .tier-page, .admin-page, .character-detail-page, .characters-page { padding: 40px 0 54px; }
+.privacy-page { width: min(820px, 100%); margin: 0 auto; padding: 48px 0 64px; color: #d7dbe2; line-height: 1.7; }
+.privacy-heading { margin-bottom: 36px; }
+.privacy-heading .eyebrow { margin-bottom: 9px; }
+.privacy-heading h1 { margin: 0; color: #f5f6f8; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.04em; line-height: 1.15; }
+.privacy-updated { margin: 12px 0 0; color: #9297a3; font-size: 13px; }
+.privacy-page section { margin-top: 28px; }
+.privacy-page h2 { margin: 0 0 10px; color: #f0f2f5; font-size: 18px; font-weight: 700; }
+.privacy-page p, .privacy-page ul { margin: 0 0 12px; color: #b7bdc7; font-size: 14px; }
+.privacy-page ul { display: grid; gap: 9px; padding-left: 22px; }
+.privacy-page a { color: #56bbed; text-decoration: underline; text-underline-offset: 3px; }
+.privacy-page a:hover { color: #8bd5fa; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
 .eyebrow {
   margin: 0 0 8px;
@@ -370,6 +381,7 @@
 
 .site-footer { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 max(28px, calc((100vw - 1450px) / 2)); border-top: 1px solid rgba(255, 255, 255, .07); color: #777d87; font-size: 10px; }
 .site-footer span { gap: 7px; }
+.footer-links { display: flex; align-items: center; gap: 14px; }
 .footer-link { gap: 6px; color: #8e949e; }
 .footer-link:hover { color: #56bbed; }
 .footer-login-link { display: none; gap: 5px; color: #667085; }
@@ -636,8 +648,13 @@
   .account-name { display: none; }
   .header-login-link { display: none; }
   .footer-login-link { display: inline-flex; font-size: 9px; white-space: nowrap; }
+  .footer-links { gap: 8px; }
   .page-content { width: calc(100% - 28px); }
   .tier-page, .admin-page, .character-detail-page, .characters-page { padding: 28px 0 36px; }
+  .privacy-page { padding: 32px 0 44px; }
+  .privacy-page section { margin-top: 24px; }
+  .privacy-page h2 { font-size: 16px; }
+  .privacy-page p, .privacy-page ul { font-size: 13px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   .heading-action { align-self: flex-start; }
   .page-heading h1 { font-size: 30px; }
@@ -866,6 +883,11 @@
 .site-footer { border-top-color: #e6e9ee; color: #778190; }
 .footer-link { color: #667085; }
 .footer-link:hover { color: #168dca; }
+.privacy-page { color: #263241; }
+.privacy-heading h1, .privacy-page h2 { color: #263241; }
+.privacy-updated, .privacy-page p, .privacy-page ul { color: #475467; }
+.privacy-page a { color: #168dca; }
+.privacy-page a:hover { color: #106c9c; }
 
 .login-page { background: #fff; }
 .backdrop-grid { opacity: .4; background-image: linear-gradient(rgba(139, 172, 195, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 172, 195, .12) 1px, transparent 1px); }

@@ -32,7 +32,8 @@ namespace be.Repository
 
         public async Task<List<TierRatingLog>> GetAllAsync()
         {
-            return await _context.TierRatingLogs.ToListAsync();
+            var fromDate = DateTime.UtcNow.AddDays(-28);
+            return await _context.TierRatingLogs.Where(l => l.ChangedAt >= fromDate).ToListAsync();
         }
     }
 }

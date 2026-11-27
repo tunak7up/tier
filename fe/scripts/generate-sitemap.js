@@ -37,6 +37,7 @@ const urls = [
   new URL('/', baseUrl).toString(),
   new URL('/characters', baseUrl).toString(),
   new URL('/teams', baseUrl).toString(),
+  new URL('/privacy-policy', baseUrl).toString(),
   ...new Set(
     characters
       .map(characterSlug)

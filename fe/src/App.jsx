@@ -10,7 +10,7 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router-dom";
-import { Activity, ArrowRight, LogIn, LogOut } from "lucide-react";
+import { ArrowRight, LogIn, LogOut } from "lucide-react";
 import { AuthProvider } from "./auth";
 import { useAuth } from "./auth-context";
 import { WEB_TITLE } from "./constants";
@@ -18,6 +18,7 @@ import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharactersPage from "./pages/CharactersPage";
 import LoginPage from "./pages/LoginPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TierListPage from "./pages/TierListPage";
 import TeamsPage from "./pages/TeamsPage";
 import {
@@ -154,16 +155,21 @@ function SiteLayout() {
       </main>
       <footer className="site-footer">
         <span>
-          <Activity size={14} /> Ark Re:Code Tier List
+          Ark Re:Code Tier List
         </span>
         {!session && (
           <Link className="footer-login-link" to="/login">
             <LogIn size={13} /> Login
           </Link>
         )}
-        <Link to="/" className="footer-link">
-          Back to tier list <ArrowRight size={13} />
-        </Link>
+        <nav className="footer-links" aria-label="Footer navigation">
+          <Link to="/privacy-policy" className="footer-link">
+            Privacy Policy
+          </Link>
+          <Link to="/" className="footer-link">
+            Back to tier list <ArrowRight size={13} />
+          </Link>
+        </nav>
       </footer>
     </div>
   );
@@ -180,6 +186,7 @@ function AppRoutes() {
       "/characters": "Characters",
       "/teams": "Teams",
       "/login": "Login",
+      "/privacy-policy": "Privacy Policy",
       "/admin/characters/new": "Add character",
     };
     const pageName = pageNames[path];
@@ -195,6 +202,10 @@ function AppRoutes() {
             <Route path="characters" element={<CharactersPage />} />
             <Route path="teams" element={<TeamsPage />} />
             <Route path="login" element={<LoginPage />} />
+            <Route
+              path="privacy-policy"
+              element={<PrivacyPolicyPage />}
+            />
             <Route
               path="characters/:characterId"
               element={<CharacterDetailPage />}
