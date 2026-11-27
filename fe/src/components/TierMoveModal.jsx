@@ -54,7 +54,11 @@ export default function TierMoveModal({
             <CharacterImage character={pendingMove.character} className="modal-char-image" />
             <div className="modal-char-info">
               <h4>{readField(pendingMove.character, 'name')}</h4>
-              <span className="muted-copy">{pendingMove.category.name}</span>
+              <span className="muted-copy">
+                {pendingMove.isCategoryChange
+                  ? `${pendingMove.fromCategory.name} → ${pendingMove.category.name}`
+                  : pendingMove.category.name}
+              </span>
               <div className="modal-tier-change">
                 <span className={`tier-pill tier-${pendingMove.fromTier.toLowerCase()}`}>
                   {tierDisplayLabel(pendingMove.fromTier)}

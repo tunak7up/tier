@@ -1007,6 +1007,8 @@
 .changelog-character-name { display: inline; color: #f0cb4a; font-size: 14px; font-weight: 700; }
 a.changelog-character-name:hover { color: #ffe27e; text-decoration: underline; }
 .changelog-colon { margin-right: 4px; color: #f1f2f4; }
+.changelog-category-tier-movement, .changelog-category-tier { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.changelog-category-movement { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
 .changelog-tier-movement { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
 .changelog-tier-movement .tier-pill { min-width: 23px; height: 21px; font-size: 10px; }
 .changelog-tier-movement .change-arrow { color: #f1f2f4; }

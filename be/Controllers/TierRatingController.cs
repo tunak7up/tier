@@ -61,9 +61,11 @@ namespace be.Controllers
             {
                 return BadRequest(ModelState);
             }
-            if (!Enum.IsDefined(dto.Tier) || !HasValidCategory(dto.CategoryPve, dto.CategoryPVP))
+            if (!Enum.IsDefined(dto.Tier)
+                || !HasValidCategory(dto.CategoryPve, dto.CategoryPVP)
+                || !HasValidPreviousRating(dto.OldTier, dto.OldCategoryPve, dto.OldCategoryPvp))
             {
-                return BadRequest("Provide a valid tier and exactly one valid category.");
+                return BadRequest("Provide a valid tier and exactly one valid category for both the new rating and any previous rating.");
             }
             if (await _characterRepo.GetByIdAsync(characterId) == null)
             {
@@ -76,7 +78,12 @@ namespace be.Controllers
             var tierRating = dto.ToTierRatingFromCreateDto();
             tierRating.CharacterId = characterId;
             tierRating.TierListId = tierlistid;
-            await _tierRatingRepo.CreateAsync(tierRating, dto.Reason ?? "");
+            await _tierRatingRepo.CreateAsync(
+                tierRating,
+                dto.Reason ?? "",
+                dto.OldTier,
+                dto.OldCategoryPve,
+                dto.OldCategoryPvp);
             return Ok(tierRating.ToDtoFromTierRating());
         }
         [HttpPatch]
@@ -117,6 +124,15 @@ namespace be.Controllers
             return categoryPve.HasValue != categoryPvp.HasValue
                 && (!categoryPve.HasValue || Enum.IsDefined(categoryPve.Value))
                 && (!categoryPvp.HasValue || Enum.IsDefined(categoryPvp.Value));
+        }
+
+        private static bool HasValidPreviousRating(Tier? tier, CategoryPVE? categoryPve, CategoryPVP? categoryPvp)
+        {
+            var hasPreviousRating = tier.HasValue || categoryPve.HasValue || categoryPvp.HasValue;
+            return !hasPreviousRating
+                || (tier.HasValue
+                    && Enum.IsDefined(tier.Value)
+                    && HasValidCategory(categoryPve, categoryPvp));
         }
 
         [HttpDelete]

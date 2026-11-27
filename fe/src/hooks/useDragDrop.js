@@ -170,7 +170,28 @@ export function useDragDrop({
     if (fromCategoryId && fromCategoryId !== category.id) {
       if (!event.currentTarget.closest('.tier-board-desktop')) return
       if (!fromCategory || fromCategory.id !== fromCategoryId) return
-      changeCategory(character, fromTier, fromCategory, category)
+      const existingTargetRating = (ratingsByList[selectedListId] ?? []).some(
+        (rating) => String(readField(rating, 'characterId')) === String(charId)
+          && ratingMatchesCategory(rating, category),
+      )
+      if (existingTargetRating) {
+        setError(`${readField(character, 'name') || 'Character'} already has a rating in ${category.name}.`)
+        return
+      }
+      const move = {
+        character,
+        fromTier: fromTier || 'Unranked',
+        toTier: targetTier,
+        fromCategory,
+        category,
+        isCategoryChange: true,
+        reason: '',
+      }
+      if (showReasonPrompt) {
+        setPendingMove(move)
+      } else {
+        changeCategory(move)
+      }
       return
     }
 
@@ -260,7 +281,15 @@ export function useDragDrop({
     }
   }
 
-  async function changeCategory(character, fromTier, fromCategory, toCategory) {
+  async function changeCategory(move) {
+    const {
+      character,
+      fromTier,
+      toTier,
+      fromCategory,
+      category: toCategory,
+      reason,
+    } = move
     const characterId = String(normalizeId(character))
     const currentRatings = ratingsByList[selectedListId] ?? []
     const existingTargetRating = currentRatings.find(
@@ -272,8 +301,12 @@ export function useDragDrop({
       return
     }
 
-    const tierIndex = TIERS.indexOf(fromTier)
-    if (tierIndex === -1) return
+    const oldTierIndex = TIERS.indexOf(fromTier)
+    const targetTierIndex = TIERS.indexOf(toTier)
+    if (oldTierIndex === -1 || targetTierIndex === -1) {
+      setError('Invalid source or destination tier specified.')
+      return
+    }
     if (!session?.token) {
       setError('You must be logged in as an admin to change a rating category.')
       return
@@ -301,7 +334,10 @@ export function useDragDrop({
         method: 'POST',
         token: session.token,
         body: JSON.stringify({
-          tier: tierIndex,
+          tier: targetTierIndex,
+          oldTier: oldTierIndex,
+          reason: reason.trim() || null,
+          [fromCategory.field === 'categoryPve' ? 'oldCategoryPve' : 'oldCategoryPvp']: fromCategory.value,
           [toCategory.field]: toCategory.value,
         }),
       })
@@ -318,10 +354,12 @@ export function useDragDrop({
       }))
 
       refreshLogs()
+      setPendingMove(null)
       const name = readField(character, 'name') || 'Character'
       setNotice(`Moved ${name} from ${fromCategory.name} to ${toCategory.name}.`)
       setTimeout(() => setNotice(''), 4500)
     } catch (requestError) {
+      if (sourceDeleted) setPendingMove(null)
       setError(
         sourceDeleted
           ? `The rating was removed from ${fromCategory.name}, but could not be added to ${toCategory.name}: ${requestError.message}`
@@ -393,7 +431,11 @@ export function useDragDrop({
   async function handleConfirmMove(event) {
     if (event) event.preventDefault()
     if (!pendingMove) return
-    await saveMove(pendingMove)
+    if (pendingMove.isCategoryChange) {
+      await changeCategory(pendingMove)
+    } else {
+      await saveMove(pendingMove)
+    }
   }
 
   return {

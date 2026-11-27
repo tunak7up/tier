@@ -19,13 +19,20 @@ namespace be.Repository
             _context = context;
         }
 
-        public async Task<TierRating> CreateAsync(TierRating tierRating, string reason)
+        public async Task<TierRating> CreateAsync(
+            TierRating tierRating,
+            string reason,
+            Tier? oldTier = null,
+            CategoryPVE? oldCategoryPve = null,
+            CategoryPVP? oldCategoryPvp = null)
         {
             await _context.TierRatings.AddAsync(tierRating);
             var tierRatingLog = new TierRatingLog
             {
-                OldTier = null,
+                OldTier = oldTier,
                 NewTier = tierRating.Tier,
+                OldCategoryPve = oldCategoryPve,
+                OldCategoryPvp = oldCategoryPvp,
                 CategoryPve = tierRating.CategoryPve,
                 CategoryPvp = tierRating.CategoryPvp,
                 Reason = reason,
@@ -98,6 +105,8 @@ namespace be.Repository
                 OldTier = tierRating.Tier,
                 CategoryPve = tierRating.CategoryPve,
                 CategoryPvp = tierRating.CategoryPvp,
+                OldCategoryPve = tierRating.CategoryPve,
+                OldCategoryPvp = tierRating.CategoryPvp,
                 Reason = dto.Reason,
                 CharacterId = characterId,
                 TierListId = tierListId

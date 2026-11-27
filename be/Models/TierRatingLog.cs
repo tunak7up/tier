@@ -11,6 +11,8 @@ namespace be.Models
 
         public Tier? OldTier { get; set; } // null khi nhân vật mới được xếp hạng lần đầu
         public Tier NewTier { get; set; }
+        public CategoryPVP? OldCategoryPvp { get; set; }
+        public CategoryPVE? OldCategoryPve { get; set; }
         public CategoryPVP? CategoryPvp { get; set; }
         public CategoryPVE? CategoryPve { get; set; }
         public string? Reason { get; set; }

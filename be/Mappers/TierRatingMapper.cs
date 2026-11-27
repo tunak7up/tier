@@ -39,6 +39,8 @@ namespace be.Mappers
                 Id = log.Id,
                 OldTier = log.OldTier,
                 NewTier = log.NewTier,
+                OldCategoryPve = log.OldCategoryPve.ToString() ?? "",
+                OldCategoryPvp = log.OldCategoryPvp.ToString() ?? "",
                 CategoryPve = log.CategoryPve.ToString() ?? "",
                 CategoryPvp = log.CategoryPvp.ToString() ?? "",
                 Reason = log.Reason,

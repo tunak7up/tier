@@ -1,19 +1,34 @@
-import { Link } from 'react-router-dom'
-import CharacterImage from './CharacterImage'
-import { categoryDisplayLabel, characterPath, normalizeId, tierDisplayLabel, tierLabel, TIERS } from '../constants'
-import { readField } from '../utils/formatters'
+import { Link } from "react-router-dom";
+import CharacterImage from "./CharacterImage";
+import {
+  categoryDisplayLabel,
+  characterPath,
+  normalizeId,
+  tierDisplayLabel,
+  tierLabel,
+  TIERS,
+} from "../constants";
+import { readField } from "../utils/formatters";
 
 export default function RatingLog({ log, characters }) {
-  const characterId = readField(log, 'characterId')
-  const character = characters.find((item) => String(normalizeId(item)) === String(characterId))
-  const characterName = character?.name ?? character?.Name ?? `Character #${characterId}`
-  const oldTier = readField(log, 'oldTier')
-  const newTier = readField(log, 'newTier')
-  const oldTierLabel = oldTier == null ? null : tierLabel(oldTier)
-  const newTierLabel = tierLabel(newTier)
-  const category = readField(log, 'categoryPve') || readField(log, 'categoryPvp')
-  const moved = oldTierLabel !== newTierLabel
-  const movedUp = moved && TIERS.indexOf(newTierLabel) < TIERS.indexOf(oldTierLabel)
+  const characterId = readField(log, "characterId");
+  const character = characters.find(
+    (item) => String(normalizeId(item)) === String(characterId),
+  );
+  const characterName =
+    character?.name ?? character?.Name ?? `Character #${characterId}`;
+  const oldTier = readField(log, "oldTier");
+  const newTier = readField(log, "newTier");
+  const oldTierLabel = oldTier == null ? null : tierLabel(oldTier);
+  const newTierLabel = tierLabel(newTier);
+  const oldCategory =
+    readField(log, "oldCategoryPve") || readField(log, "oldCategoryPvp");
+  const category =
+    readField(log, "categoryPve") || readField(log, "categoryPvp");
+  const categoryChanged = oldCategory && category && oldCategory !== category;
+  const moved = oldTierLabel !== newTierLabel;
+  const movedUp =
+    moved && TIERS.indexOf(newTierLabel) < TIERS.indexOf(oldTierLabel);
 
   return (
     <li className="changelog-item">
@@ -24,10 +39,16 @@ export default function RatingLog({ log, characters }) {
           state={{ fromTierList: true }}
           aria-label={`View ${characterName}`}
         >
-          <CharacterImage character={character} className="changelog-portrait" />
+          <CharacterImage
+            character={character}
+            className="changelog-portrait"
+          />
         </Link>
       ) : (
-        <span className="changelog-character-image changelog-character-fallback" aria-hidden="true">
+        <span
+          className="changelog-character-image changelog-character-fallback"
+          aria-hidden="true"
+        >
           {characterName.slice(0, 1).toUpperCase()}
         </span>
       )}
@@ -42,30 +63,100 @@ export default function RatingLog({ log, characters }) {
               {characterName}
             </Link>
           ) : (
-            <strong className="changelog-character-name">{characterName}</strong>
+            <strong className="changelog-character-name">
+              {characterName}
+            </strong>
           )}
           <span className="changelog-colon">:</span>
-          {category && <span className="changelog-category">{categoryDisplayLabel(category)}</span>}
-          {oldTierLabel ? (
-            <span className="changelog-tier-movement">
-              <span className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}>{tierDisplayLabel(oldTierLabel)}</span>
-              <span className="change-arrow">→</span>
-              <span className={`tier-pill tier-${newTierLabel.toLowerCase()}`}>{tierDisplayLabel(newTierLabel)}</span>
-              {moved && (
-                <span className={`changelog-movement-indicator ${movedUp ? 'moved-up' : 'moved-down'}`}>
-                  {movedUp ? '↑' : '↓'}
+          {categoryChanged && oldTierLabel ? (
+            <span className="changelog-category-tier-movement">
+              <span className="changelog-category-tier">
+                <span className="changelog-category">
+                  {categoryDisplayLabel(oldCategory)}
                 </span>
-              )}
+                <span
+                  className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}
+                >
+                  {tierDisplayLabel(oldTierLabel)}
+                </span>
+              </span>
+              <span className="change-arrow">→</span>
+              <span className="changelog-category-tier">
+                <span className="changelog-category">
+                  {categoryDisplayLabel(category)}
+                </span>
+                <span
+                  className={`tier-pill tier-${newTierLabel.toLowerCase()}`}
+                >
+                  {tierDisplayLabel(newTierLabel)}
+                </span>
+                {moved && (
+                  <span
+                    className={`changelog-movement-indicator ${movedUp ? "moved-up" : "moved-down"}`}
+                  >
+                    {movedUp ? "↑" : "↓"}
+                  </span>
+                )}
+              </span>
             </span>
           ) : (
             <>
-              <span className="changelog-new-tier">Added as {tierDisplayLabel(newTierLabel)}</span>
-              <span className="changelog-new-badge">NEW</span>
+              {categoryChanged ? (
+                <span className="changelog-category-movement">
+                  <span className="changelog-category">
+                    {categoryDisplayLabel(oldCategory)}
+                  </span>
+                  <span className="change-arrow">→</span>
+                  <span className="changelog-category">
+                    {categoryDisplayLabel(category)}
+                  </span>
+                </span>
+              ) : (
+                category && (
+                  <>
+                    <span className="changelog-category">
+                      {categoryDisplayLabel(category)}
+                    </span>
+                    {" "}
+                  </>
+                )
+              )}
+              {oldTierLabel ? (
+                <span className="changelog-tier-movement">
+                  <span
+                    className={`tier-pill tier-${oldTierLabel.toLowerCase()}`}
+                  >
+                    {tierDisplayLabel(oldTierLabel)}
+                  </span>
+                  <span className="change-arrow">→</span>
+                  <span
+                    className={`tier-pill tier-${newTierLabel.toLowerCase()}`}
+                  >
+                    {tierDisplayLabel(newTierLabel)}
+                  </span>
+                  {moved && (
+                    <span
+                      className={`changelog-movement-indicator ${movedUp ? "moved-up" : "moved-down"}`}
+                    >
+                      {movedUp ? "↑" : "↓"}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <>
+                  <span className="changelog-new-tier">
+                    Added as {tierDisplayLabel(newTierLabel)}
+                  </span>
+                  <span className="changelog-new-badge">NEW</span>
+                </>
+              )}
             </>
           )}
         </div>
-        {readField(log, 'reason') && <p className="changelog-reason">{readField(log, 'reason')}</p>}
+        {readField(log, "reason") && (
+          <p className="changelog-reason">{readField(log, "reason")}</p>
+        )}
       </div>
     </li>
-  )
+  );
 }

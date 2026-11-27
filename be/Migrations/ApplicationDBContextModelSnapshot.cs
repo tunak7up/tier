@@ -468,6 +468,12 @@ namespace be.Migrations
                     b.Property<int>("NewTier")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("OldCategoryPve")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("OldCategoryPvp")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("OldTier")
                         .HasColumnType("integer");
 

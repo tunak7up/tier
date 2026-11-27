@@ -8,5 +8,5 @@ dotnet new webapi -o be
 docker compose up -d --build
 
 #create database
-dotnet ef migrations add teameditApplication
+dotnet ef migrations add changeLog
 dotnet ef database update
