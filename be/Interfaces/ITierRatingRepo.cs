@@ -19,6 +19,6 @@ namespace be.Interfaces
         Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query);
         Task<TierRating?> UpdateAsync(int characterId, int tierListId, UpdateTierRatingQueryObject query, UpdateTierRatingDto dto);
         Task<int> DeleteAllAsync();
-        Task<TierRating?> DeleteAsync(int characterId, int tierListId, DeleteTierRatingQueryObject query);
+        Task<int> DeleteAsync(int characterId, int tierListId, DeleteTierRatingQueryObject query);
     }
 }

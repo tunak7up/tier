@@ -26,7 +26,13 @@ export function useDragDrop({
   const [dragOverTier, setDragOverTier] = useState(null)
   const [pendingMove, setPendingMove] = useState(null)
   const [savingMove, setSavingMove] = useState(false)
+  const [deletingTarget, setDeletingTarget] = useState(null)
   const dragPointer = useRef(null)
+  const noticeTimeoutRef = useRef(null)
+
+  useEffect(() => () => {
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current)
+  }, [])
 
   useEffect(() => {
     if (!draggedData) return undefined
@@ -36,11 +42,12 @@ export function useDragDrop({
     const edgeSize = 72
 
     function updatePointer(event) {
+      const target = event.target instanceof Element ? event.target : null
       dragPointer.current = {
         x: event.clientX,
         y: event.clientY,
-        board: event.target instanceof Element
-          ? event.target.closest('.tier-board-scroll')
+        board: target && !target.closest('.tier-delete-dropzone')
+          ? target.closest('.tier-board-scroll')
           : null,
       }
       if (!frameId) frameId = requestAnimationFrame(scrollAtPointer)
@@ -106,7 +113,7 @@ export function useDragDrop({
   const draggedCharId = draggedData ? String(normalizeId(draggedData.character)) : null
 
   function handleDragStart(event, character, fromTier, category) {
-    if (!isEditMode) return
+    if (!isEditMode || savingMove) return
     const charId = String(normalizeId(character))
     event.dataTransfer.setData('application/json', JSON.stringify({
       characterId: charId,
@@ -225,6 +232,11 @@ export function useDragDrop({
     if (dragOverTier !== 'delete') setDragOverTier('delete')
   }
 
+  function handleDeleteDragLeave(event) {
+    if (event.currentTarget.contains(event.relatedTarget)) return
+    if (dragOverTier === 'delete') setDragOverTier(null)
+  }
+
   async function handleDeleteDrop(event) {
     event.preventDefault()
     setDragOverTier(null)
@@ -246,20 +258,33 @@ export function useDragDrop({
     if (!charId && draggedData?.character) {
       charId = String(normalizeId(draggedData.character))
     }
-    if (!charId || !fromCategoryId || !draggedData?.category) return
+    const sourceCategory = draggedData?.category
+    if (!charId || !fromCategoryId || !sourceCategory) return
     if (!session?.token) {
       setError('You must be logged in as an admin to remove a tier rating.')
       return
     }
 
     const character = characters.find((item) => String(normalizeId(item)) === String(charId))
-    if (!character || draggedData.category.id !== fromCategoryId) return
+    if (!character || sourceCategory.id !== fromCategoryId) return
 
+    const name = readField(character, 'name') || 'Character'
+    if (noticeTimeoutRef.current) {
+      clearTimeout(noticeTimeoutRef.current)
+      noticeTimeoutRef.current = null
+    }
+    setNotice('')
     setSavingMove(true)
+    setDeletingTarget({
+      characterId: String(charId),
+      categoryId: sourceCategory.id,
+      characterName: name,
+      categoryName: sourceCategory.name,
+    })
     setError('')
     try {
       await apiRequest(
-        `/api/tierlist/${selectedListId}/character/${encodeURIComponent(charId)}?${draggedData.category.field}=${draggedData.category.value}`,
+        `/api/tierlist/${selectedListId}/character/${encodeURIComponent(charId)}?${sourceCategory.field}=${sourceCategory.value}`,
         { method: 'DELETE', token: session.token },
       )
 
@@ -267,16 +292,19 @@ export function useDragDrop({
         ...current,
         [selectedListId]: (current[selectedListId] ?? []).filter(
           (rating) => String(readField(rating, 'characterId')) !== String(charId)
-            || !ratingMatchesCategory(rating, draggedData.category),
+            || !ratingMatchesCategory(rating, sourceCategory),
         ),
       }))
 
-      const name = readField(character, 'name') || 'Character'
-      setNotice(`Removed ${name} from ${draggedData.category.name}.`)
-      setTimeout(() => setNotice(''), 4500)
+      setNotice(`Removed ${name} from ${sourceCategory.name}.`)
+      noticeTimeoutRef.current = setTimeout(() => {
+        setNotice('')
+        noticeTimeoutRef.current = null
+      }, 4500)
     } catch (requestError) {
       setError(requestError.message || 'Failed to remove the tier rating.')
     } finally {
+      setDeletingTarget(null)
       setSavingMove(false)
     }
   }
@@ -438,12 +466,14 @@ export function useDragDrop({
     pendingMove,
     setPendingMove,
     savingMove,
+    deletingTarget,
     handleDragStart,
     handleDragEnd,
     handleDragOver,
     handleDragLeave,
     handleDrop,
     handleDeleteDragOver,
+    handleDeleteDragLeave,
     handleDeleteDrop,
     handleConfirmMove,
   }

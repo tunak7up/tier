@@ -31,6 +31,11 @@ namespace be.Repository
             return await _context.TierLists.OrderBy(t => t.Id).ToListAsync();
         }
 
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await _context.TierLists.AnyAsync(t => t.Id == id);
+        }
+
         public async Task<TierList?> GetByIdAsync(int id)
         {
             return await _context.TierLists.FirstOrDefaultAsync(t => t.Id == id);

@@ -12,6 +12,7 @@ namespace be.Interfaces
     {
         Task<TierList> CreateAsync(TierList tierList);
         Task<List<TierList>> GetAllAsync();
+        Task<bool> ExistsAsync(int id);
         Task<TierList?> GetByIdAsync(int id);
         Task<TierList?> UpdateAsync(int id, UpdateTierListDto dto);
     }

@@ -51,22 +51,26 @@ namespace be.Repository
             return deleted;
         }
 
-        public async Task<TierRating?> DeleteAsync(int characterId, int tierListId, DeleteTierRatingQueryObject query)
+        public async Task<int> DeleteAsync(int characterId, int tierListId, DeleteTierRatingQueryObject query)
         {
-            var tierRating = await _context.TierRatings.FirstOrDefaultAsync(t =>
+            var tierRatings = _context.TierRatings.Where(t =>
                 t.CharacterId == characterId
-                && t.TierListId == tierListId
-                && (
-                    (query.CategoryPve.HasValue && t.CategoryPve == query.CategoryPve && t.CategoryPvp == null)
-                    || (query.CategoryPvp.HasValue && t.CategoryPvp == query.CategoryPvp && t.CategoryPve == null)
-                ));
-            if (tierRating == null)
+                && t.TierListId == tierListId);
+
+            if (query.CategoryPve.HasValue)
             {
-                return null;
+                tierRatings = tierRatings.Where(t => t.CategoryPve == query.CategoryPve && t.CategoryPvp == null);
             }
-            _context.TierRatings.Remove(tierRating);
-            await _context.SaveChangesAsync();
-            return tierRating;
+            else if (query.CategoryPvp.HasValue)
+            {
+                tierRatings = tierRatings.Where(t => t.CategoryPvp == query.CategoryPvp && t.CategoryPve == null);
+            }
+            else
+            {
+                return 0;
+            }
+
+            return await tierRatings.ExecuteDeleteAsync();
         }
 
         public async Task<List<TierRating>> GetAllAsync(TierRatingQueryObject query)

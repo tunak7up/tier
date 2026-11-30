@@ -1,6 +1,6 @@
-import { Search, Trash2 } from 'lucide-react'
-import CharacterCard from './CharacterCard'
-import { normalizeId, tierDisplayLabel, TIERS } from '../constants'
+import { LoaderCircle, Search, Trash2 } from "lucide-react";
+import CharacterCard from "./CharacterCard";
+import { normalizeId, tierDisplayLabel, TIERS } from "../constants";
 
 /**
  * Renders a desktop category matrix and a vertically stacked mobile board.
@@ -12,7 +12,9 @@ import { normalizeId, tierDisplayLabel, TIERS } from '../constants'
  *   isEditMode          – boolean
  *   draggedCharId       – string | null
  *   dragOverTier        – string | null
+ *   deletingTarget      – { characterId, categoryId, characterName, categoryName } | null
  *   onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop
+ *   onDeleteDragOver, onDeleteDragLeave, onDeleteDrop
  *   onResetFilters      – called when "Clear filters" is clicked
  */
 export default function TierBoard({
@@ -23,65 +25,83 @@ export default function TierBoard({
   isEditMode,
   draggedCharId,
   dragOverTier,
+  deletingTarget,
   onDragStart,
   onDragEnd,
   onDragOver,
   onDragLeave,
   onDrop,
   onDeleteDragOver,
+  onDeleteDragLeave,
   onDeleteDrop,
   onResetFilters,
 }) {
-  const categoryCount = categories.length
+  const categoryCount = categories.length;
   const unrankedCharacters = visibleCharacters.filter((character) => {
-    const characterId = String(normalizeId(character))
+    const characterId = String(normalizeId(character));
     const hasAnyRating = categories.some((category) =>
       ratingsByCategory.get(category.id)?.has(characterId),
-    )
-    const hasMissingCategory = categories.some((category) =>
-      !ratingsByCategory.get(category.id)?.has(characterId),
-    )
-    return !hasAnyRating || (isEditMode && searchActive && hasMissingCategory)
-  })
+    );
+    const hasMissingCategory = categories.some(
+      (category) => !ratingsByCategory.get(category.id)?.has(characterId),
+    );
+    return !hasAnyRating || (isEditMode && searchActive && hasMissingCategory);
+  });
 
-  function renderCharacters(characters, tier, category, className = '', key) {
-    const isTargetHover = isEditMode && dragOverTier === `${category?.id}:${tier}`
+  function renderCharacters(characters, tier, category, className = "", key) {
+    const isTargetHover =
+      isEditMode && dragOverTier === `${category?.id}:${tier}`;
     return (
       <div
         key={key}
-        className={`tier-category-cell ${className} ${isTargetHover ? 'tier-drop-hover' : ''}`}
-        onDragOver={category ? (event) => onDragOver(event, tier, category) : undefined}
-        onDragLeave={category ? (event) => onDragLeave(event, tier, category) : undefined}
+        className={`tier-category-cell ${className} ${isTargetHover ? "tier-drop-hover" : ""}`}
+        onDragOver={
+          category ? (event) => onDragOver(event, tier, category) : undefined
+        }
+        onDragLeave={
+          category ? (event) => onDragLeave(event, tier, category) : undefined
+        }
         onDrop={category ? (event) => onDrop(event, tier, category) : undefined}
       >
         {characters.map((character) => {
-          const charId = String(normalizeId(character))
+          const charId = String(normalizeId(character));
+          const isDeleting = Boolean(
+            deletingTarget &&
+            category &&
+            deletingTarget.characterId === charId &&
+            deletingTarget.categoryId === category.id,
+          );
           return (
             <CharacterCard
               key={charId}
               character={character}
               tier={tier}
               isDraggable={isEditMode}
-              onDragStart={(event, draggedCharacter, fromTier) => onDragStart(event, draggedCharacter, fromTier, category)}
+              onDragStart={(event, draggedCharacter, fromTier) =>
+                onDragStart(event, draggedCharacter, fromTier, category)
+              }
               onDragEnd={onDragEnd}
               isDragging={draggedCharId === charId}
+              isDeleting={isDeleting}
             />
-          )
+          );
         })}
         {!characters.length && isEditMode && category && (
-          <span className="empty-tier">Drop here to rank {tierDisplayLabel(tier)}</span>
+          <span className="empty-tier">
+            Drop here to rank {tierDisplayLabel(tier)}
+          </span>
         )}
       </div>
-    )
+    );
   }
 
   return (
     <div className="tier-board-scroll">
       <section
-        className={`tier-board ${isEditMode ? 'tier-board-editing' : ''}`}
+        className={`tier-board ${isEditMode ? "tier-board-editing" : ""}`}
         style={{
-          '--tier-category-count': categoryCount,
-          '--tier-board-min-width': `${Math.max(1000, 60 + categoryCount * 240)}px`,
+          "--tier-category-count": categoryCount,
+          "--tier-board-min-width": `${Math.max(1000, 60 + categoryCount * 240)}px`,
         }}
         aria-label="Ranked characters"
       >
@@ -98,16 +118,25 @@ export default function TierBoard({
 
             {TIERS.map((tier) => (
               <div className="tier-row" key={tier}>
-                <div className={`tier-row-label tier-row-${tier.toLowerCase()}`}>
+                <div
+                  className={`tier-row-label tier-row-${tier.toLowerCase()}`}
+                >
                   <strong>{tierDisplayLabel(tier)}</strong>
                 </div>
                 {categories.map((category) => {
                   const tierCharacters = visibleCharacters.filter(
-                    (character) => ratingsByCategory
-                      .get(category.id)
-                      ?.get(String(normalizeId(character))) === tier,
-                  )
-                  return renderCharacters(tierCharacters, tier, category, '', category.id)
+                    (character) =>
+                      ratingsByCategory
+                        .get(category.id)
+                        ?.get(String(normalizeId(character))) === tier,
+                  );
+                  return renderCharacters(
+                    tierCharacters,
+                    tier,
+                    category,
+                    "",
+                    category.id,
+                  );
                 })}
               </div>
             ))}
@@ -116,19 +145,35 @@ export default function TierBoard({
                 <div className="tier-row-label tier-row-unranked">
                   <strong>—</strong>
                 </div>
-                {renderCharacters(unrankedCharacters, 'Unranked', null, 'tier-unranked-cell')}
+                {renderCharacters(
+                  unrankedCharacters,
+                  "Unranked",
+                  null,
+                  "tier-unranked-cell",
+                )}
               </div>
             )}
           </div>
           {isEditMode && (
             <div
-              className={`tier-delete-dropzone ${dragOverTier === 'delete' ? 'tier-delete-dropzone-active' : ''}`}
+              className={`tier-delete-dropzone ${dragOverTier === "delete" ? "tier-delete-dropzone-active" : ""} ${deletingTarget ? "tier-delete-dropzone-deleting" : ""}`}
               onDragOver={onDeleteDragOver}
+              onDragLeave={onDeleteDragLeave}
               onDrop={onDeleteDrop}
               aria-label="Drop a character here to remove its tier rating"
+              aria-busy={Boolean(deletingTarget)}
             >
-              <Trash2 size={20} />
-              <span>Drop here to remove rating</span>
+              {deletingTarget ? (
+                <>
+                  <LoaderCircle size={20} className="spin" />
+                  <span>Deleting…</span>
+                </>
+              ) : (
+                <>
+                  <Trash2 size={20} />
+                  {/* <span>Drop here to remove rating</span> */}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -136,28 +181,42 @@ export default function TierBoard({
         <div className="tier-board-mobile">
           {TIERS.map((tier) => (
             <section className="mobile-tier-section" key={tier}>
-              <h2 className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}>
+              <h2
+                className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}
+              >
                 {tierDisplayLabel(tier)}
               </h2>
               {categories.map((category) => {
                 const tierCharacters = visibleCharacters.filter(
-                  (character) => ratingsByCategory
-                    .get(category.id)
-                    ?.get(String(normalizeId(character))) === tier,
-                )
+                  (character) =>
+                    ratingsByCategory
+                      .get(category.id)
+                      ?.get(String(normalizeId(character))) === tier,
+                );
                 return (
                   <div className="mobile-tier-category" key={category.id}>
                     <h3 className="mobile-category-heading">{category.name}</h3>
-                    {renderCharacters(tierCharacters, tier, category, 'mobile-category-cell', category.id)}
+                    {renderCharacters(
+                      tierCharacters,
+                      tier,
+                      category,
+                      "mobile-category-cell",
+                      category.id,
+                    )}
                   </div>
-                )
+                );
               })}
             </section>
           ))}
           {unrankedCharacters.length > 0 && (
             <section className="mobile-tier-section">
               <h2 className="mobile-tier-label tier-row-unranked">Unranked</h2>
-              {renderCharacters(unrankedCharacters, 'Unranked', null, 'mobile-category-cell')}
+              {renderCharacters(
+                unrankedCharacters,
+                "Unranked",
+                null,
+                "mobile-category-cell",
+              )}
             </section>
           )}
         </div>
@@ -173,5 +232,5 @@ export default function TierBoard({
         )}
       </section>
     </div>
-  )
+  );
 }

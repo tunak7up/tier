@@ -103,11 +103,11 @@ namespace be.Controllers
             {
                 return BadRequest("Provide a valid tier and exactly one valid category for both the new rating and any previous rating.");
             }
-            if (await _characterRepo.GetByIdAsync(characterId) == null)
+            if (!await _characterRepo.ExistsAsync(characterId))
             {
                 return NotFound("Character Not Found");
             }
-            if (await _tierListRepo.GetByIdAsync(tierlistid) == null)
+            if (!await _tierListRepo.ExistsAsync(tierlistid))
             {
                 return NotFound("Tier List Not Found");
             }
@@ -139,11 +139,11 @@ namespace be.Controllers
             {
                 return BadRequest("Provide a valid tier.");
             }
-            if (await _characterRepo.GetByIdAsync(characterId) == null)
+            if (!await _characterRepo.ExistsAsync(characterId))
             {
                 return NotFound("Character Not Found");
             }
-            if (await _tierListRepo.GetByIdAsync(tierlistid) == null)
+            if (!await _tierListRepo.ExistsAsync(tierlistid))
             {
                 return NotFound("Tier List Not Found");
             }
@@ -184,17 +184,17 @@ namespace be.Controllers
             {
                 return BadRequest("Provide exactly one valid category.");
             }
-            if (await _characterRepo.GetByIdAsync(characterId) == null)
+            var deletedCount = await _tierRatingRepo.DeleteAsync(characterId, tierlistid, query);
+            if (deletedCount == 0)
             {
-                return NotFound("Character Not Found");
-            }
-            if (await _tierListRepo.GetByIdAsync(tierlistid) == null)
-            {
-                return NotFound("Tier List Not Found");
-            }
-            var tierRating = await _tierRatingRepo.DeleteAsync(characterId, tierlistid, query);
-            if (tierRating == null)
-            {
+                if (!await _characterRepo.ExistsAsync(characterId))
+                {
+                    return NotFound("Character Not Found");
+                }
+                if (!await _tierListRepo.ExistsAsync(tierlistid))
+                {
+                    return NotFound("Tier List Not Found");
+                }
                 return NotFound();
             }
             return Ok("Tier Rating Deleted");

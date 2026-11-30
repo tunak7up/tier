@@ -1,5 +1,5 @@
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Pencil } from "lucide-react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, LoaderCircle, Pencil } from "lucide-react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 import { apiRequest } from "../api";
@@ -137,10 +137,30 @@ export default function TierListPage() {
 
   // ── Local UI state ──────────────────────────────────────────────────────────
   const isAdmin = session?.role === "Admin";
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [showReasonPrompt, setShowReasonPrompt] = useState(true);
+  const [isEditMode, setIsEditMode] = useState(() => {
+    if (navigationType !== "POP" || !session) return false;
+    return sessionStorage.getItem(`tierListEditMode:${location.key}`) === "true";
+  });
+  const [showReasonPrompt, setShowReasonPrompt] = useState(() => {
+    if (navigationType !== "POP" || !session) return true;
+    const saved = sessionStorage.getItem(`tierListReasonPrompt:${location.key}`);
+    return saved === null ? true : saved === "true";
+  });
+  const effectiveEditMode = Boolean(session) && isEditMode;
   const [notice, setNotice] = useState("");
   const [tierListOptionsOpen, setTierListOptionsOpen] = useState(false);
+
+  useEffect(() => {
+    const editModeKey = `tierListEditMode:${location.key}`;
+    const reasonPromptKey = `tierListReasonPrompt:${location.key}`;
+    if (!session) {
+      sessionStorage.removeItem(editModeKey);
+      sessionStorage.removeItem(reasonPromptKey);
+      return;
+    }
+    sessionStorage.setItem(editModeKey, String(isEditMode));
+    sessionStorage.setItem(reasonPromptKey, String(showReasonPrompt));
+  }, [isEditMode, showReasonPrompt, location.key, session]);
 
   async function handleDeleteLogs(ids) {
     if (!isAdmin || !session?.token || !ids.length) return;
@@ -177,16 +197,18 @@ export default function TierListPage() {
     pendingMove,
     setPendingMove,
     savingMove,
+    deletingTarget,
     handleDragStart,
     handleDragEnd,
     handleDragOver,
     handleDragLeave,
     handleDrop,
     handleDeleteDragOver,
+    handleDeleteDragLeave,
     handleDeleteDrop,
     handleConfirmMove,
   } = useDragDrop({
-    isEditMode,
+    isEditMode: effectiveEditMode,
     showReasonPrompt,
     characters,
     selectedListId,
@@ -254,7 +276,28 @@ export default function TierListPage() {
   const selectedTierListOption = tierListOptions.find(
     (option) => option.id === selectedListId,
   );
-  const categories = categoriesForTierList(selectedTierList);
+  const categories = useMemo(
+    () => categoriesForTierList(selectedTierList),
+    [selectedTierList],
+  );
+
+  const ratingsByCategory = useMemo(
+    () =>
+      new Map(
+        categories.map((category) => [
+          category.id,
+          new Map(
+            (ratingsByList[selectedListId] ?? [])
+              .filter((rating) => ratingMatchesCategory(rating, category))
+              .map((rating) => [
+                String(readField(rating, "characterId")),
+                tierLabel(readField(rating, "tier")),
+              ]),
+          ),
+        ]),
+      ),
+    [categories, ratingsByList, selectedListId],
+  );
 
   const logGroups = useMemo(() => {
     const filtered = logs
@@ -286,6 +329,16 @@ export default function TierListPage() {
             `tierListScroll:${location.key}`,
             String(window.scrollY),
           );
+          if (session) {
+            sessionStorage.setItem(
+              `tierListEditMode:${location.key}`,
+              String(isEditMode),
+            );
+            sessionStorage.setItem(
+              `tierListReasonPrompt:${location.key}`,
+              String(showReasonPrompt),
+            );
+          }
         }
       }}
     >
@@ -301,7 +354,7 @@ export default function TierListPage() {
         <div className="heading-actions">
           {session ? (
             <>
-              {isEditMode && (
+              {effectiveEditMode && (
                 <button
                   type="button"
                   className="button button-quiet"
@@ -314,11 +367,11 @@ export default function TierListPage() {
               )}
               <button
                 type="button"
-                className={`button ${isEditMode ? "button-edit-active" : "button-secondary"}`}
+                className={`button ${effectiveEditMode ? "button-edit-active" : "button-secondary"}`}
                 onClick={() => setIsEditMode((prev) => !prev)}
                 title="Toggle drag and drop tier editing"
               >
-                {isEditMode ? (
+                {effectiveEditMode ? (
                   <>
                     <Check size={16} /> Done Editing
                   </>
@@ -334,6 +387,16 @@ export default function TierListPage() {
           )}
         </div>
       </div>
+
+      {/* Deleting status toast */}
+      {deletingTarget && (
+        <div className="toast-notice toast-deleting" role="status" aria-live="polite">
+          <LoaderCircle size={16} className="spin" />
+          <span>
+            Deleting {deletingTarget.characterName} from {deletingTarget.categoryName}…
+          </span>
+        </div>
+      )}
 
       {/* Success toast */}
       {notice && (
@@ -452,32 +515,18 @@ export default function TierListPage() {
             visibleCharacters={visibleCharacters}
             searchActive={Boolean(search.trim())}
             categories={categories}
-            ratingsByCategory={
-              new Map(
-                categories.map((category) => [
-                  category.id,
-                  new Map(
-                    (ratingsByList[selectedListId] ?? [])
-                      .filter((rating) =>
-                        ratingMatchesCategory(rating, category),
-                      )
-                      .map((rating) => [
-                        String(readField(rating, "characterId")),
-                        tierLabel(readField(rating, "tier")),
-                      ]),
-                  ),
-                ]),
-              )
-            }
-            isEditMode={isEditMode}
+            ratingsByCategory={ratingsByCategory}
+            isEditMode={effectiveEditMode}
             draggedCharId={draggedCharId}
             dragOverTier={dragOverTier}
+            deletingTarget={deletingTarget}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onDeleteDragOver={handleDeleteDragOver}
+            onDeleteDragLeave={handleDeleteDragLeave}
             onDeleteDrop={handleDeleteDrop}
             onResetFilters={resetFilters}
           />

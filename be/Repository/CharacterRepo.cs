@@ -50,6 +50,11 @@ namespace be.Repository
             return await characters.ToListAsync();
         }
 
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await _context.Characters.AnyAsync(c => c.Id == id);
+        }
+
         public async Task<Character?> GetByIdAsync(int id)
         {
             return await _context.Characters.Include(c => c.Skills).Include(c => c.recommendStats).Include(c => c.TierRatings).FirstOrDefaultAsync(c => c.Id == id);

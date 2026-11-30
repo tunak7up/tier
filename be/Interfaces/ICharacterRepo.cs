@@ -13,6 +13,7 @@ namespace be.Interfaces
     {
         Task<Character> CreateAsync(Character newCharacter);
         Task<List<Character>> GetAllAsync(CharacterQueryObject query);
+        Task<bool> ExistsAsync(int CharacterId);
         Task<Character?> GetByIdAsync(int CharacterId);
         Task<Character?> GetBySlugAsync(string slug);
         Task<List<int>> CheckIds(List<int> CharacterIds);
