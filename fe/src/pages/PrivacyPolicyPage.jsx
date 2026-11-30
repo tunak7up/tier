@@ -1,7 +1,7 @@
 export default function PrivacyPolicyPage() {
   return (
-    <article className="privacy-page">
-      <header className="privacy-heading">
+    <article className="prose-page">
+      <header className="prose-heading">
         <p className="eyebrow">ARK RE:CODE TIER LIST</p>
         <h1>Privacy Policy</h1>
         <p className="privacy-updated">Last updated: Nov 2026</p>

@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, LogIn, Pencil, Sparkles } from "lucide-react";
+import { Check, ChevronDown, Pencil } from "lucide-react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 import { apiRequest } from "../api";
@@ -45,6 +45,7 @@ export default function TierListPage() {
     selectedListId,
     setSelectedListId,
     logs,
+    setLogs,
     logsOpen,
     setLogsOpen,
     logsLoaded,
@@ -135,10 +136,26 @@ export default function TierListPage() {
   ]);
 
   // ── Local UI state ──────────────────────────────────────────────────────────
+  const isAdmin = session?.role === "Admin";
   const [isEditMode, setIsEditMode] = useState(false);
   const [showReasonPrompt, setShowReasonPrompt] = useState(true);
   const [notice, setNotice] = useState("");
   const [tierListOptionsOpen, setTierListOptionsOpen] = useState(false);
+
+  async function handleDeleteLogs(ids) {
+    if (!isAdmin || !session?.token || !ids.length) return;
+    setError("");
+    await apiRequest("/api/tierrating/logs", {
+      method: "DELETE",
+      token: session.token,
+      body: JSON.stringify(ids),
+    });
+    const deletedSet = new Set(ids.map((id) => Number(id)));
+    setLogs((current) =>
+      current.filter((log) => !deletedSet.has(Number(readField(log, "id")))),
+    );
+    refreshLogs();
+  }
 
   // ── Filter state ────────────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
@@ -333,21 +350,6 @@ export default function TierListPage() {
         </div>
       )}
 
-      {/* Edit mode guide banner */}
-      {isEditMode && (
-        <div className="edit-mode-guide">
-          <div className="edit-guide-content">
-            <span className="edit-guide-badge">
-              <Sparkles size={13} /> ADMIN EDIT MODE
-            </span>
-            <span>
-              Drag a ranked character within its category to change tiers.
-              Search for a character to add it to another category.
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Changelog */}
       <ChangelogPanel
         selectedTierList={selectedTierList}
@@ -357,6 +359,8 @@ export default function TierListPage() {
         logGroups={logGroups}
         characters={characters}
         error={error}
+        isAdmin={isAdmin}
+        onDeleteLogs={handleDeleteLogs}
       />
 
       {/* Tier list selector */}

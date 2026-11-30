@@ -10,7 +10,14 @@ import {
 } from "../constants";
 import { readField } from "../utils/formatters";
 
-export default function RatingLog({ log, characters }) {
+export default function RatingLog({
+  log,
+  characters,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
+}) {
+  const logId = Number(readField(log, "id"));
   const characterId = readField(log, "characterId");
   const character = characters.find(
     (item) => String(normalizeId(item)) === String(characterId),
@@ -30,9 +37,28 @@ export default function RatingLog({ log, characters }) {
   const movedUp =
     moved && TIERS.indexOf(newTierLabel) < TIERS.indexOf(oldTierLabel);
 
+  function handleItemClick(event) {
+    if (!selectable || !onToggleSelect || !Number.isFinite(logId)) return;
+    event.preventDefault();
+    onToggleSelect(logId);
+  }
+
   return (
-    <li className="changelog-item">
-      {character ? (
+    <li
+      className={`changelog-item${selectable ? " is-selectable" : ""}${selected ? " is-selected" : ""}`}
+      onClick={handleItemClick}
+    >
+      {selectable && (
+        <input
+          type="checkbox"
+          className="changelog-select-checkbox"
+          checked={selected}
+          onChange={() => Number.isFinite(logId) && onToggleSelect?.(logId)}
+          onClick={(event) => event.stopPropagation()}
+          aria-label={`Select changelog entry for ${characterName}`}
+        />
+      )}
+      {character && !selectable ? (
         <Link
           className="changelog-character-image"
           to={characterPath(character)}
@@ -44,6 +70,13 @@ export default function RatingLog({ log, characters }) {
             className="changelog-portrait"
           />
         </Link>
+      ) : character ? (
+        <span className="changelog-character-image" aria-hidden="true">
+          <CharacterImage
+            character={character}
+            className="changelog-portrait"
+          />
+        </span>
       ) : (
         <span
           className="changelog-character-image changelog-character-fallback"
@@ -54,7 +87,7 @@ export default function RatingLog({ log, characters }) {
       )}
       <div className="changelog-entry-content">
         <div className="changelog-entry-heading">
-          {character ? (
+          {character && !selectable ? (
             <Link
               className="changelog-character-name"
               to={characterPath(character)}

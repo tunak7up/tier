@@ -323,6 +323,14 @@ class ApiSmokeTests(unittest.TestCase):
         status, _ = send_request("POST", "/api/tierlist/0/character/0", {})
         self.assertEqual(status, 401)
 
+    def test_28_delete_tier_rating_log_without_token_returns_401(self):
+        status, _ = send_request("DELETE", "/api/tierrating/logs/0")
+        self.assertEqual(status, 401)
+
+    def test_29_delete_tier_rating_logs_batch_without_token_returns_401(self):
+        status, _ = send_request("DELETE", "/api/tierrating/logs", [1])
+        self.assertEqual(status, 401)
+
 
 if __name__ == "__main__":
     api_process = None

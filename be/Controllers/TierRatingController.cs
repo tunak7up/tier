@@ -52,6 +52,42 @@ namespace be.Controllers
             var logDtos = tierRatingLogs.Select(l => l.ToDtoFromLog()).ToList();
             return Ok(logDtos);
         }
+        [HttpDelete]
+        [Authorize(Roles = "Admin")]
+        [Route("logs/{id:int}")]
+        public async Task<IActionResult> DeleteLog([FromRoute] int id)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var log = await _tierRatingLogRepo.DeleteAsync(id);
+            if (log == null)
+            {
+                return NotFound("Change log not found");
+            }
+            return Ok("Change log deleted");
+        }
+        [HttpDelete]
+        [Authorize(Roles = "Admin")]
+        [Route("logs")]
+        public async Task<IActionResult> DeleteLogs([FromBody] List<int> ids)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            if (ids.Count == 0 || ids.Any(id => id <= 0))
+            {
+                return BadRequest("Provide a non-empty list of valid change log IDs.");
+            }
+            var deletedCount = await _tierRatingLogRepo.DeleteRangeAsync(ids);
+            if (deletedCount == 0)
+            {
+                return NotFound("Change logs not found");
+            }
+            return Ok(new { deletedCount, message = $"Deleted {deletedCount} change log(s)." });
+        }
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [Route("/api/tierlist/{tierlistid:int}/character/{characterId:int}")]

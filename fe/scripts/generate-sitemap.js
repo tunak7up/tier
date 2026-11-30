@@ -35,7 +35,9 @@ if (!Array.isArray(characters)) {
 const lastmod = new Date().toISOString().slice(0, 10)
 const urls = [
   new URL('/', baseUrl).toString(),
+  new URL('/about', baseUrl).toString(),
   new URL('/characters', baseUrl).toString(),
+  new URL('/contact', baseUrl).toString(),
   new URL('/teams', baseUrl).toString(),
   new URL('/privacy-policy', baseUrl).toString(),
   ...new Set(

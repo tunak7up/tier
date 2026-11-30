@@ -10,6 +10,8 @@ namespace be.Interfaces
     {
         Task<TierRatingLog> CreateAsync(TierRatingLog log);
         Task<List<TierRatingLog>> GetAllAsync();
+        Task<TierRatingLog?> DeleteAsync(int id);
+        Task<int> DeleteRangeAsync(IEnumerable<int> ids);
         Task<int> DeleteAllAsync();
     }
 }

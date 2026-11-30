@@ -109,6 +109,7 @@ export function useTierData() {
     selectedListId,
     setSelectedListId,
     logs,
+    setLogs,
     logsOpen,
     setLogsOpen,
     logsLoaded,

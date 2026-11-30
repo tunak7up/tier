@@ -10,13 +10,16 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router-dom";
-import { ArrowRight, LogIn, LogOut } from "lucide-react";
+import { LogIn, LogOut } from "lucide-react";
 import { AuthProvider } from "./auth";
 import { useAuth } from "./auth-context";
 import { WEB_TITLE } from "./constants";
+import SiteFooter from "./components/SiteFooter";
+import AboutPage from "./pages/AboutPage";
 import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharactersPage from "./pages/CharactersPage";
+import ContactPage from "./pages/ContactPage";
 import LoginPage from "./pages/LoginPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TierListPage from "./pages/TierListPage";
@@ -153,24 +156,7 @@ function SiteLayout() {
       <main className="page-content">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <span>
-          Ark Re:Code Tier List
-        </span>
-        {!session && (
-          <Link className="footer-login-link" to="/login">
-            <LogIn size={13} /> Login
-          </Link>
-        )}
-        <nav className="footer-links" aria-label="Footer navigation">
-          <Link to="/privacy-policy" className="footer-link">
-            Privacy Policy
-          </Link>
-          <Link to="/" className="footer-link">
-            Back to tier list <ArrowRight size={13} />
-          </Link>
-        </nav>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -183,7 +169,9 @@ function AppRoutes() {
     if (/^\/characters\/[^/]+$/.test(path)) return;
 
     const pageNames = {
+      "/about": "About Us",
       "/characters": "Characters",
+      "/contact": "Contact Us",
       "/teams": "Teams",
       "/login": "Login",
       "/privacy-policy": "Privacy Policy",
@@ -199,7 +187,9 @@ function AppRoutes() {
         <Routes>
           <Route element={<SiteLayout />}>
             <Route index element={<TierListPage />} />
+            <Route path="about" element={<AboutPage />} />
             <Route path="characters" element={<CharactersPage />} />
+            <Route path="contact" element={<ContactPage />} />
             <Route path="teams" element={<TeamsPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route

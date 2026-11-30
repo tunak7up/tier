@@ -355,9 +355,6 @@ export function useDragDrop({
 
       refreshLogs()
       setPendingMove(null)
-      const name = readField(character, 'name') || 'Character'
-      setNotice(`Moved ${name} from ${fromCategory.name} to ${toCategory.name}.`)
-      setTimeout(() => setNotice(''), 4500)
     } catch (requestError) {
       if (sourceDeleted) setPendingMove(null)
       setError(
@@ -372,7 +369,7 @@ export function useDragDrop({
 
   async function saveMove(move) {
     if (savingMove || !session?.token) return
-    const { character, fromTier, toTier, category, reason } = move
+    const { character, toTier, category, reason } = move
     const characterId = String(normalizeId(character))
     const targetTierIndex = TIERS.indexOf(toTier)
 
@@ -417,9 +414,6 @@ export function useDragDrop({
 
       refreshLogs()
 
-      const name = readField(character, 'name') || 'Character'
-      setNotice(`Successfully moved ${name} from ${fromTier} to ${toTier} Tier!`)
-      setTimeout(() => setNotice(''), 4500)
       setPendingMove(null)
     } catch (requestError) {
       setError(requestError.message || 'Failed to update character tier.')
