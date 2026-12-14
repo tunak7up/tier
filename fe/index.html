@@ -44,6 +44,41 @@
     <meta name="twitter:image:alt" content="Ark Re:Code Tier List logo" />
     <meta name="author" content="Ark Re:Code Tier List" />
     <meta name="category" content="gaming" />
+    <style>
+      .ad-mobile-bottom {
+        position: fixed;
+        z-index: 50;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .ad-mobile-close {
+        position: absolute;
+        z-index: 51;
+        top: -10px;
+        right: -10px;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        color: #fff;
+        background: #aaa;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 22px;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .ad-mobile-top {
+        position: relative;
+        z-index: 19;
+        width: 100%;
+        text-align: center;
+      }
+    </style>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,17 +90,98 @@
     </script>
   </head>
   <body>
-    <!-- ads -->
-    <script
-      async
-      type="application/javascript"
-      src="https://a.magsrv.com/ad-provider.js"
-    ></script>
-    <ins class="eas6a97888e17" data-zoneid="6134656"></ins>
+    <template id="ads-pc">
+      <!-- ads pc bottom-->
+      <script
+        async
+        type="application/javascript"
+        src="https://a.magsrv.com/ad-provider.js"
+      ></script>
+      <ins class="eas6a97888e17" data-zoneid="6134656"></ins>
+      <script>
+        (AdProvider = window.AdProvider || []).push({ serve: {} });
+      </script>
+      <!-- ads pc left-->
+      <script
+        async
+        type="application/javascript"
+        src="https://a.magsrv.com/ad-provider.js"
+      ></script>
+      <ins class="eas6a97888e17" data-zoneid="6134704"></ins>
+      <script>
+        (AdProvider = window.AdProvider || []).push({ serve: {} });
+      </script>
+      <!-- ads pc right -->
+      <script
+        async
+        type="application/javascript"
+        src="https://a.magsrv.com/ad-provider.js"
+      ></script>
+      <ins class="eas6a97888e17" data-zoneid="6134746"></ins>
+      <script>
+        (AdProvider = window.AdProvider || []).push({ serve: {} });
+      </script>
+    </template>
+    <template id="ads-mobile">
+      <!-- ads mobile bottom -->
+      <div class="ad-mobile-bottom">
+        <button
+          class="ad-mobile-close"
+          type="button"
+          aria-label="Close advertisement"
+        >&times;</button>
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e10" data-zoneid="6134726"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ serve: {} });
+        </script>
+      </div>
+      <!-- ads mobile top -->
+      <div class="ad-mobile-top">
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e10" data-zoneid="6134750"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ serve: {} });
+        </script>
+      </div>
+    </template>
+    <div id="ad-root"></div>
     <script>
-      (AdProvider = window.AdProvider || []).push({ serve: {} });
+      (() => {
+        const mobile = window.matchMedia("(max-width: 767px)");
+        const root = document.getElementById("ad-root");
+        let activeTemplate = "";
+
+        function renderAds() {
+          const templateId = mobile.matches ? "ads-mobile" : "ads-pc";
+          if (templateId === activeTemplate) return;
+
+          const template = document.getElementById(templateId);
+          activeTemplate = templateId;
+          root.replaceChildren(template.content.cloneNode(true));
+
+          if (mobile.matches) {
+            const bottomAd = root.querySelector(".ad-mobile-bottom");
+            const closeButton = root.querySelector(".ad-mobile-close");
+
+            closeButton?.addEventListener("click", () => {
+              bottomAd?.remove();
+            });
+          }
+        }
+
+        renderAds();
+        mobile.addEventListener("change", renderAds);
+      })();
     </script>
-    <!-- ads -->
     <div id="root"></div>
     <script src="/runtime-config.js"></script>
     <script type="module" src="/src/main.jsx"></script>
