@@ -159,13 +159,16 @@
         const mobile = window.matchMedia("(max-width: 767px)");
         const root = document.getElementById("ad-root");
         let activeTemplate = "";
+        let activePage = "";
 
-        function renderAds() {
+        function renderAds(force = false) {
           const templateId = mobile.matches ? "ads-mobile" : "ads-pc";
-          if (templateId === activeTemplate) return;
+          const currentPage = `${window.location.pathname}${window.location.search}`;
+          if (!force && templateId === activeTemplate && currentPage === activePage) return;
 
           const template = document.getElementById(templateId);
           activeTemplate = templateId;
+          activePage = currentPage;
           root.replaceChildren(template.content.cloneNode(true));
 
           if (mobile.matches) {
@@ -180,6 +183,22 @@
 
         renderAds();
         mobile.addEventListener("change", renderAds);
+
+        function onPageChange() {
+          window.setTimeout(() => renderAds(true), 0);
+        }
+
+        window.addEventListener("popstate", onPageChange);
+        window.addEventListener("hashchange", onPageChange);
+
+        for (const method of ["pushState", "replaceState"]) {
+          const original = window.history[method];
+          window.history[method] = function (...args) {
+            const result = original.apply(this, args);
+            onPageChange();
+            return result;
+          };
+        }
       })();
     </script>
     <div id="root"></div>
