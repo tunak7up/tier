@@ -146,6 +146,7 @@
 
 @media (max-width: 700px) {
   .teams-mode-tabs { display: none; }
+  .teams-page .teams-page-heading { align-items: flex-end; flex-direction: row; }
   .teams-page .teams-mode-mobile-picker { display: grid; margin-bottom: 15px; }
   .teams-mode-mobile-picker .tier-list-current,
   .teams-mode-mobile-picker .tier-list-option { min-height: 72px; }
