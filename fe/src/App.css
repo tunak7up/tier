@@ -1118,6 +1118,62 @@ a.changelog-character-name:hover { color: #ffe27e; text-decoration: underline; }
     overflow: visible;
     padding: 10px;
   }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    gap: 12px 8px;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-main-row,
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-secondary-row {
+    display: contents;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-block {
+    display: flex;
+    width: 100%;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-icon-group {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .search-field {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-main-row .filter-block {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .reset-button {
+    width: 38px;
+    min-height: 38px;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .reset-button-label {
+    display: none;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-icon-group {
+    grid-column: 1 / -1;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-secondary-row .filter-icon-group:nth-child(1) {
+    grid-row: 3;
+    padding-top: 12px;
+    border-top: 1px solid #383b42;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-secondary-row .filter-icon-group:nth-child(2) {
+    grid-row: 4;
+  }
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) .filter-summary {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
   .filter-main-row, .filter-secondary-row, .filter-block, .filter-icon-group {
     display: flex;
   }

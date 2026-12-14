@@ -1,4 +1,4 @@
-import { ArrowDownUp, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowDown, ArrowUp, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { CLASSES, ELEMENTS } from '../constants'
 
 export default function CharacterFilterBar({
@@ -25,6 +25,8 @@ export default function CharacterFilterBar({
   searchPlaceholder = 'Search characters...',
   summaryLabel = 'characters',
 }) {
+  const TeamSortIcon = sortOrder === 'oldest' ? ArrowUp : ArrowDown
+
   function toggleFilter(value, current, setter) {
     setter(
       current.includes(value)
@@ -167,13 +169,19 @@ export default function CharacterFilterBar({
               title={`Sort by ${sortOrder === 'oldest' ? 'oldest' : 'latest'} updates`}
               aria-label={`Sort by ${sortOrder === 'oldest' ? 'oldest' : 'latest'} updates`}
             >
-              <ArrowDownUp size={14} />
-              {sortOrder === 'oldest' ? 'Oldest' : 'Latest'}
+              <TeamSortIcon size={14} />
+              <span className="team-sort-label team-sort-label-desktop">
+                {sortOrder === 'oldest' ? 'Oldest' : 'Latest'}
+              </span>
+              <span className="team-sort-label team-sort-label-mobile">
+                {sortOrder === 'oldest' ? 'Old' : 'New'}
+              </span>
             </button>
           )}
 
           <button type="button" className="button button-quiet reset-button" onClick={onReset}>
-            <RotateCcw size={14} /> Reset filters
+            <RotateCcw size={14} />
+            <span className="reset-button-label">Reset filters</span>
           </button>
         </div>
       )}
