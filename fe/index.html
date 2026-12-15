@@ -78,6 +78,23 @@
         width: 100%;
         text-align: center;
       }
+
+      .pc-ad-row {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      @media (max-width: 767px) {
+        .pc-ad-row {
+          display: none;
+        }
+      }
     </style>
     <script type="application/ld+json">
       {
@@ -121,6 +138,39 @@
       <script>
         (AdProvider = window.AdProvider || []).push({ serve: {} });
       </script>
+
+      <!-- ads pc under page heading -->
+      <div class="pc-ad-row">
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e2" data-zoneid="6135714"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ "serve": {} });
+        </script>
+
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e2" data-zoneid="6135716"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ "serve": {} });
+        </script>
+
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e2" data-zoneid="6135720"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ "serve": {} });
+        </script>
+      </div>
     </template>
     <template id="ads-mobile">
       <!-- ads mobile bottom -->
@@ -160,6 +210,16 @@
         const root = document.getElementById("ad-root");
         let activeTemplate = "";
 
+        function placePcAds() {
+          if (mobile.matches) return;
+          const heading = document.querySelector(".page-heading");
+          if (!heading?.parentNode) return;
+          if (root.parentElement !== heading.parentElement ||
+              root.previousElementSibling !== heading) {
+            heading.insertAdjacentElement("afterend", root);
+          }
+        }
+
         function renderAds() {
           const templateId = mobile.matches ? "ads-mobile" : "ads-pc";
           if (templateId === activeTemplate) return;
@@ -169,17 +229,29 @@
           root.replaceChildren(template.content.cloneNode(true));
 
           if (mobile.matches) {
+            document.body.prepend(root);
             const bottomAd = root.querySelector(".ad-mobile-bottom");
             const closeButton = root.querySelector(".ad-mobile-close");
 
             closeButton?.addEventListener("click", () => {
               bottomAd?.remove();
             });
+          } else {
+            placePcAds();
           }
         }
 
         renderAds();
-        mobile.addEventListener("change", renderAds);
+        mobile.addEventListener("change", () => {
+          activeTemplate = "";
+          renderAds();
+        });
+
+        const observer = new MutationObserver(() => {
+          renderAds();
+          placePcAds();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
       })();
     </script>
     <div id="root"></div>

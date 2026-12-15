@@ -1,7 +1,8 @@
-import { MessageCircle } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 
 const discordProfileUrl =
   "https://discord.com/users/1021827479196942376";
+const contactEmail = "tunak7up@gmail.com";
 
 export default function ContactPage() {
   return (
@@ -26,6 +27,14 @@ export default function ContactPage() {
             rel="noopener noreferrer"
           >
             <MessageCircle size={16} aria-hidden="true" /> Contact us on Discord
+          </a>
+        </p>
+        <p>
+          <a
+            className="contact-discord-link"
+            href={`mailto:${contactEmail}`}
+          >
+            <Mail size={16} aria-hidden="true" /> {contactEmail}
           </a>
         </p>
       </section>
