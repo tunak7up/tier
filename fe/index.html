@@ -53,6 +53,7 @@
         transform: translateX(-50%);
       }
 
+      /*
       .ad-mobile-close {
         position: absolute;
         z-index: 51;
@@ -71,6 +72,7 @@
         text-align: center;
         cursor: pointer;
       }
+      */
 
       .ad-mobile-top {
         position: relative;
@@ -159,6 +161,7 @@
     <template id="ads-mobile">
       <!-- ads mobile bottom -->
       <div class="ad-mobile-bottom">
+        <!--
         <button
           class="ad-mobile-close"
           type="button"
@@ -166,6 +169,7 @@
         >
           &times;
         </button>
+        -->
         <script
           async
           type="application/javascript"
@@ -238,12 +242,11 @@
           if (mobile.matches) {
             document.body.prepend(root);
             root.hidden = false;
-            const bottomAd = root.querySelector(".ad-mobile-bottom");
-            const closeButton = root.querySelector(".ad-mobile-close");
-
-            closeButton?.addEventListener("click", () => {
-              bottomAd?.remove();
-            });
+            // const bottomAd = root.querySelector(".ad-mobile-bottom");
+            // const closeButton = root.querySelector(".ad-mobile-close");
+            // closeButton?.addEventListener("click", () => {
+            //   bottomAd?.remove();
+            // });
           } else {
             placePcAds();
           }
