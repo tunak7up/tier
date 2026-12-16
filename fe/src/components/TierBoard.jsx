@@ -221,15 +221,23 @@ export default function TierBoard({
             </Fragment>
           ))}
           {unrankedCharacters.length > 0 && (
-            <section className="mobile-tier-section">
-              <h2 className="mobile-tier-label tier-row-unranked">Unranked</h2>
-              {renderCharacters(
-                unrankedCharacters,
-                "Unranked",
-                null,
-                "mobile-category-cell",
-              )}
-            </section>
+            <Fragment>
+              <AdBanner
+                zoneId="6138300"
+                className="tier-mobile-ad"
+                adClassName="eas6a97888e10"
+                mobileOnly
+              />
+              <section className="mobile-tier-section">
+                <h2 className="mobile-tier-label tier-row-unranked">Unranked</h2>
+                {renderCharacters(
+                  unrankedCharacters,
+                  "Unranked",
+                  null,
+                  "mobile-category-cell",
+                )}
+              </section>
+            </Fragment>
           )}
         </div>
 
