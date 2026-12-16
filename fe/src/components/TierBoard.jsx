@@ -1,5 +1,7 @@
+import { Fragment } from "react";
 import { LoaderCircle, Search, Trash2 } from "lucide-react";
 import CharacterCard from "./CharacterCard";
+import AdBanner from "./AdBanner";
 import { normalizeId, tierDisplayLabel, TIERS } from "../constants";
 
 /**
@@ -180,33 +182,43 @@ export default function TierBoard({
 
         <div className="tier-board-mobile">
           {TIERS.map((tier) => (
-            <section className="mobile-tier-section" key={tier}>
-              <h2
-                className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}
-              >
-                {tierDisplayLabel(tier)}
-              </h2>
-              {categories.map((category) => {
-                const tierCharacters = visibleCharacters.filter(
-                  (character) =>
-                    ratingsByCategory
-                      .get(category.id)
-                      ?.get(String(normalizeId(character))) === tier,
-                );
-                return (
-                  <div className="mobile-tier-category" key={category.id}>
-                    <h3 className="mobile-category-heading">{category.name}</h3>
-                    {renderCharacters(
-                      tierCharacters,
-                      tier,
-                      category,
-                      "mobile-category-cell",
-                      category.id,
-                    )}
-                  </div>
-                );
-              })}
-            </section>
+            <Fragment key={tier}>
+              {["T0_5", "T1_5", "T3"].includes(tier) && (
+                <AdBanner
+                  zoneId="6138300"
+                  className="tier-mobile-ad"
+                  adClassName="eas6a97888e10"
+                  mobileOnly
+                />
+              )}
+              <section className="mobile-tier-section">
+                <h2
+                  className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}
+                >
+                  {tierDisplayLabel(tier)}
+                </h2>
+                {categories.map((category) => {
+                  const tierCharacters = visibleCharacters.filter(
+                    (character) =>
+                      ratingsByCategory
+                        .get(category.id)
+                        ?.get(String(normalizeId(character))) === tier,
+                  );
+                  return (
+                    <div className="mobile-tier-category" key={category.id}>
+                      <h3 className="mobile-category-heading">{category.name}</h3>
+                      {renderCharacters(
+                        tierCharacters,
+                        tier,
+                        category,
+                        "mobile-category-cell",
+                        category.id,
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+            </Fragment>
           ))}
           {unrankedCharacters.length > 0 && (
             <section className="mobile-tier-section">

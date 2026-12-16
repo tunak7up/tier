@@ -750,6 +750,7 @@
   .tier-board { display: block; width: 100%; min-width: 0; }
   .tier-board-desktop { display: none; }
   .tier-board-mobile { display: grid; gap: 12px; }
+  .tier-mobile-ad { display: flex; justify-content: center; overflow: hidden; }
   .mobile-tier-section { overflow: hidden; border: 1px solid rgba(239, 83, 80, .38); background: #2b2c32; }
   .mobile-tier-label { display: grid; min-height: 34px; place-items: center; margin: 0; color: #171717; font-size: 17px; font-weight: 850; }
   .mobile-tier-label.tier-row-unranked { color: #f0f1f3; }
