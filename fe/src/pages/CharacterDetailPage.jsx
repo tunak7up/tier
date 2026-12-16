@@ -514,6 +514,12 @@ export default function CharacterDetailPage() {
             </div>
           </div>
           <AdBanner
+            zoneId="6138308"
+            className="character-detail-mobile-ad"
+            adClassName="eas6a97888e10"
+            mobileOnly
+          />
+          <AdBanner
             zoneId="6138248"
             className="character-detail-ad"
             desktopOnly
