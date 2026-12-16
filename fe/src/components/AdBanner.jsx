@@ -1,18 +1,26 @@
 import { useEffect, useRef } from "react";
 
-export default function AdBanner({ zoneId, className, desktopOnly = false }) {
+export default function AdBanner({
+  zoneId,
+  className,
+  adClassName = "eas6a97888e2",
+  desktopOnly = false,
+  mobileOnly = false,
+}) {
   const adRef = useRef(null);
 
   useEffect(() => {
     const container = adRef.current;
     if (!container) return;
 
-    const desktopMedia = desktopOnly
-      ? window.matchMedia("(min-width: 768px)")
+    const visibilityMedia = desktopOnly || mobileOnly
+      ? window.matchMedia(
+          desktopOnly ? "(min-width: 768px)" : "(max-width: 767px)",
+        )
       : null;
     const renderAd = () => {
       container.replaceChildren();
-      if (desktopMedia && !desktopMedia.matches) return;
+      if (visibilityMedia && !visibilityMedia.matches) return;
 
       const providerScript = document.createElement("script");
       providerScript.async = true;
@@ -20,7 +28,7 @@ export default function AdBanner({ zoneId, className, desktopOnly = false }) {
       providerScript.src = "https://a.magsrv.com/ad-provider.js";
 
       const ad = document.createElement("ins");
-      ad.className = "eas6a97888e2";
+      ad.className = adClassName;
       ad.dataset.zoneid = zoneId;
 
       const serveScript = document.createElement("script");
@@ -31,13 +39,13 @@ export default function AdBanner({ zoneId, className, desktopOnly = false }) {
     };
 
     renderAd();
-    desktopMedia?.addEventListener("change", renderAd);
+    visibilityMedia?.addEventListener("change", renderAd);
 
     return () => {
-      desktopMedia?.removeEventListener("change", renderAd);
+      visibilityMedia?.removeEventListener("change", renderAd);
       container.replaceChildren();
     };
-  }, [desktopOnly, zoneId]);
+  }, [adClassName, desktopOnly, mobileOnly, zoneId]);
 
   return <div ref={adRef} className={className} />;
 }

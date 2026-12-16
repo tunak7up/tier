@@ -1262,11 +1262,19 @@ export default function TeamsPage() {
                 onToggleDisplay={toggleTeamDisplay}
               />
               {index % 4 === 1 && index < visibleTeams.length - 1 && (
-                <AdBanner
-                  zoneId="6138242"
-                  className="teams-grid-ad"
-                  desktopOnly
-                />
+                <>
+                  <AdBanner
+                    zoneId="6138242"
+                    className="teams-grid-ad"
+                    desktopOnly
+                  />
+                  <AdBanner
+                    zoneId="6138298"
+                    className="teams-grid-mobile-ad"
+                    adClassName="eas6a97888e10"
+                    mobileOnly
+                  />
+                </>
               )}
             </Fragment>
           ))}

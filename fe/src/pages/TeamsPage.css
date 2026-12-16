@@ -144,6 +144,16 @@
     display: none;
   }
 }
+.teams-grid-mobile-ad {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .teams-grid-mobile-ad {
+    display: none;
+  }
+}
 .team-card {
   position: relative;
   display: grid;
