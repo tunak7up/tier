@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -27,6 +28,7 @@ import {
 import { apiRequest } from "../api";
 import { useAuth } from "../auth-context";
 import { TeamsScrollRestorationContext } from "../scroll-restoration-context";
+import AdBanner from "../components/AdBanner";
 import CharacterImage from "../components/CharacterImage";
 import CharacterFilterBar from "../components/CharacterFilterBar";
 import {
@@ -1246,17 +1248,27 @@ export default function TeamsPage() {
       ) : error ? null : visibleTeams.length ? (
         <div className="teams-grid">
           {visibleTeams.map((team, index) => (
-            <TeamCard
+            <Fragment
               key={
                 readField(team, "id") ?? `${readField(team, "name")}-${index}`
               }
-              team={team}
-              slots={mode.slots}
-              canEdit={readField(team, "canManage") === true}
-              isAdmin={isAdmin}
-              onEdit={openEditor}
-              onToggleDisplay={toggleTeamDisplay}
-            />
+            >
+              <TeamCard
+                team={team}
+                slots={mode.slots}
+                canEdit={readField(team, "canManage") === true}
+                isAdmin={isAdmin}
+                onEdit={openEditor}
+                onToggleDisplay={toggleTeamDisplay}
+              />
+              {index % 3 === 1 && index < visibleTeams.length - 1 && (
+                <AdBanner
+                  zoneId="6138242"
+                  className="teams-grid-ad"
+                  desktopOnly
+                />
+              )}
+            </Fragment>
           ))}
         </div>
       ) : (

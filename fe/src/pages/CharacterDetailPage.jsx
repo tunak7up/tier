@@ -16,6 +16,7 @@ import {
   apiAssetUrl,
   uploadImage as uploadImageFile,
 } from "../api";
+import AdBanner from "../components/AdBanner";
 import CharacterImage from "../components/CharacterImage";
 import {
   characterPath,
@@ -512,6 +513,11 @@ export default function CharacterDetailPage() {
               </div>
             </div>
           </div>
+          <AdBanner
+            zoneId="6138248"
+            className="character-detail-ad"
+            desktopOnly
+          />
           {error && (
             <div className="form-error" role="alert">
               {error}

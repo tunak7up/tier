@@ -83,7 +83,7 @@
         display: flex;
         width: 100%;
         align-items: center;
-        justify-content: space-evenly;
+        justify-content: center;
         flex-wrap: wrap;
         gap: 16px;
         margin-bottom: 25px;
@@ -105,6 +105,20 @@
         "url": "https://arkrecodetier.id.vn/"
       }
     </script>
+
+    <!-- google analytic -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-WGM57C7S"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+    </script>
+    <!-- google analytic end-->
   </head>
   <body>
     <template id="ads-pc">
@@ -136,37 +150,7 @@
           type="application/javascript"
           src="https://a.magsrv.com/ad-provider.js"
         ></script>
-        <ins class="eas6a97888e2" data-zoneid="6135714"></ins>
-        <script>
-          (AdProvider = window.AdProvider || []).push({ serve: {} });
-        </script>
-
-        <script
-          async
-          type="application/javascript"
-          src="https://a.magsrv.com/ad-provider.js"
-        ></script>
-        <ins class="eas6a97888e2" data-zoneid="6135716"></ins>
-        <script>
-          (AdProvider = window.AdProvider || []).push({ serve: {} });
-        </script>
-
-        <script
-          async
-          type="application/javascript"
-          src="https://a.magsrv.com/ad-provider.js"
-        ></script>
-        <ins class="eas6a97888e2" data-zoneid="6135720"></ins>
-        <script>
-          (AdProvider = window.AdProvider || []).push({ serve: {} });
-        </script>
-
-        <script
-          async
-          type="application/javascript"
-          src="https://a.magsrv.com/ad-provider.js"
-        ></script>
-        <ins class="eas6a97888e2" data-zoneid="6135744"></ins>
+        <ins class="eas6a97888e2" data-zoneid="6138210"></ins>
         <script>
           (AdProvider = window.AdProvider || []).push({ serve: {} });
         </script>
@@ -215,7 +199,7 @@
         (AdProvider = window.AdProvider || []).push({ serve: {} });
       </script>
     </template>
-    <div id="ad-root"></div>
+    <div id="ad-root" hidden></div>
     <script>
       (() => {
         const mobile = window.matchMedia("(max-width: 767px)");
@@ -224,14 +208,23 @@
 
         function placePcAds() {
           if (mobile.matches) return;
-          const heading = document.querySelector(".page-heading");
-          if (!heading?.parentNode) return;
-          if (
-            root.parentElement !== heading.parentElement ||
-            root.previousElementSibling !== heading
-          ) {
-            heading.insertAdjacentElement("afterend", root);
+          const pageAd = root.querySelector(".pc-ad-row");
+          if (pageAd) {
+            pageAd.hidden = Boolean(
+              document.querySelector(".character-detail-page"),
+            );
           }
+          const anchor =
+            document.querySelector(".page-heading") ||
+            document.querySelector(".site-header");
+          if (!anchor?.parentNode) return;
+          if (
+            root.parentElement !== anchor.parentElement ||
+            root.previousElementSibling !== anchor
+          ) {
+            anchor.insertAdjacentElement("afterend", root);
+          }
+          root.hidden = false;
         }
 
         function renderAds() {
@@ -244,6 +237,7 @@
 
           if (mobile.matches) {
             document.body.prepend(root);
+            root.hidden = false;
             const bottomAd = root.querySelector(".ad-mobile-bottom");
             const closeButton = root.querySelector(".ad-mobile-close");
 
