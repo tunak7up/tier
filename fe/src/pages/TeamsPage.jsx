@@ -1261,7 +1261,7 @@ export default function TeamsPage() {
                 onEdit={openEditor}
                 onToggleDisplay={toggleTeamDisplay}
               />
-              {index % 3 === 1 && index < visibleTeams.length - 1 && (
+              {index % 4 === 1 && index < visibleTeams.length - 1 && (
                 <AdBanner
                   zoneId="6138242"
                   className="teams-grid-ad"
