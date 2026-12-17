@@ -968,6 +968,10 @@
 .tier-row, .mobile-tier-section { background: #fff; }
 .tier-category-heading, .tier-board-corner { background: #f5f6f7; }
 .tier-category-heading { color: #263241; }
+.tier-board-header > .tier-category-heading:nth-child(even),
+.tier-row:not(.tier-row-unranked-container) > .tier-category-cell:nth-child(even) { background: #fff; }
+.tier-board-header > .tier-category-heading:nth-child(odd),
+.tier-row:not(.tier-row-unranked-container) > .tier-category-cell:nth-child(odd) { background: #f5f6f7; }
 .mobile-category-heading { color: #263241; background: #f5f6f7; }
 .mobile-tier-section { border-color: rgba(16, 24, 40, .08); }
 .mobile-tier-category + .mobile-tier-category { border-top-color: rgba(16, 24, 40, .06); }
