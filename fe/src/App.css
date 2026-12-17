@@ -745,7 +745,7 @@
   :is(.tier-page, .characters-page) .filter-secondary-row .reset-button { margin-left: auto; }
 }
 
-@media (min-width: 1201px) and (max-width: 1400px) {
+@media (min-width: 1199px) and (max-width: 1400px) {
   .tier-unranked-cell .character-card-image { width: 70px; height: 78px; }
 }
 
