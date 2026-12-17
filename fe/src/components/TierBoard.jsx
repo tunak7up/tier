@@ -100,7 +100,7 @@ export default function TierBoard({
   return (
     <div className="tier-board-scroll">
       <section
-        className={`tier-board ${isEditMode ? "tier-board-editing" : ""}`}
+        className={`tier-board ${categoryCount === 3 ? "tier-board-three-category" : ""} ${isEditMode ? "tier-board-editing" : ""}`}
         style={{
           "--tier-category-count": categoryCount,
           "--tier-board-min-width": `${Math.max(1000, 60 + categoryCount * 240)}px`,

@@ -97,6 +97,12 @@
           display: none;
         }
       }
+
+      @media (max-width: 1199px) {
+        .pc-ad-right-sticky {
+          display: none !important;
+        }
+      }
     </style>
     <script type="application/ld+json">
       {
@@ -135,15 +141,17 @@
         (AdProvider = window.AdProvider || []).push({ serve: {} });
       </script>
       <!-- ads pc right sticky 160x600-->
-      <script
-        async
-        type="application/javascript"
-        src="https://a.magsrv.com/ad-provider.js"
-      ></script>
-      <ins class="eas6a97888e17" data-zoneid="6134704"></ins>
-      <script>
-        (AdProvider = window.AdProvider || []).push({ serve: {} });
-      </script>
+      <div class="pc-ad-right-sticky">
+        <script
+          async
+          type="application/javascript"
+          src="https://a.magsrv.com/ad-provider.js"
+        ></script>
+        <ins class="eas6a97888e17" data-zoneid="6134704"></ins>
+        <script>
+          (AdProvider = window.AdProvider || []).push({ serve: {} });
+        </script>
+      </div>
 
       <!-- ads pc under page heading -->
       <div class="pc-ad-row">
