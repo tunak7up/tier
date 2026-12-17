@@ -351,7 +351,7 @@
 .tier-row-t4 { background: #9df89d; }
 .tier-row-unranked { color: #e1e5eb; background: #52555f; }
 .tier-category-cell { display: grid; min-width: 0; grid-template-columns: repeat(2, 96px); align-content: flex-start; justify-content: center; gap: 10px; padding: 14px; background: #2b2c32; }
-.tier-board-three-category .tier-category-cell { grid-template-columns: repeat(3, minmax(0, 96px)); }
+.tier-board-three-category .tier-category-cell { grid-template-columns: repeat(3, minmax(0, 96px)); justify-content: space-evenly; }
 .tier-category-cell .character-card-wrapper { display: flex; min-width: 0; justify-content: center; }
 .tier-category-cell > .empty-tier { grid-column: 1 / -1; }
 .tier-category-cell + .tier-category-cell { border-left: 1px solid rgba(255, 255, 255, .045); }
