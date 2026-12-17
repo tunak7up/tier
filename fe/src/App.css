@@ -745,6 +745,10 @@
   :is(.tier-page, .characters-page) .filter-secondary-row .reset-button { margin-left: auto; }
 }
 
+@media (min-width: 1201px) and (max-width: 1400px) {
+  .tier-unranked-cell .character-card-image { width: 70px; height: 78px; }
+}
+
 @media (max-width: 700px) {
   .site-header { min-height: 60px; gap: 9px; padding: 0 14px; }
   .brand { gap: 7px; font-size: 12px; }
