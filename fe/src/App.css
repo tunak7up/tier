@@ -745,8 +745,12 @@
   :is(.tier-page, .characters-page) .filter-secondary-row .reset-button { margin-left: auto; }
 }
 
-@media (min-width: 1199px) and (max-width: 1400px) {
+@media (min-width: 1199px) and (max-width: 1365px) {
   .tier-unranked-cell .character-card-image { width: 70px; height: 78px; }
+}
+
+@media (min-width: 1366px) and (max-width: 1400px) {
+  .tier-unranked-cell .character-card-image { width: 79px; height: 88px; }
 }
 
 @media (max-width: 700px) {
