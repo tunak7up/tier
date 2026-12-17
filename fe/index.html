@@ -53,7 +53,6 @@
         transform: translateX(-50%);
       }
 
-      /*
       .ad-mobile-close {
         position: absolute;
         z-index: 51;
@@ -72,7 +71,6 @@
         text-align: center;
         cursor: pointer;
       }
-      */
 
       .ad-mobile-top {
         position: relative;
@@ -169,15 +167,14 @@
     <template id="ads-mobile">
       <!-- ads mobile bottom -->
       <div class="ad-mobile-bottom">
-        <!--
         <button
           class="ad-mobile-close"
           type="button"
+          hidden
           aria-label="Close advertisement"
         >
           &times;
         </button>
-        -->
         <script
           async
           type="application/javascript"
@@ -218,6 +215,19 @@
         const root = document.getElementById("ad-root");
         let activeTemplate = "";
 
+        function updateCloseButton() {
+          const closeButton = root.querySelector(".ad-mobile-close");
+          const atPageBottom =
+            window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 1;
+          if (closeButton) closeButton.hidden = !mobile.matches || !atPageBottom;
+        }
+
+        window.addEventListener("scroll", updateCloseButton, {
+          passive: true,
+        });
+        window.addEventListener("resize", updateCloseButton);
+
         function placePcAds() {
           if (mobile.matches) return;
           const pageAd = root.querySelector(".pc-ad-row");
@@ -250,11 +260,12 @@
           if (mobile.matches) {
             document.body.prepend(root);
             root.hidden = false;
-            // const bottomAd = root.querySelector(".ad-mobile-bottom");
-            // const closeButton = root.querySelector(".ad-mobile-close");
-            // closeButton?.addEventListener("click", () => {
-            //   bottomAd?.remove();
-            // });
+            const bottomAd = root.querySelector(".ad-mobile-bottom");
+            const closeButton = root.querySelector(".ad-mobile-close");
+            closeButton?.addEventListener("click", () => {
+              bottomAd?.remove();
+            });
+            updateCloseButton();
           } else {
             placePcAds();
           }
