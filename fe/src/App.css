@@ -758,7 +758,7 @@
 }
 
 @media (min-width: 1199px) and (max-width: 1365px) {
-  .tier-unranked-cell .character-card-image { width: 70px; height: 78px; }
+  .tier-unranked-cell .character-card-image { width: 70px !important; height: 78px !important; }
 }
 
 @media (min-width: 1366px) and (max-width: 1400px) {
