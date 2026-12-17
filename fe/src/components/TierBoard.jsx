@@ -184,7 +184,7 @@ export default function TierBoard({
           {TIERS.map((tier) => (
             <Fragment key={tier}>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              {["T0_5", "T1", "T1_5", "T2", "T3", "T4"].includes(tier) && (
+              {["T0_5", "T1", "T1_5", "T2", "T3"].includes(tier) && (
                 <AdBanner
                   zoneId="6138300"
                   className="tier-mobile-ad"
@@ -207,7 +207,9 @@ export default function TierBoard({
                   );
                   return (
                     <div className="mobile-tier-category" key={category.id}>
-                      <h3 className="mobile-category-heading">{category.name}</h3>
+                      <h3 className="mobile-category-heading">
+                        {category.name}
+                      </h3>
                       {renderCharacters(
                         tierCharacters,
                         tier,
@@ -231,7 +233,9 @@ export default function TierBoard({
                 mobileOnly
               />
               <section className="mobile-tier-section">
-                <h2 className="mobile-tier-label tier-row-unranked">Unranked</h2>
+                <h2 className="mobile-tier-label tier-row-unranked">
+                  Unranked
+                </h2>
                 {renderCharacters(
                   unrankedCharacters,
                   "Unranked",

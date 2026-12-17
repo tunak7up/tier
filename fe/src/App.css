@@ -719,28 +719,28 @@
 }
 
 @media (min-width: 701px) and (max-width: 1400px) {
-  .tier-page .filter-panel {
+  :is(.tier-page, .characters-page) .filter-panel:not(.has-team-type-filter) {
     display: flex;
     min-width: 0;
     flex-direction: column;
     align-items: stretch;
     overflow: visible;
   }
-  .tier-page .filter-main-row,
-  .tier-page .filter-secondary-row {
+  :is(.tier-page, .characters-page) .filter-main-row,
+  :is(.tier-page, .characters-page) .filter-secondary-row {
     display: flex;
     width: 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
-  .tier-page .filter-main-row .search-field { flex: 1 1 240px; }
-  .tier-page .filter-main-row .filter-block,
-  .tier-page .filter-secondary-row .filter-icon-group {
+  :is(.tier-page, .characters-page) .filter-main-row .search-field { flex: 1 1 240px; }
+  :is(.tier-page, .characters-page) .filter-main-row .filter-block,
+  :is(.tier-page, .characters-page) .filter-secondary-row .filter-icon-group {
     display: flex;
     flex: 0 0 auto;
   }
-  .tier-page .filter-secondary-row .reset-button { margin-left: auto; }
+  :is(.tier-page, .characters-page) .filter-secondary-row .reset-button { margin-left: auto; }
 }
 
 @media (max-width: 700px) {
