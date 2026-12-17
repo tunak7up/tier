@@ -513,12 +513,14 @@ export default function CharacterDetailPage() {
               </div>
             </div>
           </div>
+          {/* Mobile Character: zone 6138308, banner 300x100 */}
           <AdBanner
             zoneId="6138308"
             className="character-detail-mobile-ad"
             adClassName="eas6a97888e10"
             mobileOnly
           />
+          {/* PC Character Profile: zone 6138248, banner 728x90 */}
           <AdBanner
             zoneId="6138248"
             className="character-detail-ad"

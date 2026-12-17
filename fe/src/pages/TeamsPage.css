@@ -139,7 +139,7 @@
   width: 100%;
   justify-content: center;
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .teams-grid-ad {
     display: none;
   }
@@ -149,7 +149,7 @@
   width: 100%;
   justify-content: center;
 }
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .teams-grid-mobile-ad {
     display: none;
   }

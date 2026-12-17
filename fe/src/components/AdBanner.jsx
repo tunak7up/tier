@@ -6,6 +6,7 @@ export default function AdBanner({
   adClassName = "eas6a97888e2",
   desktopOnly = false,
   mobileOnly = false,
+  desktopMinWidth = 768,
 }) {
   const adRef = useRef(null);
 
@@ -15,7 +16,9 @@ export default function AdBanner({
 
     const visibilityMedia = desktopOnly || mobileOnly
       ? window.matchMedia(
-          desktopOnly ? "(min-width: 768px)" : "(max-width: 767px)",
+          desktopOnly
+            ? `(min-width: ${desktopMinWidth}px)`
+            : `(max-width: ${desktopMinWidth - 1}px)`,
         )
       : null;
     const renderAd = () => {
@@ -45,7 +48,7 @@ export default function AdBanner({
       visibilityMedia?.removeEventListener("change", renderAd);
       container.replaceChildren();
     };
-  }, [adClassName, desktopOnly, mobileOnly, zoneId]);
+  }, [adClassName, desktopMinWidth, desktopOnly, mobileOnly, zoneId]);
 
   return <div ref={adRef} className={className} />;
 }

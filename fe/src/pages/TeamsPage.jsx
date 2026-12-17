@@ -1262,17 +1262,22 @@ export default function TeamsPage() {
                 onToggleDisplay={toggleTeamDisplay}
               />
               {index % 4 === 1 && index < visibleTeams.length - 1 && (
+                <AdBanner
+                  zoneId="6138242"
+                  className="teams-grid-ad"
+                  desktopOnly
+                  desktopMinWidth={960}
+                />
+              )}
+              {index % 3 === 1 && index < visibleTeams.length - 1 && (
                 <>
-                  <AdBanner
-                    zoneId="6138242"
-                    className="teams-grid-ad"
-                    desktopOnly
-                  />
+                  {/* Mobile Team: zone 6138298, banner 300x100 */}
                   <AdBanner
                     zoneId="6138298"
                     className="teams-grid-mobile-ad"
                     adClassName="eas6a97888e10"
                     mobileOnly
+                    desktopMinWidth={960}
                   />
                 </>
               )}

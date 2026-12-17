@@ -128,7 +128,7 @@
   </head>
   <body>
     <template id="ads-pc">
-      <!-- ads pc bottom sticky 728x90-->
+      <!-- PC Bottom: zone 6134656, sticky banner 728x90 -->
       <script
         async
         type="application/javascript"
@@ -138,7 +138,7 @@
       <script>
         (AdProvider = window.AdProvider || []).push({ serve: {} });
       </script>
-      <!-- ads pc right sticky 160x600-->
+      <!-- PC Right: zone 6134704, sticky banner 160x600 -->
       <div class="pc-ad-right-sticky">
         <script
           async
@@ -151,7 +151,7 @@
         </script>
       </div>
 
-      <!-- ads pc under page heading -->
+      <!-- PC Top: zone 6138210, banner 728x90 below the page heading -->
       <div class="pc-ad-row">
         <script
           async
@@ -165,7 +165,7 @@
       </div>
     </template>
     <template id="ads-mobile">
-      <!-- ads mobile bottom -->
+      <!-- Mobile Bottom: zone 6134726, banner 300x50 -->
       <div class="ad-mobile-bottom">
         <button
           class="ad-mobile-close"
@@ -185,7 +185,7 @@
           (AdProvider = window.AdProvider || []).push({ serve: {} });
         </script>
       </div>
-      <!-- ads mobile top -->
+      <!-- Mobile Top: zone 6134750, banner 300x50 -->
       <div class="ad-mobile-top">
         <script
           async
@@ -197,7 +197,7 @@
           (AdProvider = window.AdProvider || []).push({ serve: {} });
         </script>
       </div>
-      <!-- ads mobile Interstitial -->
+      <!-- Mobile Full: zone 6135848, full-page interstitial 900x1600 -->
       <script
         async
         type="application/javascript"
@@ -214,18 +214,46 @@
         const mobile = window.matchMedia("(max-width: 767px)");
         const root = document.getElementById("ad-root");
         let activeTemplate = "";
+        let userInitiatedScroll = false;
 
         function updateCloseButton() {
           const closeButton = root.querySelector(".ad-mobile-close");
           const atPageBottom =
             window.scrollY + window.innerHeight >=
             document.documentElement.scrollHeight - 1;
-          if (closeButton) closeButton.hidden = !mobile.matches || !atPageBottom;
+          if (closeButton) {
+            closeButton.hidden =
+              !mobile.matches || !userInitiatedScroll || !atPageBottom;
+          }
+        }
+
+        function markUserScroll() {
+          userInitiatedScroll = true;
         }
 
         window.addEventListener("scroll", updateCloseButton, {
           passive: true,
         });
+        window.addEventListener("wheel", markUserScroll, { passive: true });
+        window.addEventListener("touchmove", markUserScroll, { passive: true });
+        window.addEventListener(
+          "keydown",
+          (event) => {
+            if (
+              [
+                "ArrowDown",
+                "ArrowUp",
+                "PageDown",
+                "PageUp",
+                "Home",
+                "End",
+                " ",
+              ].includes(event.key)
+            ) {
+              markUserScroll();
+            }
+          },
+        );
         window.addEventListener("resize", updateCloseButton);
 
         function placePcAds() {
