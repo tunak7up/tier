@@ -757,11 +757,11 @@
   .tier-unranked-cell .character-card-image { width: 92px; height: 102px; }
 }
 
-@media (min-width: 1199px) and (max-width: 1365px) {
-  .tier-unranked-cell .character-card-image { width: 70px !important; height: 78px !important; }
+@media (width >= 1199px) and (width < 1366px) {
+  .tier-unranked-cell .character-card-image { width: 70px; height: 78px; }
 }
 
-@media (min-width: 1366px) and (max-width: 1400px) {
+@media (width >= 1366px) and (width <= 1400px) {
   .tier-unranked-cell .character-card-image { width: 79px; height: 88px; }
 }
 
