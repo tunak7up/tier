@@ -11,6 +11,7 @@ import { normalizeId, tierDisplayLabel, TIERS } from "../constants";
  *   visibleCharacters   – filtered character array
  *   categories          – category definitions for the selected tier list
  *   ratingsByCategory   – Map<categoryId, Map<characterId, tierLabel>>
+ *   isTierListLoaded    – whether ratings for the selected tier list have loaded
  *   isEditMode          – boolean
  *   draggedCharId       – string | null
  *   dragOverTier        – string | null
@@ -24,6 +25,7 @@ export default function TierBoard({
   searchActive,
   categories,
   ratingsByCategory,
+  isTierListLoaded,
   isEditMode,
   draggedCharId,
   dragOverTier,
@@ -39,6 +41,7 @@ export default function TierBoard({
   onResetFilters,
 }) {
   const categoryCount = categories.length;
+  const mobileTiers = isTierListLoaded ? TIERS : [];
   const unrankedCharacters = visibleCharacters.filter((character) => {
     const characterId = String(normalizeId(character));
     const hasAnyRating = categories.some((category) =>
@@ -181,10 +184,10 @@ export default function TierBoard({
         </div>
 
         <div className="tier-board-mobile">
-          {TIERS.map((tier) => (
+          {mobileTiers.map((tier) => (
             <Fragment key={tier}>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              {["T0_5", "T1", "T1_5", "T3"].includes(tier) && (
+              {["T0_5", "T1", "T1_5", "T4"].includes(tier) && (
                 <AdBanner
                   zoneId="6138300"
                   className="tier-mobile-ad"
@@ -223,15 +226,15 @@ export default function TierBoard({
               </section>
             </Fragment>
           ))}
-          {unrankedCharacters.length > 0 && (
+          {isTierListLoaded && unrankedCharacters.length > 0 && (
             <Fragment>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              <AdBanner
+              {/* <AdBanner
                 zoneId="6138300"
                 className="tier-mobile-ad"
                 adClassName="eas6a97888e10"
                 mobileOnly
-              />
+              /> */}
               <section className="mobile-tier-section">
                 <h2 className="mobile-tier-label tier-row-unranked">
                   Unranked

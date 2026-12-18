@@ -516,6 +516,7 @@ export default function TierListPage() {
             searchActive={Boolean(search.trim())}
             categories={categories}
             ratingsByCategory={ratingsByCategory}
+            isTierListLoaded={Object.hasOwn(ratingsByList, selectedListId)}
             isEditMode={effectiveEditMode}
             draggedCharId={draggedCharId}
             dragOverTier={dragOverTier}
