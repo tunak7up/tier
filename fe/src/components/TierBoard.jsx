@@ -184,7 +184,7 @@ export default function TierBoard({
           {TIERS.map((tier) => (
             <Fragment key={tier}>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              {["T0_5", "T1", "T1_5", "T2", "T3"].includes(tier) && (
+              {["T0_5", "T1", "T1_5", "T3"].includes(tier) && (
                 <AdBanner
                   zoneId="6138300"
                   className="tier-mobile-ad"
