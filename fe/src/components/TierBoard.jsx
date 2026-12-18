@@ -41,7 +41,6 @@ export default function TierBoard({
   onResetFilters,
 }) {
   const categoryCount = categories.length;
-  const mobileTiers = isTierListLoaded ? TIERS : [];
   const unrankedCharacters = visibleCharacters.filter((character) => {
     const characterId = String(normalizeId(character));
     const hasAnyRating = categories.some((category) =>
@@ -184,17 +183,18 @@ export default function TierBoard({
         </div>
 
         <div className="tier-board-mobile">
-          {mobileTiers.map((tier) => (
+          {TIERS.map((tier) => (
             <Fragment key={tier}>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              {["T0_5", "T1", "T1_5", "T4"].includes(tier) && (
-                <AdBanner
-                  zoneId="6138300"
-                  className="tier-mobile-ad"
-                  adClassName="eas6a97888e10"
-                  mobileOnly
-                />
-              )}
+              {isTierListLoaded &&
+                ["T0_5", "T1", "T1_5", "T4"].includes(tier) && (
+                  <AdBanner
+                    zoneId="6138300"
+                    className="tier-mobile-ad"
+                    adClassName="eas6a97888e10"
+                    mobileOnly
+                  />
+                )}
               <section className="mobile-tier-section">
                 <h2
                   className={`mobile-tier-label tier-row-${tier.toLowerCase()}`}
@@ -226,15 +226,17 @@ export default function TierBoard({
               </section>
             </Fragment>
           ))}
-          {isTierListLoaded && unrankedCharacters.length > 0 && (
+          {unrankedCharacters.length > 0 && (
             <Fragment>
               {/* Mobile Tier: zone 6138300, banner 300x50 */}
-              {/* <AdBanner
-                zoneId="6138300"
-                className="tier-mobile-ad"
-                adClassName="eas6a97888e10"
-                mobileOnly
-              /> */}
+              {/* {isTierListLoaded && (
+                <AdBanner
+                  zoneId="6138300"
+                  className="tier-mobile-ad"
+                  adClassName="eas6a97888e10"
+                  mobileOnly
+                />
+              )} */}
               <section className="mobile-tier-section">
                 <h2 className="mobile-tier-label tier-row-unranked">
                   Unranked
