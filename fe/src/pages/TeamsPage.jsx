@@ -789,12 +789,11 @@ function TeamEditorModal({
                   <p className="team-editor-status">No characters found.</p>
                 )}
               </div>
-              {picker.kind === "counter" &&
-                counterLimitReached && (
-                  <p className="team-editor-status" role="status">
-                    Maximum of {MAX_TEAM_COUNTERS} counters selected. Remove a
-                    selected counter to choose another.
-                  </p>
+              {picker.kind === "counter" && counterLimitReached && (
+                <p className="team-editor-status" role="status">
+                  Maximum of {MAX_TEAM_COUNTERS} counters selected. Remove a
+                  selected counter to choose another.
+                </p>
               )}
               {picker.kind === "counter" && (
                 <footer className="team-editor-footer">
@@ -995,22 +994,25 @@ export default function TeamsPage() {
       });
   }, [modeTeams, activeType, search, sortOrder]);
 
-  const openEditor = useCallback(async (team = null) => {
-    setDraft(createTeamDraft(team, activeMode));
-    setEditorError("");
-    setCharacterLoading(true);
-    try {
-      const characterList = await apiRequest("/api/character");
-      if (!Array.isArray(characterList)) {
-        throw new Error("The character response from the server is invalid.");
+  const openEditor = useCallback(
+    async (team = null) => {
+      setDraft(createTeamDraft(team, activeMode));
+      setEditorError("");
+      setCharacterLoading(true);
+      try {
+        const characterList = await apiRequest("/api/character");
+        if (!Array.isArray(characterList)) {
+          throw new Error("The character response from the server is invalid.");
+        }
+        setCharacters(characterList);
+      } catch (requestError) {
+        setEditorError(requestError.message);
+      } finally {
+        setCharacterLoading(false);
       }
-      setCharacters(characterList);
-    } catch (requestError) {
-      setEditorError(requestError.message);
-    } finally {
-      setCharacterLoading(false);
-    }
-  }, [activeMode]);
+    },
+    [activeMode],
+  );
 
   useEffect(() => {
     if (
@@ -1262,6 +1264,7 @@ export default function TeamsPage() {
                 onToggleDisplay={toggleTeamDisplay}
               />
               {index % 4 === 1 && index < visibleTeams.length - 1 && (
+                // PC Team: zone 6138242, banner 900x250
                 <AdBanner
                   zoneId="6138242"
                   className="teams-grid-ad"
