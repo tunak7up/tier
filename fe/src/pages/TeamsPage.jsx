@@ -1265,12 +1265,21 @@ export default function TeamsPage() {
               />
               {index % 4 === 1 && index < visibleTeams.length - 1 && (
                 // PC Team: zone 6138242, banner 900x250
-                <AdBanner
-                  zoneId="6138242"
+                // <AdBanner
+                //   zoneId="6138242"
+                  // className="teams-grid-ad"
+                  // desktopOnly
+                  // desktopMinWidth={960}
+                // />
+                <iframe 
                   className="teams-grid-ad"
                   desktopOnly
-                  desktopMinWidth={960}
-                />
+                  desktopMinWidth={960} 
+                  frameborder="0" 
+                  src="https://www.ero-labs.com/adIframe/?code=promotion&lang=vi&adType=3&gameId=32&url=https://game.erolabsshare.live/app/fd4db4c8/Ark_Re_Code&type=ad" 
+                  width="728" 
+                  height="90">
+                </iframe>
               )}
               {index % 3 === 1 && index < visibleTeams.length - 1 && (
                 <>
