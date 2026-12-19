@@ -1277,8 +1277,8 @@ export default function TeamsPage() {
                   desktopMinWidth={960} 
                   frameborder="0" 
                   src="https://www.ero-labs.com/adIframe/?code=promotion&lang=vi&adType=3&gameId=32&url=https://game.erolabsshare.live/app/fd4db4c8/Ark_Re_Code&type=ad" 
-                  width="728" 
-                  height="90">
+                  width="500" 
+                  height="500">
                 </iframe>
               )}
               {index % 3 === 1 && index < visibleTeams.length - 1 && (
