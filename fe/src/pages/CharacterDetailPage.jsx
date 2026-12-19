@@ -1016,7 +1016,7 @@ export default function CharacterDetailPage() {
                 </section>
                 {prioritySkills.length > 0 && (
                   <div className="skill-priority-summary">
-                    <strong>Skill Priority:</strong>{" "}
+                    <strong style={{ fontSize: "14px", fontWeight: "600" }}>Skill Priority:</strong>{" "}
                     {priorityGroups
                       .map((group) =>
                         group.slots.map((slot) => `Skill ${slot}`).join(" = "),
