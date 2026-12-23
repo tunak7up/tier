@@ -503,7 +503,8 @@
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #278dc2; }
 .form-field select { appearance: auto; }
 .form-field textarea { min-height: auto; resize: vertical; line-height: 1.55; }
-.form-field textarea.character-usage-editor { overflow-y: hidden; resize: none; }
+.form-field textarea.character-usage-editor,
+.form-field textarea.skill-description-editor { overflow-y: hidden; resize: none; }
 .input-with-icon { gap: 9px; padding-left: 11px; border: 1px solid #444750; border-radius: 5px; color: #838a95; background: #2a2c33; }
 .input-with-icon:focus-within { border-color: #278dc2; }
 .input-with-icon input { padding-left: 0; border: 0; background: transparent; }

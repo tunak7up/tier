@@ -110,6 +110,7 @@ export default function CharacterDetailPage() {
   });
   const [draft, setDraft] = useState(null);
   const usageTextareaRef = useRef(null);
+  const skillDescriptionTextareaRef = useRef(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -129,6 +130,14 @@ export default function CharacterDetailPage() {
     textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [draft?.usage, editing]);
+
+  useLayoutEffect(() => {
+    const textarea = skillDescriptionTextareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [skillDraft?.description, editingSkillSlot]);
 
   useEffect(() => {
     let active = true;
@@ -818,8 +827,10 @@ export default function CharacterDetailPage() {
                               <label className="form-field">
                                 <span>Description</span>
                                 <textarea
+                                  ref={skillDescriptionTextareaRef}
                                   required
                                   rows="3"
+                                  className="skill-description-editor"
                                   value={skillDraft.description}
                                   onChange={(event) =>
                                     setSkillDraft((current) => ({
