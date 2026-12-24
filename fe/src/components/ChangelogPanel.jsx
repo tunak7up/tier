@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import RatingLog from './RatingLog'
 import { normalizeListName } from '../constants'
 import { readField } from '../utils/formatters'
+import EditRatingLogModal from './EditRatingLogModal'
 
 /**
  * Collapsible panel showing the changelog for the selected tier list.
@@ -17,6 +18,7 @@ import { readField } from '../utils/formatters'
  *   error            – string
  *   isAdmin          – boolean
  *   onDeleteLogs     – async (ids: number[]) => Promise<void>
+ *   onUpdateLog      – async (id: number, dto: object) => Promise<void>
  */
 export default function ChangelogPanel({
   selectedTierList,
@@ -28,11 +30,13 @@ export default function ChangelogPanel({
   error,
   isAdmin = false,
   onDeleteLogs,
+  onUpdateLog,
 }) {
   const [isDeleteMode, setIsDeleteMode] = useState(false)
   const [selectedLogIds, setSelectedLogIds] = useState([])
   const [deletingLogs, setDeletingLogs] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [editingLog, setEditingLog] = useState(null)
 
   const visibleLogIds = useMemo(
     () =>
@@ -204,6 +208,8 @@ export default function ChangelogPanel({
                         selectable={isDeleteMode}
                         selected={activeSelectedSet.has(logId)}
                         onToggleSelect={handleToggleSelect}
+                        isAdmin={isAdmin}
+                        onEdit={setEditingLog}
                       />
                     )
                   })}
@@ -216,6 +222,15 @@ export default function ChangelogPanel({
             </p>
           )}
         </div>
+      )}
+      {editingLog && (
+        <EditRatingLogModal
+          key={readField(editingLog, 'id')}
+          log={editingLog}
+          isPve={normalizeListName(selectedTierList).trim().toLowerCase() === 'pve'}
+          onSave={onUpdateLog}
+          onClose={() => setEditingLog(null)}
+        />
       )}
     </section>
   )

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Pencil } from "lucide-react";
 import CharacterImage from "./CharacterImage";
 import {
   categoryDisplayLabel,
@@ -16,6 +17,8 @@ export default function RatingLog({
   selectable = false,
   selected = false,
   onToggleSelect,
+  isAdmin = false,
+  onEdit,
 }) {
   const logId = Number(readField(log, "id"));
   const characterId = readField(log, "characterId");
@@ -184,6 +187,20 @@ export default function RatingLog({
                 </>
               )}
             </>
+          )}
+          {isAdmin && !selectable && (
+            <button
+              type="button"
+              className="changelog-edit-trigger"
+              onClick={(event) => {
+                event.stopPropagation();
+                onEdit?.(log);
+              }}
+              aria-label={`Edit changelog entry for ${characterName}`}
+              title="Edit changelog entry"
+            >
+              <Pencil size={13} />
+            </button>
           )}
         </div>
         {readField(log, "reason") && (

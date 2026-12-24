@@ -177,6 +177,22 @@ export default function TierListPage() {
     refreshLogs();
   }
 
+  async function handleUpdateLog(id, dto) {
+    if (!isAdmin || !session?.token) {
+      throw new Error("Admin login is required to edit change logs.");
+    }
+    const updatedLog = await apiRequest(`/api/tierrating/logs/${id}`, {
+      method: "PUT",
+      token: session.token,
+      body: JSON.stringify(dto),
+    });
+    setLogs((current) =>
+      current.map((log) =>
+        Number(readField(log, "id")) === id ? updatedLog : log,
+      ),
+    );
+  }
+
   // ── Filter state ────────────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
   const [rarity, setRarity] = useState("");
@@ -424,6 +440,7 @@ export default function TierListPage() {
         error={error}
         isAdmin={isAdmin}
         onDeleteLogs={handleDeleteLogs}
+        onUpdateLog={handleUpdateLog}
       />
 
       {/* Tier list selector */}

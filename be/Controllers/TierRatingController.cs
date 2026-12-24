@@ -52,6 +52,30 @@ namespace be.Controllers
             var logDtos = tierRatingLogs.Select(l => l.ToDtoFromLog()).ToList();
             return Ok(logDtos);
         }
+        [HttpPut]
+        [Authorize(Roles = "Admin")]
+        [Route("logs/{id:int}")]
+        public async Task<IActionResult> UpdateLog([FromRoute] int id, [FromBody] UpdateTierRatingLogDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            if (dto.NewTier is null
+                || !Enum.IsDefined(dto.NewTier.Value)
+                || !HasValidCategory(dto.CategoryPve, dto.CategoryPvp)
+                || !HasValidPreviousRating(dto.OldTier, dto.OldCategoryPve, dto.OldCategoryPvp))
+            {
+                return BadRequest("Provide a valid new tier and category, and valid previous rating values.");
+            }
+
+            var log = await _tierRatingLogRepo.UpdateAsync(id, dto);
+            if (log == null)
+            {
+                return NotFound("Change log not found");
+            }
+            return Ok(log.ToDtoFromLog());
+        }
         [HttpDelete]
         [Authorize(Roles = "Admin")]
         [Route("logs/{id:int}")]

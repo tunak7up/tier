@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using be.Data;
+using be.Dtos.TierRating;
 using be.Interfaces;
 using be.Models;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,31 @@ namespace be.Repository
         public async Task<TierRatingLog> CreateAsync(TierRatingLog log)
         {
             await _context.TierRatingLogs.AddAsync(log);
+            await _context.SaveChangesAsync();
+            return log;
+        }
+
+        public async Task<TierRatingLog?> UpdateAsync(int id, UpdateTierRatingLogDto dto)
+        {
+            if (!dto.NewTier.HasValue)
+            {
+                return null;
+            }
+
+            var log = await _context.TierRatingLogs.FirstOrDefaultAsync(l => l.Id == id);
+            if (log == null)
+            {
+                return null;
+            }
+
+            log.OldTier = dto.OldTier;
+            log.NewTier = dto.NewTier.Value;
+            log.OldCategoryPvp = dto.OldCategoryPvp;
+            log.OldCategoryPve = dto.OldCategoryPve;
+            log.CategoryPvp = dto.CategoryPvp;
+            log.CategoryPve = dto.CategoryPve;
+            log.Reason = dto.Reason;
+
             await _context.SaveChangesAsync();
             return log;
         }

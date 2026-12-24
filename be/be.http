@@ -123,6 +123,21 @@ client.test("Admin login returns a token", function () {
 });
 %}
 
+### Update a tier rating log (requires an admin token)
+PUT {{baseUrl}}/api/tierrating/logs/1
+Authorization: Bearer {{adminLogin.response.body.token}}
+Content-Type: application/json
+
+{
+  "oldTier": "T1",
+  "newTier": "T0_5",
+  "oldCategoryPvp": "Bruiser",
+  "oldCategoryPve": null,
+  "categoryPvp": null,
+  "categoryPve": "DPS",
+  "reason": "Corrected rating history"
+}
+
 ### Creating a character without a token is rejected
 # @name createCharacterWithoutToken
 POST {{baseUrl}}/api/character
