@@ -528,12 +528,14 @@ export default function CharacterDetailPage() {
             className="character-detail-mobile-ad"
             adClassName="eas6a97888e10"
             mobileOnly
+            desktopMinWidth={1024}
           />
           {/* PC Character Profile: zone 6138248, banner 728x90 */}
           <AdBanner
             zoneId="6138248"
             className="character-detail-ad"
             desktopOnly
+            desktopMinWidth={1024}
           />
           {error && (
             <div className="form-error" role="alert">

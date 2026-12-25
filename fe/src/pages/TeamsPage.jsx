@@ -1264,7 +1264,7 @@ export default function TeamsPage() {
                 onToggleDisplay={toggleTeamDisplay}
               />
               {index % 4 === 1 && index < visibleTeams.length - 1 && (
-                // PC Team: zone 6138242, banner 900x250
+                // PC Team: zone 6138242, banner 728x90
                 <AdBanner
                   zoneId="6138242"
                   className="teams-grid-ad"

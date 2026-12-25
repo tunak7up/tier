@@ -97,14 +97,23 @@
 
 .page-content { width: min(1450px, calc(100% - 56px)); margin: 0 auto; flex: 1; }
 @media (min-width: 768px) {
-  .page-content:has(.tier-page) {
+  .page-content:has(
+    :is(.tier-page, .teams-page, .characters-page, .character-detail-page)
+  ) {
     width: min(1450px, calc(100vw - 400px));
     margin-inline: auto;
   }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
-  .page-content:has(.tier-page) {
+  .page-content:has(
+    :is(.tier-page, .teams-page, .characters-page, .character-detail-page)
+  ) {
     width: min(1450px, calc(100vw - 56px));
+  }
+}
+@media (min-width: 1200px) {
+  .page-content:has(.character-detail-page) {
+    width: min(1450px, calc(100vw - 200px));
   }
 }
 .tier-page, .admin-page, .character-detail-page, .characters-page { padding: 40px 0 54px; }
@@ -515,7 +524,7 @@
 .character-profile-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #383b42; }
 .character-detail-ad { display: flex; justify-content: center; margin-top: 20px; }
 .character-detail-mobile-ad { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .character-detail-ad { display: none; }
   .character-detail-mobile-ad { display: flex; justify-content: center; overflow: hidden; margin-bottom: 20px; }
 }
