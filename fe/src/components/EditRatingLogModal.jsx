@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { LoaderCircle, Pencil, X } from 'lucide-react'
-import { CATEGORY_PVE, CATEGORY_PVP, TIERS, tierLabel } from '../constants'
+import {
+  CATEGORY_PVE,
+  CATEGORY_PVP,
+  TIERS,
+  categoryDisplayLabel,
+  tierLabel,
+} from '../constants'
 import { readField } from '../utils/formatters'
 
 function enumIndex(value, options) {
@@ -129,7 +135,7 @@ export default function EditRatingLogModal({
                 <option value="">Select category</option>
                 {categoryOptions.map((option, index) => (
                   <option key={option} value={index}>
-                    {option}
+                    {categoryDisplayLabel(option)}
                   </option>
                 ))}
               </select>
@@ -161,7 +167,7 @@ export default function EditRatingLogModal({
                 <option value="">Select category</option>
                 {categoryOptions.map((option, index) => (
                   <option key={option} value={index}>
-                    {option}
+                    {categoryDisplayLabel(option)}
                   </option>
                 ))}
               </select>

@@ -72,7 +72,12 @@ export function categoriesForTierList(list) {
   const isPve = normalizeListName(list).trim().toLowerCase() === 'pve'
   const values = isPve ? CATEGORY_PVE : CATEGORY_PVP
   const field = isPve ? 'categoryPve' : 'categoryPvp'
-  return values.map((name, value) => ({ id: `${field}-${value}`, field, name, value }))
+  return values.map((name, value) => ({
+    id: `${field}-${value}`,
+    field,
+    name: categoryDisplayLabel(name),
+    value,
+  }))
 }
 
 export function ratingMatchesCategory(rating, category) {
@@ -83,12 +88,13 @@ export function ratingMatchesCategory(rating, category) {
     return Number(value) === category.value
   }
   const normalizeCategory = (categoryName) => categoryName.toLowerCase().replace(/[_\-\s]/g, '')
-  return typeof value === 'string' && normalizeCategory(value) === normalizeCategory(category.name)
+  return typeof value === 'string'
+    && normalizeCategory(categoryDisplayLabel(value)) === normalizeCategory(category.name)
 }
 
 export function categoryDisplayLabel(value) {
   if (typeof value !== 'string') return value
-  return /^anti[_-]opener$/i.test(value) ? 'Anti-Opener' : value
+  return /^anti[_-]opener$/i.test(value) ? 'Anti-Cleave' : value
 }
 
 export function normalizeId(value) {

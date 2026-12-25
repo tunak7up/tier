@@ -1274,7 +1274,7 @@ export default function TeamsPage() {
               )}
               {index % 3 === 1 && index < visibleTeams.length - 1 && (
                 <>
-                  {/* Mobile Team: zone 6138298, banner 300x100 */}
+                  {/* Mobile Team: zone 6138298, banner 300x250 */}
                   <AdBanner
                     zoneId="6138298"
                     className="teams-grid-mobile-ad"
