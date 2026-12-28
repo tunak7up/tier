@@ -11,6 +11,7 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import { LogIn, LogOut } from "lucide-react";
+import Snowfall from "react-snowfall";
 import { AuthProvider } from "./auth";
 import { useAuth } from "./auth-context";
 import { WEB_TITLE } from "./constants";
@@ -214,10 +215,46 @@ function AppRoutes() {
   );
 }
 
+function SiteSnowfall() {
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(mediaQuery.matches);
+
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  if (reducedMotion) return null;
+
+  return (
+    <Snowfall
+      color="rgba(255, 255, 255, 0.78)"
+      snowflakeCount={90}
+      radius={[0.6, 2]}
+      speed={[0.6, 1.6]}
+      wind={[-0.4, 0.8]}
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        zIndex: 19,
+        width: "100vw",
+        height: "100vh",
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <SiteSnowfall />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
