@@ -64,9 +64,7 @@ function ScrollToTop({ children }) {
   }, [pathname, navigationType]);
 
   return (
-    <TierListScrollRestorationContext.Provider
-      value={restoringTierListScroll}
-    >
+    <TierListScrollRestorationContext.Provider value={restoringTierListScroll}>
       <TeamsScrollRestorationContext.Provider value={restoringTeamsScroll}>
         {children}
       </TeamsScrollRestorationContext.Provider>
@@ -193,10 +191,7 @@ function AppRoutes() {
             <Route path="contact" element={<ContactPage />} />
             <Route path="teams" element={<TeamsPage />} />
             <Route path="login" element={<LoginPage />} />
-            <Route
-              path="privacy-policy"
-              element={<PrivacyPolicyPage />}
-            />
+            <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
             <Route
               path="characters/:characterId"
               element={<CharacterDetailPage />}
@@ -233,7 +228,7 @@ function SiteSnowfall() {
   return (
     <Snowfall
       color="rgba(255, 255, 255, 0.78)"
-      snowflakeCount={90}
+      snowflakeCount={150}
       radius={[0.6, 2]}
       speed={[0.6, 1.6]}
       wind={[-0.4, 0.8]}
