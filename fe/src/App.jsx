@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -214,21 +214,30 @@ function SiteSnowfall() {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 767px)").matches,
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => setReducedMotion(mediaQuery.matches);
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const updateScreenSize = () => setIsMobile(mobileQuery.matches);
 
     mediaQuery.addEventListener("change", updatePreference);
-    return () => mediaQuery.removeEventListener("change", updatePreference);
+    mobileQuery.addEventListener("change", updateScreenSize);
+    return () => {
+      mediaQuery.removeEventListener("change", updatePreference);
+      mobileQuery.removeEventListener("change", updateScreenSize);
+    };
   }, []);
 
   if (reducedMotion) return null;
 
   return (
     <Snowfall
-      color="rgba(255, 255, 255, 0.78)"
-      snowflakeCount={150}
+      color="#90CDF4"
+      snowflakeCount={isMobile ? 30 : 150}
       radius={[0.6, 2]}
       speed={[0.6, 1.6]}
       wind={[-0.4, 0.8]}
