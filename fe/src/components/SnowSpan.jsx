@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
-const HEAD = 110;      // khoảng trống phía trên span để nặn người tuyết
-const STEP = 2;        // độ rộng mỗi cột tuyết (px)
-const MAX_PILE = 14;   // tuyết đọng dày tối đa
-const MAX_R = 22;      // bán kính tối đa của cục tuyết
+const HEAD = 110; // khoảng trống phía trên span để nặn người tuyết
+const STEP = 2; // độ rộng mỗi cột tuyết (px)
+const MAX_PILE = 14; // tuyết đọng dày tối đa
+const MAX_R = 22; // bán kính tối đa của cục tuyết
 
 export default function SnowSpan({ children, intensity = 1 }) {
   const wrapRef = useRef(null);
@@ -13,7 +13,9 @@ export default function SnowSpan({ children, intensity = 1 }) {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     let width = 0;
     let pile = new Float32Array(0);
@@ -37,7 +39,8 @@ export default function SnowSpan({ children, intensity = 1 }) {
       pile = next;
     };
 
-    const bin = (x) => Math.max(0, Math.min(pile.length - 1, Math.floor(x / STEP)));
+    const bin = (x) =>
+      Math.max(0, Math.min(pile.length - 1, Math.floor(x / STEP)));
 
     const addSnow = (x, amount) => {
       for (let d = -3; d <= 3; d++) {
@@ -59,7 +62,7 @@ export default function SnowSpan({ children, intensity = 1 }) {
     };
 
     const update = (dt) => {
-      if (!reduced && Math.random() < (width / 3600) * intensity * dt * 60) {
+      if (!reduced && Math.random() < (width / 3000) * intensity * dt * 60) {
         flakes.push({
           x: Math.random() * width,
           y: 0,
@@ -81,30 +84,32 @@ export default function SnowSpan({ children, intensity = 1 }) {
       });
 
       // Xử lý cục ở dưới trước để cục phía trên xếp chồng lên
-      [...balls].sort((a, b) => b.y - a.y).forEach((b) => {
-        b.on = null;
-        if (b === held) return;
-        let floor = HEAD - b.r;
-        balls.forEach((o) => {
-          if (o === b || o === held || o.y <= b.y) return;
-          if (Math.abs(o.x - b.x) < o.r * 0.9) {
-            const top = o.y - (o.r + b.r) * 0.82;
-            if (top < floor) {
-              floor = top;
-              b.on = o;
+      [...balls]
+        .sort((a, b) => b.y - a.y)
+        .forEach((b) => {
+          b.on = null;
+          if (b === held) return;
+          let floor = HEAD - b.r;
+          balls.forEach((o) => {
+            if (o === b || o === held || o.y <= b.y) return;
+            if (Math.abs(o.x - b.x) < o.r * 0.9) {
+              const top = o.y - (o.r + b.r) * 0.82;
+              if (top < floor) {
+                floor = top;
+                b.on = o;
+              }
             }
+          });
+          b.vy += 500 * dt;
+          b.y += b.vy * dt;
+          if (b.y >= floor) {
+            b.y = floor;
+            b.vy = 0;
+            if (b.on) b.x += (b.on.x - b.x) * 0.2; // hút vào giữa
+          } else {
+            b.on = null;
           }
         });
-        b.vy += 500 * dt;
-        b.y += b.vy * dt;
-        if (b.y >= floor) {
-          b.y = floor;
-          b.vy = 0;
-          if (b.on) b.x += (b.on.x - b.x) * 0.2; // hút vào giữa
-        } else {
-          b.on = null;
-        }
-      });
     };
 
     const circle = (x, y, r, color) => {
@@ -129,11 +134,32 @@ export default function SnowSpan({ children, intensity = 1 }) {
       circle(x - r * 0.35, y - r * 0.2, r * 0.11, "#1f2937");
       circle(x + r * 0.35, y - r * 0.2, r * 0.11, "#1f2937");
       line(x, y + r * 0.1, x + r * 0.75, y + r * 0.22, "#f97316", r * 0.2); // mũi
-      line(x - r * 0.6, y + r * 0.85, x + r * 0.6, y + r * 0.85, "#dc2626", r * 0.28); // khăn
+      line(
+        x - r * 0.6,
+        y + r * 0.85,
+        x + r * 0.6,
+        y + r * 0.85,
+        "#dc2626",
+        r * 0.28,
+      ); // khăn
       circle(body.x, body.y - body.r * 0.25, body.r * 0.09, "#1f2937");
       circle(body.x, body.y + body.r * 0.2, body.r * 0.09, "#1f2937");
-      line(body.x - body.r * 0.9, body.y, body.x - body.r * 1.7, body.y - body.r * 0.6, "#78350f", 2);
-      line(body.x + body.r * 0.9, body.y, body.x + body.r * 1.7, body.y - body.r * 0.6, "#78350f", 2);
+      line(
+        body.x - body.r * 0.9,
+        body.y,
+        body.x - body.r * 1.7,
+        body.y - body.r * 0.6,
+        "#78350f",
+        2,
+      );
+      line(
+        body.x + body.r * 0.9,
+        body.y,
+        body.x + body.r * 1.7,
+        body.y - body.r * 0.6,
+        "#78350f",
+        2,
+      );
     };
 
     const draw = () => {
@@ -194,7 +220,10 @@ export default function SnowSpan({ children, intensity = 1 }) {
 
     const down = (e) => {
       const p = point(e);
-      held = [...balls].reverse().find((b) => Math.hypot(b.x - p.x, b.y - p.y) <= b.r + 4) ?? null;
+      held =
+        [...balls]
+          .reverse()
+          .find((b) => Math.hypot(b.x - p.x, b.y - p.y) <= b.r + 4) ?? null;
       if (!held && p.y >= HEAD - MAX_PILE - 8 && pile[bin(p.x)] > 1) {
         held = { x: p.x, y: HEAD - 5, r: 5, vy: 0, on: null };
         balls.push(held);
@@ -208,6 +237,10 @@ export default function SnowSpan({ children, intensity = 1 }) {
     const up = () => {
       if (held) held.vy = 0;
       held = null;
+    };
+
+    const preventScrollWhileDragging = (e) => {
+      if (held) e.preventDefault();
     };
 
     // Nhấp đúp để phá người tuyết
@@ -233,6 +266,9 @@ export default function SnowSpan({ children, intensity = 1 }) {
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("touchmove", preventScrollWhileDragging, {
+      passive: false,
+    });
     canvas.addEventListener("dblclick", reset);
     raf = requestAnimationFrame(loop);
 
@@ -243,6 +279,7 @@ export default function SnowSpan({ children, intensity = 1 }) {
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("touchmove", preventScrollWhileDragging);
       canvas.removeEventListener("dblclick", reset);
     };
   }, [intensity]);
