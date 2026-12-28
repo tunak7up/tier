@@ -28,6 +28,21 @@ function findHighestTier(character, tierListId) {
   return tiers.sort((left, right) => TIERS.indexOf(left) - TIERS.indexOf(right))[0] ?? '—'
 }
 
+function truncateCharacterName(name) {
+  const characters = Array.from(name)
+  return characters.length > 16 ? `${characters.slice(0, 16).join('')}...` : name
+}
+
+function characterTierListLabel(list) {
+  const name = normalizeListName(list)
+  return {
+    'Arena Offense': 'Arena.Off',
+    'Arena Defense': 'Arena.Def',
+    'Guild War Offense': 'GW.Off',
+    'Guild War Defense': 'GW.Def',
+  }[name] ?? name
+}
+
 export default function CharactersPage() {
   const location = useLocation()
   const [characters, setCharacters] = useState([])
@@ -113,7 +128,7 @@ export default function CharactersPage() {
     }))
   }
 
-  function renderSortHeader(key, label) {
+  function renderSortHeader(key, label, accessibleLabel = label) {
     const isActive = sort.key === key
     const SortIcon = !isActive
       ? ArrowUpDown
@@ -130,7 +145,8 @@ export default function CharactersPage() {
           type="button"
           className={`character-table-sort ${isActive ? 'is-active' : ''}`}
           onClick={() => handleSort(key)}
-          aria-label={`Sort by ${label}${isActive ? `, ${sort.direction}ending` : ''}`}
+          aria-label={`Sort by ${accessibleLabel}${isActive ? `, ${sort.direction}ending` : ''}`}
+          title={accessibleLabel !== label ? accessibleLabel : undefined}
         >
           {label}
           <SortIcon size={13} aria-hidden="true" />
@@ -190,7 +206,11 @@ export default function CharactersPage() {
                 {renderSortHeader('attribute', 'Attribute')}
                 {renderSortHeader('class', 'Class')}
                 {tierLists.map((list) => (
-                  renderSortHeader(`tier-${normalizeId(list)}`, normalizeListName(list))
+                  renderSortHeader(
+                    `tier-${normalizeId(list)}`,
+                    characterTierListLabel(list),
+                    normalizeListName(list),
+                  )
                 ))}
               </tr>
             </thead>
@@ -206,7 +226,16 @@ export default function CharactersPage() {
 
                 return (
                   <tr key={id ?? `${name}-${index}`}>
-                    <td><Link className="character-table-name" to={characterPath(character)}>{name}</Link></td>
+                    <td>
+                      <Link
+                        className="character-table-name"
+                        to={characterPath(character)}
+                        title={name}
+                        aria-label={name}
+                      >
+                        {truncateCharacterName(name)}
+                      </Link>
+                    </td>
                     <td>
                       <Link className="character-table-avatar" to={characterPath(character)} aria-label={`View ${name}`}>
                         <CharacterImage character={character} className="character-table-portrait" />
