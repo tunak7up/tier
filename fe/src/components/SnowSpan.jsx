@@ -59,11 +59,11 @@ export default function SnowSpan({ children, intensity = 1 }) {
     };
 
     const update = (dt) => {
-      if (!reduced && Math.random() < (width / 1800) * intensity * dt * 60) {
+      if (!reduced && Math.random() < (width / 3600) * intensity * dt * 60) {
         flakes.push({
           x: Math.random() * width,
           y: 0,
-          r: 1 + Math.random() * 1.8,
+          r: 0.6 + Math.random() * 1.4,
           v: 20 + Math.random() * 25,
           p: Math.random() * 6,
         });
@@ -155,10 +155,7 @@ export default function SnowSpan({ children, intensity = 1 }) {
       ctx.stroke();
 
       flakes.forEach((f) => {
-        circle(f.x, f.y, f.r, "#fff");
-        ctx.strokeStyle = "#b6c9e0";
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
+        circle(f.x, f.y, f.r, "#90CDF4");
       });
 
       balls.forEach((b) => {
@@ -220,6 +217,18 @@ export default function SnowSpan({ children, intensity = 1 }) {
     observer.observe(wrap);
     resize();
 
+    const body = { x: width * 0.2, y: HEAD - 16, r: 16, vy: 0, on: null };
+    balls = [
+      body,
+      {
+        x: body.x,
+        y: body.y - (body.r + 11) * 0.82,
+        r: 11,
+        vy: 0,
+        on: body,
+      },
+    ];
+
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerup", up);
@@ -256,7 +265,7 @@ export default function SnowSpan({ children, intensity = 1 }) {
           position: "absolute",
           left: 0,
           top: -HEAD,
-          touchAction: "none",
+          touchAction: "pan-y",
           cursor: "grab",
         }}
       />
